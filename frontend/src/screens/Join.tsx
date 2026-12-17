@@ -5,6 +5,7 @@ import type { Api } from '../api/client.ts'
 import { formatInviteInput, isCompleteInvite } from '../invite.ts'
 import { clearInviteFromAddress } from '../router.ts'
 import { rememberGroupId } from '../storage.ts'
+import { Paper } from '../ui/Paper.tsx'
 
 /** Join a group with an invite code. A link with the code in it fills the box in. */
 export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: string; onJoined: (groupId: string) => void }) {
@@ -39,11 +40,13 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
   }
 
   return (
-    <>
-      <p className="kicker">All aboard</p>
-      <h1 className="script-title">{typeCode ? 'Join a group' : 'You are invited'}</h1>
-      {!typeCode && <p className="lead">Pick the name the others will see, then join. You came here with an invite link.</p>}
-      <section className="card" style={{ maxWidth: 520 }}>
+    <div className="ticket-wrap">
+      <Paper variant="ticket">
+        <h1 className="paper-title">{typeCode ? 'Join a group' : 'You are invited'}</h1>
+        <div className="paper-rule" aria-hidden="true">
+          <i>❄</i>
+        </div>
+        {!typeCode && <p className="paper-note">Pick the name the others will see, then join. You came here with an invite link.</p>}
         <form onSubmit={submit} noValidate>
           {typeCode && (
             <label>
@@ -57,24 +60,25 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
                 spellCheck={false}
                 required
               />
-              <small>Ask the host for the invite link or code (12 letters and numbers).</small>
             </label>
           )}
           <label>
             Your name
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={LIMITS.displayNameLength.max} autoComplete="given-name" required />
-            <small>This is the name the other people in the group will see. It is not the group's name.</small>
           </label>
           {error && (
             <p className="message error" role="alert">
               {error}
             </p>
           )}
-          <button type="submit" disabled={busy}>
-            {busy ? 'Joining…' : '🚂 Join group'}
+          <button type="submit" className="paper-btn" disabled={busy}>
+            <span aria-hidden="true" className="leaf">❧</span>
+            {busy ? 'Joining…' : 'Join group'}
+            <span aria-hidden="true" className="leaf flip">❧</span>
           </button>
         </form>
-      </section>
-    </>
+        <p className="paper-brand">North Pole Express</p>
+      </Paper>
+    </div>
   )
 }

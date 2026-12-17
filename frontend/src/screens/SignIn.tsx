@@ -5,8 +5,7 @@ import { CognitoError, confirmSignUp, passwordProblem, resendCode, signIn, signU
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
 import { Logo } from '../ui/Logo.tsx'
-import { ART } from '../ui/art.ts'
-import { Sparkles } from '../ui/Sky.tsx'
+import { Paper } from '../ui/Paper.tsx'
 
 type Mode = 'signin' | 'signup' | 'confirm'
 
@@ -82,84 +81,75 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
     setMessage(null)
   }
 
-  const title = mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create your account' : 'Confirm your email'
+  const title = mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Confirm email'
 
   return (
-    <div className="public">
-      <header className="site-header">
+    <div className="authpage">
+      <header className="auth-head">
         <Logo onClick={() => navigate('')} />
         {!invited && (
-          <button type="button" className="ghost secondary" onClick={() => navigate('')}>
-            ← Back to the start
+          <button type="button" className="auth-back" onClick={() => navigate('')}>
+            Back to the start
           </button>
         )}
       </header>
-      <div className="auth">
-      <section className="card">
-      <p className="kicker">Secret Santa, sorted</p>
-      <h2 className="script-title">{title}</h2>
-      {invited && <p className="note">You have been invited to a Secret Santa. Sign in or create an account, and you can join with one tap.</p>}
-      <form onSubmit={submit} noValidate>
-        <label>
-          Email
-          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={mode === 'confirm'} required />
-        </label>
-        {mode !== 'confirm' && (
-          <label>
-            Password
-            <input
-              type="password"
-              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-            {mode === 'signup' && <small>At least 10 characters, with a lowercase letter and a number. We will email you a code to confirm your address.</small>}
-          </label>
-        )}
-        {mode === 'confirm' && (
-          <label>
-            Code from the email
-            <input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required />
-          </label>
-        )}
-        {message && (
-          <p className={message.kind === 'error' ? 'message error' : 'message'} role={message.kind === 'error' ? 'alert' : 'status'}>
-            {message.text}
+      <div className="auth-stage scene-gifts">
+        <Paper variant="letter">
+          <p className="paper-tag">A little Secret Santa magic.</p>
+          <h1 className="paper-title">{title}</h1>
+          <div className="paper-rule" aria-hidden="true">
+            <i>✦</i>
+          </div>
+          {invited && <p className="paper-note">You have been invited to a Secret Santa. Sign in or create an account, and you can join with one tap.</p>}
+          <form onSubmit={submit} noValidate>
+            <label>
+              Email
+              <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={mode === 'confirm'} required />
+            </label>
+            {mode !== 'confirm' && (
+              <label>
+                Password
+                <input
+                  type="password"
+                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+                {mode === 'signup' && <small>10+ characters, a lowercase letter, and a number.</small>}
+              </label>
+            )}
+            {mode === 'confirm' && (
+              <label>
+                Code from the email
+                <input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required />
+              </label>
+            )}
+            {message && (
+              <p className={message.kind === 'error' ? 'message error' : 'message'} role={message.kind === 'error' ? 'alert' : 'status'}>
+                {message.text}
+              </p>
+            )}
+            <button type="submit" className="paper-btn" disabled={busy}>
+              {busy ? 'One moment…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Confirm'}
+            </button>
+          </form>
+          <p className="paper-switch">
+            {mode === 'confirm' ? (
+              <button type="button" className="link" onClick={sendAgain} disabled={busy}>
+                Send the code again
+              </button>
+            ) : mode === 'signin' ? (
+              <button type="button" className="link" onClick={() => switchTo('signup')}>
+                New here? Create an account
+              </button>
+            ) : (
+              <button type="button" className="link" onClick={() => switchTo('signin')}>
+                I have an account
+              </button>
+            )}
           </p>
-        )}
-        <button type="submit" disabled={busy}>
-          {busy ? 'One moment…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Confirm'}
-        </button>
-      </form>
-      <p className="switch">
-        {mode === 'confirm' ? (
-          <button type="button" className="link" onClick={sendAgain} disabled={busy}>
-            Send the code again
-          </button>
-        ) : mode === 'signin' ? (
-          <>
-            New here?{' '}
-            <button type="button" className="link" onClick={() => switchTo('signup')}>
-              Create an account
-            </button>
-          </>
-        ) : (
-          <>
-            Already have an account?{' '}
-            <button type="button" className="link" onClick={() => switchTo('signin')}>
-              Sign in
-            </button>
-          </>
-        )}
-      </p>
-      </section>
-      <figure className="frame">
-        <div className="inner">
-          <img src={ART.santaTree} alt="Santa bending down to leave a gift under a glowing Christmas tree" />
-          <Sparkles count={14} />
-        </div>
-      </figure>
+        </Paper>
       </div>
     </div>
   )

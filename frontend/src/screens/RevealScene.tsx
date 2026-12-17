@@ -1,8 +1,10 @@
+import { GiftTree, Tree, Village } from './DrawKit.tsx'
+
 /**
- * A small Christmas night drawn in inline SVG for the reveal screen: Santa's sleigh and reindeer crossing the
- * moon, a vintage car driving home with a tree on its roof, a cabin with a smoking chimney, lit trees and snow.
- * Decoration only (aria-hidden). Every position is fixed, so there is no randomness; all motion is CSS and stops
- * for anyone who asks their device for reduced motion (see reveal.css).
+ * The reveal screen's Christmas dusk, in inline SVG: Santa's sleigh and reindeer crossing the moon, a village with
+ * lit windows and a church tower, a tall tree with presents, and a vintage car driving home with a tree on its roof.
+ * Decoration only (aria-hidden). Every position is fixed, so there is no randomness; all motion is CSS and stops for
+ * anyone who asks their device for reduced motion (see reveal.css and draw-kit.css).
  */
 
 const STARS: [number, number][] = [
@@ -11,26 +13,6 @@ const STARS: [number, number][] = [
 const FLAKES: [number, number][] = [
   [14, 2], [48, 0], [82, 4], [116, 1], [150, 3], [184, 0], [218, 2], [252, 4], [286, 1], [320, 3], [348, 0], [66, 2], [200, 1], [300, 0],
 ]
-const BULB_COLOURS = ['#ffd95e', '#ff6f97', '#8be3b6', '#8fb8ff']
-
-function Tree({ x, y, scale, lights, star }: { x: number; y: number; scale: number; lights?: boolean; star?: boolean }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <rect x="-3" y="0" width="6" height="8" fill="#5b3a2a" />
-      <path d="M-22 2 L0 -22 L22 2 Z" fill="#1d6b4c" />
-      <path d="M-18 -12 L0 -34 L18 -12 Z" fill="#23805a" />
-      <path d="M-13 -25 L0 -44 L13 -25 Z" fill="#2a9467" />
-      <path d="M-22 2 L0 -22 L-4 -6 Z" fill="#ffffff" opacity="0.18" />
-      {lights &&
-        [
-          [-14, -2], [-4, -6], [8, -3], [16, -1], [-10, -16], [2, -18], [11, -15], [-5, -30], [6, -29],
-        ].map(([bx, by], i) => (
-          <circle key={i} className="rv-bulb" cx={bx} cy={by} r="1.8" fill={BULB_COLOURS[i % BULB_COLOURS.length]} />
-        ))}
-      {star && <path className="rv-star" d="M0 -53 L2.4 -47.6 L8 -47 L3.8 -43.4 L5 -38 L0 -40.8 L-5 -38 L-3.8 -43.4 L-8 -47 L-2.4 -47.6 Z" fill="#ffd95e" />}
-    </g>
-  )
-}
 
 function Reindeer({ x }: { x: number }) {
   return (
@@ -48,12 +30,13 @@ function Reindeer({ x }: { x: number }) {
 
 export function RevealScene({ quiet }: { quiet?: boolean }) {
   return (
-    <svg className={`rv-scene${quiet ? ' is-quiet' : ''}`} viewBox="0 0 360 200" aria-hidden="true" focusable="false">
+    <svg className={`rv-scene${quiet ? ' is-quiet' : ''}`} viewBox="0 -28 360 228" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="rv-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#060a22" />
-          <stop offset="0.6" stopColor="#14205a" />
-          <stop offset="1" stopColor="#2a3a86" />
+          <stop offset="0" stopColor="#170f3d" />
+          <stop offset="0.45" stopColor="#3b2166" />
+          <stop offset="0.8" stopColor="#9a3f7a" />
+          <stop offset="1" stopColor="#e0766f" />
         </linearGradient>
         <radialGradient id="rv-moon-glow">
           <stop offset="0" stopColor="#fff6d8" stopOpacity="0.55" />
@@ -69,9 +52,9 @@ export function RevealScene({ quiet }: { quiet?: boolean }) {
         </linearGradient>
       </defs>
 
-      <rect width="360" height="200" fill="url(#rv-sky)" />
+      <rect y="-28" width="360" height="228" fill="url(#rv-sky)" />
       {STARS.map(([sx, sy], i) => (
-        <circle key={i} className="rv-twinkle" cx={sx} cy={sy} r={i % 3 === 0 ? 1.4 : 0.9} fill="#fffbe8" />
+        <circle key={i} className="dw-twinkle" cx={sx} cy={sy} r={i % 3 === 0 ? 1.4 : 0.9} fill="#fffbe8" style={{ animationDelay: `${i * -0.45}s` }} />
       ))}
 
       <circle cx="292" cy="50" r="48" fill="url(#rv-moon-glow)" />
@@ -82,48 +65,37 @@ export function RevealScene({ quiet }: { quiet?: boolean }) {
       {/* Santa's sleigh and two reindeer, flying across the moon */}
       <g className="rv-flight">
         <g transform="translate(0 56)">
-        <g className="rv-bob">
-          <circle className="rv-trail" cx="-30" cy="4" r="1.4" fill="#ffd95e" />
-          <circle className="rv-trail" cx="-40" cy="7" r="1" fill="#ffd95e" />
-          <circle className="rv-trail" cx="-50" cy="5" r="0.8" fill="#ffd95e" />
-          <path d="M16 1 L46 -1 M16 3 L70 0" stroke="#ffd95e" strokeWidth="0.7" opacity="0.8" />
-          <Reindeer x={52} />
-          <Reindeer x={76} />
-          <circle cx="-12" cy="-6" r="6" fill="#6b4fa8" />
-          <circle cx="-3" cy="-7" r="6" fill="#d52a60" />
-          <circle cx="-1" cy="-15" r="3.6" fill="#f2c9a5" />
-          <circle cx="0" cy="-12.6" r="3" fill="#ffffff" />
-          <path d="M-4.6 -16.5 L0 -24 L3.8 -16.8 Z" fill="#d52a60" />
-          <circle cx="0.4" cy="-24.2" r="1.3" fill="#ffffff" />
-          <path d="M-20 -2 H14 Q18 -2 18 -9 V-11 H13 V-6 H-20 Z" fill="#b51f4f" />
-          <path d="M-22 6 H14 Q21 6 21 0" stroke="#ffd95e" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-          <path d="M-14 -2 V6 M8 -2 V6" stroke="#ffd95e" strokeWidth="1.2" />
-        </g>
+          <g className="rv-bob">
+            <circle className="dw-twinkle" cx="-30" cy="4" r="1.4" fill="#ffd95e" />
+            <circle className="dw-twinkle" cx="-40" cy="7" r="1" fill="#ffd95e" />
+            <circle className="dw-twinkle" cx="-50" cy="5" r="0.8" fill="#ffd95e" />
+            <path d="M16 1 L46 -1 M16 3 L70 0" stroke="#ffd95e" strokeWidth="0.7" opacity="0.8" />
+            <Reindeer x={52} />
+            <Reindeer x={76} />
+            <circle cx="-12" cy="-6" r="6" fill="#6b4fa8" />
+            <circle cx="-3" cy="-7" r="6" fill="#d52a60" />
+            <circle cx="-1" cy="-15" r="3.6" fill="#f2c9a5" />
+            <circle cx="0" cy="-12.6" r="3" fill="#ffffff" />
+            <path d="M-4.6 -16.5 L0 -24 L3.8 -16.8 Z" fill="#d52a60" />
+            <circle cx="0.4" cy="-24.2" r="1.3" fill="#ffffff" />
+            <path d="M-20 -2 H14 Q18 -2 18 -9 V-11 H13 V-6 H-20 Z" fill="#b51f4f" />
+            <path d="M-22 6 H14 Q21 6 21 0" stroke="#ffd95e" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+            <path d="M-14 -2 V6 M8 -2 V6" stroke="#ffd95e" strokeWidth="1.2" />
+          </g>
         </g>
       </g>
 
-      <path d="M0 140 Q80 112 170 136 T360 128 V200 H0 Z" fill="#9fb0ea" opacity="0.55" />
-      <Tree x={232} y={134} scale={0.62} />
-      <Tree x={258} y={130} scale={0.8} lights />
-      <Tree x={340} y={132} scale={0.7} />
-
-      {/* Cabin with a lit window and chimney smoke */}
-      <g transform="translate(38 128)">
-        <circle className="rv-smoke" cx="22" cy="-22" r="3" fill="#dfe4ff" />
-        <circle className="rv-smoke" cx="22" cy="-22" r="3" fill="#dfe4ff" />
-        <circle className="rv-smoke" cx="22" cy="-22" r="3" fill="#dfe4ff" />
-        <rect x="18" y="-22" width="7" height="12" fill="#6c3d2c" />
-        <rect x="0" y="-6" width="40" height="22" fill="#7a4a35" />
-        <path d="M-5 -4 L20 -22 L45 -4 Z" fill="#f4f6ff" />
-        <rect className="rv-window" x="7" y="0" width="9" height="8" rx="1" fill="#ffd95e" />
-        <rect x="24" y="2" width="9" height="14" rx="1" fill="#4a2a1e" />
-        <circle cx="31" cy="9" r="0.9" fill="#ffd95e" />
-      </g>
+      {/* Mountains, then the village at dusk */}
+      <path d="M0 132 L44 96 L86 122 L140 88 L200 124 L252 92 L310 120 L360 98 V170 H0 Z" fill="#35235f" opacity="0.85" />
+      <path d="M0 146 L70 116 L130 138 L200 110 L270 138 L340 114 L360 124 V170 H0 Z" fill="#261b50" />
+      <Village x={118} y={152} scale={0.9} />
+      <Tree x={36} y={154} scale={0.7} />
+      <Tree x={60} y={156} scale={0.52} lights />
 
       <path d="M0 160 Q110 142 220 158 T360 152 V200 H0 Z" fill="url(#rv-snow)" />
-      <Tree x={122} y={160} scale={1.05} lights star />
-      <Tree x={92} y={164} scale={0.66} />
-      <Tree x={304} y={160} scale={0.9} lights />
+      <GiftTree x={304} y={152} scale={1.02} />
+      <Tree x={238} y={162} scale={0.8} lights />
+      <Tree x={22} y={166} scale={0.9} lights star />
 
       {/* The road home, and a vintage car with a tree tied on its roof */}
       <rect x="0" y="178" width="360" height="12" fill="#3a4580" opacity="0.85" />

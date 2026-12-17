@@ -1,128 +1,34 @@
 /*
- * The reveal screen: a glass card over a Christmas night, a wrapped gift, and a short "film premiere" reveal
- * (letterbox bars, a 3-2-1 film countdown, a marquee with bulbs, then the name). Uses the colour variables from
- * styles.css, with fallbacks so the screen also looks right on its own. Every class starts with `rv-` so nothing
- * here touches another screen.
+ * The reveal screen, on top of the shared look in draw-kit.css (card, buttons, chips, bulbs, hat, hem): the scene's
+ * motion, the wrapped gift, and a short "film premiere" reveal (letterbox bars, a 3-2-1 film countdown, a marquee
+ * with bulbs, then the name). Every class here starts with `rv-`.
  *
- * Motion: transform and opacity only, so it stays smooth on phones. Every element's resting style is its final
- * state, and animations only play into it, so with reduced motion (end of file) everything is simply shown.
+ * Motion: transform and opacity only. Every element's resting style is its final state and animations only play
+ * into it, so with reduced motion (end of file) everything is simply shown.
  */
-
-.rv-card {
-  --rv-berry: var(--berry, #d52a60);
-  --rv-berry-dark: var(--berry-dark, #a81a47);
-  --rv-gold: var(--gold, #ffd95e);
-  --rv-leaf: var(--leaf, #8be3b6);
-  --rv-ink: var(--ink, #f5f2ff);
-  --rv-muted: var(--muted, #b9b5da);
-  --rv-glass: rgba(24, 34, 86, 0.55);
-  --rv-rim: rgba(255, 255, 255, 0.16);
-
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  margin: 1rem 0;
-  border-radius: 1.6rem;
-  color: var(--rv-ink);
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02) 40%), var(--rv-glass);
-  border: 1px solid var(--rv-rim);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 1px 2px rgba(0, 0, 0, 0.35),
-    0 24px 60px -18px rgba(4, 6, 30, 0.9),
-    0 0 80px -30px rgba(213, 42, 96, 0.45);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  animation: rv-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
 
 .rv-body {
   position: relative;
-  padding: 0.5rem 1.25rem 1.4rem;
+  padding: 0.5rem 1.25rem 0.4rem;
   text-align: center;
 }
 
-.rv-title {
-  margin: 0.4rem 0 0.3rem;
-  font-size: 1.45rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+/* The hat sits on the edge of the scene, above the heading. */
+.rv-body > .dw-hat {
+  display: block;
+  margin: -2.9rem auto 0.3rem;
+  position: relative;
+  z-index: 3;
 }
 
 .rv-lead {
   margin: 0 auto 1rem;
   max-width: 22rem;
-  color: var(--rv-muted);
+  color: var(--dw-muted, #c4bfe4);
 }
 
-.rv-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.6rem;
-  padding: 0 1.25rem 1.25rem;
-}
-
-.rv-body .rv-actions {
-  padding: 0;
-}
-
-.rv-primary,
-.rv-ghost {
-  min-height: 2.9rem;
-  padding: 0.7rem 1.5rem;
-  border-radius: 999px;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-  transition:
-    transform 0.18s ease,
-    box-shadow 0.25s ease,
-    background-color 0.25s ease;
-}
-
-.rv-primary {
-  border: 0;
-  color: #fff;
-  background: linear-gradient(180deg, #e8467a, var(--rv-berry) 55%, var(--rv-berry-dark));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 10px 24px -8px rgba(213, 42, 96, 0.85),
-    0 0 0 0 rgba(213, 42, 96, 0.5);
-}
-
-.rv-primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 14px 30px -8px rgba(213, 42, 96, 0.95),
-    0 0 0 6px rgba(213, 42, 96, 0.18);
-}
-
-.rv-primary:active:not(:disabled) {
-  transform: translateY(0) scale(0.98);
-}
-
-.rv-primary:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.rv-ghost {
-  color: var(--rv-ink);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--rv-rim);
-}
-
-.rv-ghost:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.rv-primary:focus-visible,
-.rv-ghost:focus-visible,
-.rv-name:focus-visible {
-  outline: 3px solid var(--rv-gold);
-  outline-offset: 3px;
+.rv-main-actions {
+  padding: 0.2rem 0 1rem;
 }
 
 .rv-error {
@@ -130,9 +36,9 @@
 }
 
 .rv-note {
-  margin: 1rem 1.25rem;
+  margin: 1.1rem 1.25rem 0.4rem;
   font-size: 0.88rem;
-  color: var(--rv-muted);
+  color: var(--dw-muted, #c4bfe4);
   text-align: center;
 }
 
@@ -142,20 +48,9 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 360 / 200;
-  -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent);
-  mask-image: linear-gradient(180deg, #000 78%, transparent);
-}
-
-.rv-twinkle {
-  animation: rv-twinkle 3.2s ease-in-out infinite;
-}
-.rv-twinkle:nth-child(3n) {
-  animation-delay: -1.1s;
-  animation-duration: 2.6s;
-}
-.rv-twinkle:nth-child(3n + 1) {
-  animation-delay: -2s;
+  aspect-ratio: 360 / 228;
+  -webkit-mask-image: linear-gradient(180deg, #000 80%, transparent);
+  mask-image: linear-gradient(180deg, #000 80%, transparent);
 }
 
 .rv-flight {
@@ -169,10 +64,6 @@
   transform-origin: 50% 0;
   animation: rv-gallop 0.5s ease-in-out infinite alternate;
 }
-.rv-trail {
-  animation: rv-twinkle 0.9s ease-in-out infinite;
-}
-
 .rv-drive {
   animation: rv-drive 13s linear infinite;
 }
@@ -180,40 +71,6 @@
   transform-box: fill-box;
   transform-origin: center;
   animation: rv-spin 0.7s linear infinite;
-}
-
-.rv-bulb {
-  animation: rv-blink 1.4s steps(2, jump-none) infinite;
-}
-.rv-bulb:nth-child(2n) {
-  animation-delay: -0.7s;
-}
-.rv-bulb:nth-child(3n) {
-  animation-duration: 2.1s;
-}
-
-.rv-star {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: rv-pulse 2.4s ease-in-out infinite;
-  filter: drop-shadow(0 0 3px #ffd95e);
-}
-
-.rv-window {
-  animation: rv-flicker 4s ease-in-out infinite;
-}
-
-.rv-smoke {
-  transform-box: fill-box;
-  transform-origin: center;
-  opacity: 0;
-  animation: rv-smoke 4.5s ease-out infinite;
-}
-.rv-smoke:nth-child(2) {
-  animation-delay: -1.5s;
-}
-.rv-smoke:nth-child(3) {
-  animation-delay: -3s;
 }
 
 .rv-flake {
@@ -239,12 +96,12 @@
 /* ---------- The gift ---------- */
 
 .rv-gift {
-  --rv-ribbon: linear-gradient(90deg, #f0b93a, var(--rv-gold) 45%, #fff0b0 50%, var(--rv-gold) 55%, #f0b93a);
+  --rv-ribbon: linear-gradient(90deg, #f0b93a, var(--dw-gold, #ffd95e) 45%, #fff0b0 50%, var(--dw-gold, #ffd95e) 55%, #f0b93a);
   position: relative;
   z-index: 2;
   width: 8.5rem;
   height: 7.6rem;
-  margin: -4.2rem auto 0.4rem;
+  margin: -4.4rem auto 0.4rem;
   filter: drop-shadow(0 18px 18px rgba(4, 6, 30, 0.55));
   animation: rv-float 3.6s ease-in-out infinite;
 }
@@ -262,7 +119,7 @@
   height: 4.9rem;
   background:
     radial-gradient(circle at 25% 30%, rgba(255, 255, 255, 0.18) 0 3px, transparent 4px) 0 0 / 1.4rem 1.4rem,
-    linear-gradient(160deg, #ec4f82, var(--rv-berry) 45%, var(--rv-berry-dark));
+    linear-gradient(160deg, #ec4f82, var(--dw-berry, #d52a60) 45%, var(--dw-berry-dark, #a81a47));
   box-shadow:
     inset 0 -14px 22px rgba(0, 0, 0, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.3);
@@ -287,7 +144,7 @@
   right: 0;
   height: 1.55rem;
   overflow: visible;
-  background: linear-gradient(180deg, #f2668f, var(--rv-berry));
+  background: linear-gradient(180deg, #f2668f, var(--dw-berry, #d52a60));
   box-shadow:
     0 6px 10px -4px rgba(0, 0, 0, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.4);
@@ -319,7 +176,7 @@
   bottom: -0.25rem;
   width: 2.3rem;
   height: 1.6rem;
-  border: 0.42rem solid var(--rv-gold);
+  border: 0.42rem solid var(--dw-gold, #ffd95e);
   border-radius: 50% 50% 40% 40%;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
 }
@@ -334,51 +191,25 @@
   transform: rotate(22deg);
 }
 
+/* A little Santa hat perched on the corner of the lid. */
+.rv-gift-hat {
+  position: absolute;
+  z-index: 3;
+  top: -0.1rem;
+  right: -0.5rem;
+  width: 2.9rem;
+  transform: rotate(16deg);
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35));
+}
+
 .rv-gift.is-loading {
   animation: rv-wiggle 0.55s ease-in-out infinite;
 }
 
-/* ---------- The confirm sheet ---------- */
-
-.rv-sheet {
-  position: absolute;
-  z-index: 5;
-  left: 0.75rem;
-  right: 0.75rem;
-  bottom: 0.75rem;
-  padding: 1.25rem 1.25rem 0.4rem;
-  border-radius: 1.3rem;
-  text-align: center;
-  background: linear-gradient(170deg, rgba(40, 53, 122, 0.92), rgba(16, 24, 66, 0.95));
-  border: 1px solid rgba(255, 217, 94, 0.45);
-  box-shadow:
-    0 -12px 40px -10px rgba(0, 0, 0, 0.7),
-    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  animation:
-    rv-sheet-in 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.15) both,
-    rv-rim-glow 2.6s ease-in-out 0.4s infinite;
-}
-
-.rv-sheet h3 {
-  margin: 0 0 0.4rem;
-  font-size: 1.2rem;
-  color: var(--rv-gold);
-}
-
-.rv-sheet p {
-  margin: 0 0 1rem;
-}
-
-.rv-sheet .rv-actions {
-  padding: 0 0 0.85rem;
-}
-
 /* ---------- The reveal: a short film premiere ---------- */
 
-.rv-stage.is-revealed {
-  padding-top: 2.2rem;
+.rv-stage.is-revealed .rv-marquee {
+  margin-top: 2.1rem;
 }
 
 /* Letterbox bars slide in, as at the start of a film. */
@@ -406,7 +237,7 @@
 /* The gift opens: the lid flies off and the box sinks away. */
 .rv-stage.is-revealed .rv-gift {
   position: absolute;
-  top: 2.6rem;
+  top: 3.4rem;
   left: 50%;
   margin: 0 0 0 -4.25rem;
   opacity: 0;
@@ -419,7 +250,7 @@
 .rv-burst {
   position: absolute;
   z-index: 3;
-  top: 6.5rem;
+  top: 7.2rem;
   left: 50%;
   width: 0;
   height: 0;
@@ -431,7 +262,7 @@
   height: 0.5rem;
   margin: -0.25rem;
   border-radius: 50%;
-  background: var(--rv-gold);
+  background: var(--dw-gold, #ffd95e);
   box-shadow: 0 0 10px 2px rgba(255, 217, 94, 0.8);
   opacity: 0;
   transform: rotate(var(--rv-a)) translateY(-7rem) scale(0);
@@ -442,7 +273,7 @@
   box-shadow: 0 0 10px 2px rgba(255, 111, 151, 0.8);
 }
 .rv-burst span:nth-child(3n + 1) {
-  background: var(--rv-leaf);
+  background: var(--dw-leaf, #8be3b6);
   box-shadow: 0 0 10px 2px rgba(139, 227, 182, 0.7);
 }
 .rv-burst span:nth-child(1) { --rv-a: 0deg; }
@@ -513,7 +344,7 @@
   initial-value: 0deg;
 }
 
-/* The marquee: a glass panel framed by twinkling bulbs. */
+/* The marquee: a glass panel framed by twinkling bulbs, with a hat on its corner. */
 .rv-marquee {
   position: relative;
   z-index: 2;
@@ -523,7 +354,7 @@
   text-align: center;
   background:
     radial-gradient(120% 80% at 50% 0%, rgba(255, 217, 94, 0.16), transparent 60%),
-    linear-gradient(180deg, rgba(36, 22, 62, 0.85), rgba(16, 22, 62, 0.9));
+    linear-gradient(180deg, rgba(48, 24, 78, 0.88), rgba(18, 22, 64, 0.92));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     0 20px 40px -16px rgba(0, 0, 0, 0.8),
@@ -536,7 +367,7 @@
   position: absolute;
   inset: -0.35rem;
   border-radius: 1.45rem;
-  border: 0.42rem dotted var(--rv-gold);
+  border: 0.42rem dotted var(--dw-gold, #ffd95e);
   pointer-events: none;
   filter: drop-shadow(0 0 4px rgba(255, 217, 94, 0.9));
 }
@@ -545,22 +376,18 @@
   animation: rv-bulbs 0.9s steps(2, jump-none) infinite;
 }
 
-.rv-kicker {
-  display: inline-block;
-  margin: 0 0 0.6rem;
-  padding: 0.2rem 0.85rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #1a1030;
-  background: linear-gradient(90deg, #f0b93a, var(--rv-gold), #f0b93a);
+.rv-hat {
+  position: absolute;
+  z-index: 3;
+  top: -2.5rem;
+  right: 0.4rem;
+  width: 3.4rem;
+  animation: rv-hat-in 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.5) 3.1s both;
 }
 
 .rv-marquee .rv-lead {
   margin-bottom: 0.4rem;
-  color: var(--rv-ink);
+  color: var(--dw-ink, #f5f2ff);
 }
 
 .rv-name {
@@ -572,22 +399,23 @@
   overflow-wrap: anywhere;
   animation: rv-name-in 0.9s cubic-bezier(0.2, 0.9, 0.2, 1.2) 2.9s both;
 }
+/* The heading takes focus so a screen reader announces the result. It is not a control, so it shows no ring. */
+.rv-name:focus {
+  outline: none;
+}
 .rv-name mark {
-  padding: 0 0.2em;
-  color: #fff8e1;
-  background: linear-gradient(180deg, transparent 58%, rgba(255, 217, 94, 0.45) 58%);
-  text-shadow:
-    0 0 18px rgba(255, 217, 94, 0.75),
-    0 2px 0 rgba(0, 0, 0, 0.35);
+  box-shadow:
+    0 4px 0 #a9761a,
+    0 0 34px rgba(255, 217, 94, 0.65);
 }
 
 .rv-sub {
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.7rem;
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 900;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--rv-leaf);
+  color: var(--dw-leaf, #8be3b6);
   animation: rv-fade-up 0.5s ease-out 3.3s both;
 }
 
@@ -595,25 +423,16 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.6rem;
   margin: 0 0 1rem;
   padding: 0;
   list-style: none;
 }
 .rv-wishes li {
-  max-width: 100%;
-  padding: 0.45rem 0.9rem;
-  border-radius: 999px;
-  overflow-wrap: anywhere;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.15),
-    0 6px 14px -8px rgba(0, 0, 0, 0.7);
   animation: rv-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
 }
 .rv-wishes li::before {
-  content: '🎄 ';
+  content: '🎄';
 }
 .rv-wishes li:nth-child(1) { animation-delay: 3.4s; }
 .rv-wishes li:nth-child(2) { animation-delay: 3.55s; }
@@ -623,7 +442,7 @@
 
 .rv-empty {
   margin: 0 0 1rem;
-  color: var(--rv-muted);
+  color: var(--dw-muted, #c4bfe4);
   animation: rv-fade-up 0.5s ease-out 3.4s both;
 }
 
@@ -636,23 +455,17 @@
   margin: 0;
   font-size: 0.85rem;
   letter-spacing: 0.06em;
-  color: var(--rv-muted);
+  color: var(--dw-muted, #c4bfe4);
   animation: rv-fade-up 0.6s ease-out 4.1s both;
 }
 
 .rv-stage.is-revealed .rv-note,
-.rv-stage.is-revealed .rv-actions {
+.rv-stage.is-revealed .rv-after {
   animation: rv-fade-up 0.6s ease-out 4.2s both;
 }
 
 /* ---------- Keyframes ---------- */
 
-@keyframes rv-rise {
-  from { opacity: 0; transform: translateY(14px) scale(0.98); }
-}
-@keyframes rv-twinkle {
-  50% { opacity: 0.25; }
-}
 @keyframes rv-fly {
   from { transform: translate(-120px, 22px); }
   to { transform: translate(470px, -18px); }
@@ -671,22 +484,6 @@
 @keyframes rv-spin {
   to { transform: rotate(360deg); }
 }
-@keyframes rv-blink {
-  50% { opacity: 0.25; }
-}
-@keyframes rv-pulse {
-  50% { transform: scale(1.18); }
-}
-@keyframes rv-flicker {
-  40% { opacity: 0.85; }
-  45% { opacity: 1; }
-  70% { opacity: 0.9; }
-}
-@keyframes rv-smoke {
-  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
-  20% { opacity: 0.6; }
-  100% { opacity: 0; transform: translate(10px, -26px) scale(2.2); }
-}
 @keyframes rv-fall {
   from { transform: translate(0, -10px); }
   to { transform: translate(14px, 205px); }
@@ -702,12 +499,6 @@
   0%, 100% { transform: rotate(0); }
   25% { transform: rotate(-6deg) translateY(-2px); }
   75% { transform: rotate(6deg) translateY(-2px); }
-}
-@keyframes rv-sheet-in {
-  from { opacity: 0; transform: translateY(40px) scale(0.96); }
-}
-@keyframes rv-rim-glow {
-  50% { box-shadow: 0 -12px 40px -10px rgba(0, 0, 0, 0.7), 0 0 28px -4px rgba(255, 217, 94, 0.45); }
 }
 @keyframes rv-bars {
   0% { transform: translateY(var(--rv-from)); }
@@ -745,6 +536,10 @@
 @keyframes rv-bulbs {
   50% { opacity: 0; }
 }
+@keyframes rv-hat-in {
+  from { opacity: 0; transform: translateY(-14px) rotate(-30deg) scale(0.5); }
+  to { opacity: 1; transform: rotate(14deg); }
+}
 @keyframes rv-name-in {
   from { opacity: 0; transform: translateY(14px) scale(0.6); filter: blur(6px); }
 }
@@ -765,14 +560,16 @@
     animation: none !important;
     transition: none !important;
   }
+  .rv-hat {
+    transform: rotate(14deg);
+  }
   .rv-leader,
   .rv-burst,
   .rv-bars,
   .rv-stage.is-revealed .rv-gift,
   .rv-flight,
   .rv-drive,
-  .rv-snowfall,
-  .rv-smoke {
+  .rv-snowfall {
     display: none;
   }
 }

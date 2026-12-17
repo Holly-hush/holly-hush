@@ -3,8 +3,20 @@ import { useEffect, useRef, useState } from 'react'
 import type { Api } from '../api/client.ts'
 import { apiMessage, ApiError } from '../api/errors.ts'
 import { formatBudget, formatExchangeDate, initialStep, revealBody, revealReducer, type RevealEvent, type RevealStep } from '../reveal.ts'
+import { KnitHem, LightString, SantaHat } from './DrawKit.tsx'
 import { RevealScene } from './RevealScene.tsx'
+import './draw-kit.css'
 import './reveal.css'
+
+function Gift({ state }: { state?: 'loading' | 'open' }) {
+  return (
+    <div className={`rv-gift${state ? ` is-${state}` : ''}`} aria-hidden="true">
+      <div className="rv-gift-lid"><span className="rv-bow" /></div>
+      <div className="rv-gift-base" />
+      {state !== 'open' && <SantaHat className="rv-gift-hat" />}
+    </div>
+  )
+}
 
 /**
  * Screen 6: see who you are Secret Santa for. The group page mounts it with the group's latest state.
@@ -60,32 +72,33 @@ export function Reveal({
   }
 
   const back = onBack && (
-    <button type="button" className="rv-ghost" onClick={onBack}>
+    <button type="button" className="dw-btn dw-btn--soft" onClick={onBack}>
       Back to the group
     </button>
   )
 
   if (step.kind === 'waiting') {
     return (
-      <section className="rv-card">
+      <section className="dw-card rv-card">
+        <LightString />
         <RevealScene quiet />
         <div className="rv-body">
-          <h2 className="rv-title">Not drawn yet</h2>
-          <p className="rv-lead">The host has not drawn names yet. Come back after the draw to open your gift.</p>
-          <div className="rv-actions">{back}</div>
+          <SantaHat />
+          <h2 className="dw-title">Not drawn <mark className="dw-mark">yet</mark></h2>
+          <p className="dw-lead">The host has not drawn names yet. Come back after the draw to open your gift.</p>
+          {back && <div className="dw-actions">{back}</div>}
         </div>
+        <KnitHem />
       </section>
     )
   }
 
   if (step.kind === 'revealed') {
     return (
-      <section className="rv-card rv-stage is-revealed" aria-labelledby="rv-result-title">
+      <section className="dw-card rv-card rv-stage is-revealed" aria-labelledby="rv-result-title">
+        <LightString />
         <div className="rv-bars" aria-hidden="true" />
-        <div className="rv-gift is-open" aria-hidden="true">
-          <div className="rv-gift-lid"><span className="rv-bow" /></div>
-          <div className="rv-gift-base" />
-        </div>
+        <Gift state="open" />
         <div className="rv-burst" aria-hidden="true">
           {Array.from({ length: 12 }, (_, i) => (
             <span key={i} />
@@ -98,17 +111,20 @@ export function Reveal({
         </div>
 
         <div className="rv-marquee">
-          <p className="rv-kicker">Now showing</p>
+          <SantaHat className="dw-hat rv-hat" />
+          <p className="dw-kicker">Now showing</p>
           <p className="rv-lead">This Christmas, you are the Secret Santa for</p>
           <h2 id="rv-result-title" className="rv-name" ref={resultHeading} tabIndex={-1}>
-            <mark>{step.receiverName}</mark>
+            <mark className="dw-mark">{step.receiverName}</mark>
           </h2>
 
           <h3 className="rv-sub">Their wishlist</h3>
           {step.wishlist.length > 0 ? (
             <ul className="rv-wishes">
               {step.wishlist.map((item, i) => (
-                <li key={i}>{item}</li>
+                <li key={i} className="dw-chip">
+                  {item}
+                </li>
               ))}
             </ul>
           ) : (
@@ -124,24 +140,26 @@ export function Reveal({
         </div>
 
         <p className="rv-note">Keep it secret. This page forgets the name as soon as you leave it.</p>
-        <div className="rv-actions">{back}</div>
+        {back && <div className="dw-actions rv-after">{back}</div>}
+        <KnitHem />
       </section>
     )
   }
 
   const loading = step.kind === 'loading'
   return (
-    <section className="rv-card rv-stage" aria-busy={loading}>
+    <section className="dw-card rv-card rv-stage" aria-busy={loading}>
+      <LightString />
       <RevealScene />
-      <div className={`rv-gift${loading ? ' is-loading' : ''}`} aria-hidden="true">
-        <div className="rv-gift-lid"><span className="rv-bow" /></div>
-        <div className="rv-gift-base" />
-      </div>
+      <Gift state={loading ? 'loading' : undefined} />
 
       <div className="rv-body">
-        <h2 className="rv-title">Your Secret Santa match</h2>
-        <p className="rv-lead">
-          {loading ? 'Checking the list twice…' : 'Your gift is wrapped and waiting. Only you will see what is inside.'}
+        <p className="dw-kicker">Secret Santa</p>
+        <h2 className="dw-title">
+          Your <mark className="dw-mark">match</mark> is wrapped
+        </h2>
+        <p className="dw-lead">
+          {loading ? 'Checking the list twice…' : 'Only you will see what is inside. Ready when you are.'}
         </p>
 
         {step.kind === 'error' && (
@@ -150,24 +168,30 @@ export function Reveal({
           </p>
         )}
 
-        <div className="rv-actions">
+        <div className="dw-actions rv-main-actions">
           {step.kind === 'error' ? (
             step.canRetry && (
-              <button type="button" className="rv-primary" onClick={() => act({ type: 'retry' })}>
+              <button type="button" className="dw-btn" onClick={() => act({ type: 'retry' })}>
                 Try again
               </button>
             )
           ) : (
-            <button type="button" className="rv-primary" disabled={loading || step.kind === 'confirm'} onClick={() => act({ type: 'open' })}>
+            <button type="button" className="dw-btn" disabled={loading || step.kind === 'confirm'} onClick={() => act({ type: 'open' })}>
               {loading ? 'Opening…' : 'Open my gift'}
             </button>
           )}
           {back}
         </div>
       </div>
+      <KnitHem />
 
       {step.kind === 'confirm' && (
-        <div className="rv-sheet" role="dialog" aria-modal="true" aria-labelledby="rv-confirm-title" aria-describedby="rv-confirm-text"
+        <div
+          className="dw-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="rv-confirm-title"
+          aria-describedby="rv-confirm-text"
           onKeyDown={(e) => {
             if (e.key === 'Escape') act({ type: 'cancel' })
           }}
@@ -177,11 +201,11 @@ export function Reveal({
             Once anyone looks at their match, people can no longer be removed from this group. Everyone keeps the match
             they were given.
           </p>
-          <div className="rv-actions">
-            <button type="button" className="rv-primary" onClick={() => act({ type: 'confirm' })}>
+          <div className="dw-actions">
+            <button type="button" className="dw-btn" onClick={() => act({ type: 'confirm' })}>
               Open it
             </button>
-            <button type="button" className="rv-ghost" autoFocus onClick={() => act({ type: 'cancel' })}>
+            <button type="button" className="dw-btn dw-btn--soft" autoFocus onClick={() => act({ type: 'cancel' })}>
               Not yet
             </button>
           </div>

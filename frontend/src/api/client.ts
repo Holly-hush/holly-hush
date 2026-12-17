@@ -1,7 +1,15 @@
-import type { JoinRequest, JoinResponse, RevealRequest, RevealResponse } from '@holly-hush/shared'
+import type {
+  JoinRequest,
+  JoinResponse,
+  RevealRequest,
+  RevealResponse,
+  SetExclusionsRequest,
+  SetExclusionsResponse,
+} from '@holly-hush/shared'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
 import { ApiError } from './errors.ts'
+import { exclusionsPath, readExclusions } from '../exclusions.ts'
 import { readReveal, revealPath } from '../reveal.ts'
 
 /**
@@ -13,6 +21,8 @@ export interface Api {
   join(request: JoinRequest): Promise<JoinResponse>
   /** The caller's own recipient. The answer is checked and only its public fields are kept. */
   reveal(groupId: string, request: RevealRequest): Promise<RevealResponse>
+  /** Replaces the whole list of blocked pairs (host only, state OPEN). The answer is checked before it is used. */
+  setExclusions(groupId: string, request: SetExclusionsRequest): Promise<SetExclusionsResponse>
 }
 
 type Token = () => Promise<string | null>
@@ -68,6 +78,11 @@ export function createApi(config: AppConfig): Api {
     join: (req) => call<JoinResponse>('POST', '/join', req),
     reveal: async (groupId, req) => {
       const answer = readReveal(await call<unknown>('POST', revealPath(groupId), req))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
+    setExclusions: async (groupId, req) => {
+      const answer = readExclusions(await call<unknown>('PUT', exclusionsPath(groupId), req))
       if (!answer) throw new ApiError(0, 'UNKNOWN')
       return answer
     },

@@ -43,7 +43,7 @@ function Misconfigured({ missing }: { missing: string[] }) {
 function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null, revealScene: RevealScene, playScene: PlayScene): { src: string; position?: string; ratio?: number; fx?: 'smoke' } {
   switch (route.name) {
     case 'groups':
-      return { src: ART.snowmenGift, position: 'center 40%', ratio: 0.8 }
+      return { src: ART.snowmenPair, ratio: 0.71 }
     case 'group':
       return groupState === 'DRAWN' || groupState === 'LOCKED' ? { src: ART.tree, position: '60% center', ratio: 0.62 } : { src: ART.wreath, ratio: 0.56 }
     case 'create':

@@ -49,6 +49,19 @@ export function checkWishlist(rows: string[]): Checked<string[]> {
   return { ok: true, value: items }
 }
 
+/** The wishes after taking one away. The list is never left empty: removing the last one clears it, so there is still a box. */
+export function withoutWish(rows: string[], index: number): string[] {
+  const next = rows.filter((_, i) => i !== index)
+  return next.length > 0 ? next : ['']
+}
+
+const WISH_ICONS = ['🎁', '🧸', '📚', '☕', '🧦']
+
+/** A small picture for the nth wish, repeating. Decoration only. */
+export function wishIcon(index: number): string {
+  return WISH_ICONS[index % WISH_ICONS.length] ?? '🎁'
+}
+
 /** Today as YYYY-MM-DD in the person's own time zone (not UTC, which can be a day off). */
 export function localToday(now: Date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0')

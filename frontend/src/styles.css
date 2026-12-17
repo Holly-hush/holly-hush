@@ -44,7 +44,7 @@ body {
 }
 
 main {
-  max-width: 30rem;
+  max-width: 64rem;
   margin: 0 auto;
   padding: 1rem 1rem 3rem;
 }
@@ -53,7 +53,7 @@ main {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  max-width: 30rem;
+  max-width: 64rem;
   margin: 0 auto;
   padding: 0.9rem 1rem 0;
 }
@@ -116,6 +116,34 @@ main {
  */
 .shell {
   padding: 1.25rem;
+  max-width: 36rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.shell.wide {
+  max-width: 52rem;
+}
+
+/* The group page uses the width: two columns on a wide screen, one on a phone. */
+.group-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: 1.25rem;
+  align-items: start;
+}
+
+.group-grid .shell {
+  max-width: none;
+}
+
+@media (min-width: 52rem) {
+  .group-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .choices {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .shell > .dw-lights,
@@ -490,7 +518,8 @@ a.button:active {
 
 button.secondary,
 a.button.secondary,
-button.ghost {
+button.ghost,
+button.back {
   --lip: rgba(16, 12, 52, 0.85);
   color: var(--ink);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
@@ -904,6 +933,7 @@ button.chip.on {
   .star-top,
   .nose,
   .trail circle,
+  .cute,
   .stars span,
   .moon {
     animation: none;
@@ -925,4 +955,65 @@ button.chip.on {
   padding-right: 0;
   text-align: center;
   margin-top: 0.4rem;
+}
+
+/* Top bar: back arrow and brand on the left */
+.bar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+button.back {
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* Wishlist: a little picture, the wish, and a remove button on each row */
+.cute {
+  display: inline-block;
+  animation: bob-cute 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes bob-cute {
+  to {
+    transform: translateY(-2px) rotate(-6deg);
+  }
+}
+
+.wish-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.wish-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  background: var(--lilac);
+  box-shadow: 0 3px 0 rgba(16, 12, 52, 0.8);
+}
+
+button.wish-remove {
+  width: 2.4rem;
+  height: 2.4rem;
+  min-height: 0;
+  padding: 0;
+  font-size: 0.95rem;
+}
+
+.wishes li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
 }

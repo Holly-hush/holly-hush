@@ -66,6 +66,8 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
 
   return (
     <>
+      <div className="group-grid">
+      <div className="col">
       <section className="dw-card shell group-head">
         <LightString />
         <div className="head-row">
@@ -108,6 +110,8 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
         </ul>
       </section>
 
+      </div>
+      <div className="col">
       <Wishlist api={api} groupId={groupId} editable={view.canEditWishlist} onSaved={() => void reload()} />
 
       <section className="dw-card shell">
@@ -139,6 +143,9 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
           </p>
         )}
       </section>
+
+      </div>
+      </div>
 
       <p className="switch center">
         <button type="button" className="link" onClick={() => navigate('/create')}>

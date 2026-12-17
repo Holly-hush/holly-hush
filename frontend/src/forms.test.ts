@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApi } from './api/client.ts'
-import { checkCreate, checkWishlist, isRealDate, localToday, type CreateForm } from './forms.ts'
+import { checkCreate, checkWishlist, isRealDate, localToday, wishIcon, withoutWish, type CreateForm } from './forms.ts'
 import { parseHash } from './router.ts'
 import { formatDate, formatRupees, inviteMessage, isLocalOrigin, mailLink, whatsappLink } from './share.ts'
 
@@ -55,6 +55,26 @@ describe('wishlist form', () => {
     expect(checkWishlist(['1', '2', '3', '4', '5']).ok).toBe(true)
     expect(checkWishlist(['a'.repeat(101)]).ok).toBe(false)
     expect(checkWishlist(['a'.repeat(100)]).ok).toBe(true)
+  })
+})
+
+describe('removing a wish', () => {
+  it('takes out just that wish and keeps the order of the rest', () => {
+    expect(withoutWish(['a', 'b', 'c'], 1)).toEqual(['a', 'c'])
+    expect(withoutWish(['a', 'b', 'c'], 0)).toEqual(['b', 'c'])
+  })
+
+  it('leaves one empty box when the last wish is removed', () => {
+    expect(withoutWish(['a'], 0)).toEqual([''])
+  })
+
+  it('does not change the list for an index that is not there', () => {
+    expect(withoutWish(['a', 'b'], 7)).toEqual(['a', 'b'])
+  })
+
+  it('gives every wish a small picture, repeating after five', () => {
+    expect(wishIcon(0)).toBe(wishIcon(5))
+    expect(new Set([0, 1, 2, 3, 4].map(wishIcon)).size).toBe(5)
   })
 })
 

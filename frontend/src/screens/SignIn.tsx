@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { cognitoMessage } from '../api/errors.ts'
+import { BackButton } from '../components/BackButton.tsx'
 import { navigate } from '../router.ts'
 import { CognitoError, confirmSignUp, passwordProblem, resendCode, signIn, signUp } from '../auth/cognito.ts'
 import { session } from '../auth/session.ts'
@@ -84,6 +85,12 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
   const title = mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create your account' : 'Confirm your email'
 
   return (
+    <>
+      {!invited && (
+        <header className="bar">
+          <BackButton onClick={() => navigate('')} label="Back to the start" />
+        </header>
+      )}
     <main>
       <section className="dw-card shell">
       <LightString />
@@ -95,14 +102,14 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
       <form onSubmit={submit} noValidate>
         <label>
           Email
-          <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={mode === 'confirm'} required />
+          <input type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} disabled={mode === 'confirm'} required />
         </label>
         {mode !== 'confirm' && (
           <label>
             Password
             <input
               type="password"
-              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -146,15 +153,9 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
           </>
         )}
       </p>
-      {!invited && (
-        <p className="switch">
-          <button type="button" className="link" onClick={() => navigate('')}>
-            ← Back to the start
-          </button>
-        </p>
-      )}
       <KnitHem />
       </section>
     </main>
+    </>
   )
 }

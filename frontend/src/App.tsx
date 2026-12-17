@@ -4,6 +4,7 @@ import { session } from './auth/session.ts'
 import { config as loadAppConfig, ConfigError, type AppConfig } from './config.ts'
 import { navigate, useRoute } from './router.ts'
 import { Pines, Sleigh, Stars } from './components/Scenery.tsx'
+import { BackButton } from './components/BackButton.tsx'
 import { Snow } from './components/Snow.tsx'
 import { Create } from './screens/Create.tsx'
 import { GroupPage } from './screens/GroupPage.tsx'
@@ -58,9 +59,12 @@ function Signed({ config }: { config: AppConfig }) {
   return (
     <>
       <header className="bar">
-        <button type="button" className="brand" onClick={() => navigate('')}>
-          Holly Hush
-        </button>
+        <div className="bar-left">
+          {route.name !== 'home' && <BackButton onClick={() => navigate('')} />}
+          <button type="button" className="brand" onClick={() => navigate('')}>
+            Holly Hush
+          </button>
+        </div>
         <button type="button" className="link" onClick={() => session.end()}>
           Sign out
         </button>

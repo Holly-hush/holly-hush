@@ -5,7 +5,7 @@ import './draw-kit.css'
 /** Where a signed-in person with no group lands: start a group, or join one with a code. */
 export function Home({ notice }: { notice?: string | null }) {
   return (
-    <section className="dw-card shell">
+    <section className="dw-card shell wide">
       <LightString />
       <SantaHat className="dw-hat hat-corner" />
       <div className="hero">

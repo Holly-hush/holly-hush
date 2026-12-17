@@ -5,6 +5,8 @@ import type { Api } from '../api/client.ts'
 import { formatInviteInput, isCompleteInvite } from '../invite.ts'
 import { clearInviteFromAddress } from '../router.ts'
 import { rememberGroupId } from '../storage.ts'
+import { KnitHem, LightString, SantaHat } from './DrawKit.tsx'
+import './draw-kit.css'
 
 /** Join a group with an invite code. A link with the code in it fills the box in. */
 export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: string; onJoined: (groupId: string) => void }) {
@@ -39,7 +41,9 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
   }
 
   return (
-    <section className="card">
+    <section className="dw-card shell">
+      <LightString />
+      <SantaHat className="dw-hat hat-corner" />
       <h2>{typeCode ? 'Join a group' : "You are invited"}</h2>
       {!typeCode && <p>Pick the name the others will see, then join. You came here with an invite link.</p>}
       <form onSubmit={submit} noValidate>
@@ -72,6 +76,7 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
           {busy ? 'Joining…' : 'Join group'}
         </button>
       </form>
+      <KnitHem />
     </section>
   )
 }

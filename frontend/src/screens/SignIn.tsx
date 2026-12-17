@@ -4,6 +4,8 @@ import { navigate } from '../router.ts'
 import { CognitoError, confirmSignUp, passwordProblem, resendCode, signIn, signUp } from '../auth/cognito.ts'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
+import { KnitHem, LightString, SantaHat } from './DrawKit.tsx'
+import './draw-kit.css'
 
 type Mode = 'signin' | 'signup' | 'confirm'
 
@@ -82,7 +84,10 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
   const title = mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create your account' : 'Confirm your email'
 
   return (
-    <main className="card">
+    <main>
+      <section className="dw-card shell">
+      <LightString />
+      <SantaHat className="dw-hat hat-corner" />
       <h1>Holly Hush</h1>
       <p className="tagline">Secret Santa, Sorted.</p>
       <h2>{title}</h2>
@@ -148,6 +153,8 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
           </button>
         </p>
       )}
+      <KnitHem />
+      </section>
     </main>
   )
 }

@@ -11,15 +11,18 @@ import { Home } from './screens/Home.tsx'
 import { Join } from './screens/Join.tsx'
 import { Landing } from './screens/Landing.tsx'
 import { SignIn } from './screens/SignIn.tsx'
+import './screens/draw-kit.css'
 import { forgetGroupId, rememberedGroupId } from './storage.ts'
 
 function Misconfigured({ missing }: { missing: string[] }) {
   return (
-    <main className="card">
-      <h1>Holly Hush</h1>
+    <main>
+      <section className="dw-card shell">
+        <h1>Holly Hush</h1>
       <p className="message error" role="alert">
         This copy of the app is not set up yet. Missing: {missing.join(', ')}. See frontend/.env.example.
       </p>
+      </section>
     </main>
   )
 }
@@ -88,7 +91,7 @@ function App() {
   let screen
   let onLanding = false
   if (!config) screen = <Misconfigured missing={'missing' in setup ? setup.missing : []} />
-  else if (restoring) screen = <main className="card"><p>One moment…</p></main>
+  else if (restoring) screen = <main><section className="dw-card shell"><p>One moment…</p></section></main>
   else if (signedIn) screen = <Signed config={config} />
   else if (invitedByLink || route.name === 'signin') screen = <SignIn config={config} invited={invitedByLink} />
   else {

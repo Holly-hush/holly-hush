@@ -6,6 +6,8 @@ import { checkCreate, localToday, type CreateForm } from '../forms.ts'
 import { navigate } from '../router.ts'
 import { InviteShare } from './InviteShare.tsx'
 import { rememberGroupId } from '../storage.ts'
+import { KnitHem, LightString, SantaHat } from './DrawKit.tsx'
+import './draw-kit.css'
 
 const KINDS = [
   { label: 'Family', name: 'Family Christmas' },
@@ -47,7 +49,9 @@ export function Create({ api, onDone }: { api: Api; onDone: (groupId: string) =>
   if (made) return <Invite made={made} onDone={() => onDone(made.group.groupId)} />
 
   return (
-    <section className="card">
+    <section className="dw-card shell">
+      <LightString />
+      <SantaHat className="dw-hat hat-corner" />
       <h2>Start a group</h2>
       <form onSubmit={submit} noValidate>
         <div>
@@ -98,13 +102,16 @@ export function Create({ api, onDone }: { api: Api; onDone: (groupId: string) =>
           Back
         </button>
       </p>
+      <KnitHem />
     </section>
   )
 }
 
 function Invite({ made, onDone }: { made: Made; onDone: () => void }) {
   return (
-    <section className="card">
+    <section className="dw-card shell">
+      <LightString />
+      <SantaHat className="dw-hat hat-corner" />
       <h2>Your group is ready</h2>
       <InviteShare code={made.group.inviteCode} details={made.details}>
         <p className="message">The link is shown only once here. You can make a new one any time from the group page.</p>
@@ -112,6 +119,7 @@ function Invite({ made, onDone }: { made: Made; onDone: () => void }) {
           Go to my group
         </button>
       </InviteShare>
+      <KnitHem />
     </section>
   )
 }

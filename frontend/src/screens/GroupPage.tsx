@@ -7,6 +7,8 @@ import { useGroup } from '../useGroup.ts'
 import { navigate } from '../router.ts'
 import { InvitePanel } from './InvitePanel.tsx'
 import { Wishlist } from './Wishlist.tsx'
+import { KnitHem, LightString } from './DrawKit.tsx'
+import './draw-kit.css'
 
 const STATE_TEXT = {
   OPEN: { badge: 'Open', text: 'People can still join and add wishlists. The host will run the draw when everyone is in.' },
@@ -29,7 +31,7 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
 
   if (!status) {
     return (
-      <section className="card">
+      <section className="dw-card shell">
         {error && !gone ? (
           <>
             <p className="message error" role="alert">{apiMessage(error)}</p>
@@ -64,7 +66,8 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
 
   return (
     <>
-      <section className="card group-head">
+      <section className="dw-card shell group-head">
+        <LightString />
         <div className="head-row">
           <h2>{status.name}</h2>
           <span className={`badge ${status.state.toLowerCase()}`}>{info.badge}</span>
@@ -82,13 +85,14 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
         {view.canInvite && (
           <p className="note">You are the host. Use "Invite friends" below to bring people in. The draw and the exclusions are coming in the next update.</p>
         )}
+        <KnitHem />
       </section>
 
       {view.canInvite && (
         <InvitePanel api={api} groupId={groupId} details={{ name: status.name, budgetInr: status.budgetInr, exchangeDate: status.exchangeDate }} />
       )}
 
-      <section className="card">
+      <section className="dw-card shell">
         <h2>Who is in ({status.memberCount})</h2>
         <ul className="members">
           {status.members.map((m) => (
@@ -106,7 +110,7 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
 
       <Wishlist api={api} groupId={groupId} editable={view.canEditWishlist} onSaved={() => void reload()} />
 
-      <section className="card">
+      <section className="dw-card shell">
         <h2>Leave this group</h2>
         {view.leave === 'host' ? (
           <p className="muted">The host cannot leave their own group.</p>

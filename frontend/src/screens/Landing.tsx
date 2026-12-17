@@ -1,5 +1,7 @@
 import { Moon, Pines, Sleigh } from '../components/Scenery.tsx'
 import { navigate } from '../router.ts'
+import { KnitHem, LightString, SantaHat } from './DrawKit.tsx'
+import './draw-kit.css'
 
 const STEPS = [
   { title: 'Make a group', text: 'Name it, set a budget and pick the gift day. You are the host, and a player too.' },
@@ -68,11 +70,16 @@ export function Landing() {
             </li>
           ))}
         </ul>
-        <p className="center">
+        <div className="dw-card shell ready">
+          <LightString />
+          <SantaHat className="dw-hat hat-corner" />
+          <h2>Ready when you are</h2>
+          <p>Make a group in a minute and send one link. Your friends do the rest.</p>
           <button type="button" className="big" onClick={() => navigate('/signin')}>
             Start a Secret Santa
           </button>
-        </p>
+          <KnitHem />
+        </div>
       </section>
 
       <footer className="site-footer">Holly Hush · Winter Hacks 2026</footer>

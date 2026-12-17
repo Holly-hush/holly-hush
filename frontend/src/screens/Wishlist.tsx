@@ -26,7 +26,7 @@ export function Wishlist({ api, groupId, editable, onSaved }: { api: Api; groupI
     }
   }, [api, groupId])
 
-  if (rows === null) return <section className="card"><h2>My wishlist</h2><p className="muted">Loading…</p></section>
+  if (rows === null) return <section className="dw-card shell"><h2>My wishlist</h2><p className="muted">Loading…</p></section>
 
   const update = (index: number, value: string) => {
     setSaved(false)
@@ -54,7 +54,7 @@ export function Wishlist({ api, groupId, editable, onSaved }: { api: Api; groupI
   if (!editable) {
     const items = rows.filter((row) => row.trim() !== '')
     return (
-      <section className="card">
+      <section className="dw-card shell">
         <h2>My wishlist</h2>
         <p className="muted">The draw is done, so wishlists are frozen.</p>
         {items.length === 0 ? <p>You did not add any wishes.</p> : <ul className="wishes">{items.map((item, i) => <li key={i}>{item}</li>)}</ul>}
@@ -63,7 +63,7 @@ export function Wishlist({ api, groupId, editable, onSaved }: { api: Api; groupI
   }
 
   return (
-    <section className="card">
+    <section className="dw-card shell">
       <h2>My wishlist</h2>
       <p className="muted">Up to {LIMITS.wishlistItems.max} ideas for the person who draws you. Only you and, after the draw, your Santa see it.</p>
       <form onSubmit={save} noValidate>

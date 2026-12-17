@@ -1,15 +1,19 @@
 import { navigate } from '../router.ts'
+import { KnitHem, LightString, SantaHat } from './DrawKit.tsx'
+import './draw-kit.css'
 
 /** Where a signed-in person with no group lands: start a group, or join one with a code. */
 export function Home({ notice }: { notice?: string | null }) {
   return (
-    <>
-      <section className="hero">
+    <section className="dw-card shell">
+      <LightString />
+      <SantaHat className="dw-hat hat-corner" />
+      <div className="hero">
         <h1>
           Draw names. <span className="mark">Keep the secret.</span>
         </h1>
         <p>Everyone gets only their own match. No one in the app can see who has whom, not even the host.</p>
-      </section>
+      </div>
       {notice && (
         <p className="message" role="status">
           {notice}
@@ -25,6 +29,7 @@ export function Home({ notice }: { notice?: string | null }) {
           <span className="choice-text">Enter the code the host sent you.</span>
         </button>
       </div>
-    </>
+      <KnitHem />
+    </section>
   )
 }

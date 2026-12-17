@@ -22,7 +22,7 @@ export function InvitePanel({ api, groupId, details }: { api: Api; groupId: stri
   }
 
   return (
-    <section className="card">
+    <section className="dw-card shell">
       <h2>Invite friends</h2>
       {code === null ? (
         <p className="muted">Make a link and send it on WhatsApp or by mail. Making a new link stops the old one from working.</p>

@@ -23,7 +23,7 @@ export function InvitePanel({ api, groupId, details }: { api: Api; groupId: stri
   }
 
   return (
-    <section className="dw-card shell">
+    <section className="gp-card gp-invite">
       <h2>Invite friends</h2>
       <HollyFlourish id="inv" />
       {code === null ? (

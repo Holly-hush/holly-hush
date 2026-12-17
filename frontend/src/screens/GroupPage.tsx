@@ -172,6 +172,7 @@ export function GroupPage({
         <section className="gp-card gp-members">
           <HollyBranch side="right" id="gm" />
           <h2>Members ({status.memberCount})</h2>
+          <HollyFlourish id="gmf" />
           <ul>
             {status.members.map((m, i) => {
               const me = m.memberId === status.me.memberId
@@ -223,6 +224,7 @@ export function GroupPage({
         {status.state !== 'OPEN' && <Wishlist api={api} groupId={groupId} editable={false} onSaved={() => void reload()} />}
         <section className="gp-card gp-leave">
           <h2>Leave this group</h2>
+          <HollyFlourish id="glf" />
           {view.leave === 'host' ? (
             <p className="muted">The host cannot leave their own group.</p>
           ) : view.leave === 'locked' ? (

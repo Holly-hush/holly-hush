@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError, apiMessage } from '../api/errors.ts'
 import type { Api } from '../api/client.ts'
 import { checkWishlist } from '../forms.ts'
-import { HollyBranch } from '../ui/Ornaments.tsx'
+import { HollyBranch, HollyFlourish } from '../ui/Ornaments.tsx'
 
 const WISH_ICONS = ['🧣', '🍫', '📖', '🧦', '🎧', '☕', '🕯️']
 
@@ -33,6 +33,7 @@ export function Wishlist({ api, groupId, editable, onSaved }: { api: Api; groupI
     return (
       <section className="card">
         <h2>My wishlist</h2>
+        <HollyFlourish id="wf1" />
         <p className="muted">Loading…</p>
       </section>
     )
@@ -72,6 +73,7 @@ export function Wishlist({ api, groupId, editable, onSaved }: { api: Api; groupI
     return (
       <section className="card">
         <h2>My wishlist</h2>
+        <HollyFlourish id="wf2" />
         <p className="muted">The draw is done, so wishlists are frozen.</p>
         {items.length === 0 ? (
           <p>You did not add any wishes.</p>
@@ -96,6 +98,7 @@ export function Wishlist({ api, groupId, editable, onSaved }: { api: Api; groupI
         My wishlist
         <span className="count-pill">{filled} of {LIMITS.wishlistItems.max}</span>
       </h2>
+      <HollyFlourish id="wfm" />
       <p className="muted">Up to {LIMITS.wishlistItems.max} ideas for the person who draws you. Only you and, after the draw, your Santa see it.</p>
       <form onSubmit={save} noValidate>
         {rows.map((row, i) => (

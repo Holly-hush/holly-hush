@@ -6918,3 +6918,127 @@ button.float-back:hover:not(:disabled) .leaf {
   padding-left: calc(var(--uw) * 20);
   padding-right: calc(var(--uw) * 20);
 }
+
+/* Group page: one look for every card (heading, flourish, text, buttons) */
+.gp .gp-card,
+.gp .card {
+  padding: calc(var(--u) * 14) calc(var(--uw) * 26) calc(var(--u) * 20);
+}
+.gp .gp-card h2,
+.gp .card h2 {
+  margin: 0;
+  font-family: var(--body);
+  font-size: calc(var(--u) * 36);
+  line-height: 1.2;
+}
+.gp .card h2::after {
+  display: none;
+}
+.gp .gp-card .orn-flourish,
+.gp .card .orn-flourish {
+  width: calc(var(--uw) * 124);
+  margin: calc(var(--u) * 2) 0 calc(var(--u) * 10);
+}
+.gp .gp-draw h2 {
+  font-size: calc(var(--u) * 44);
+}
+.gp .gp-draw .orn-flourish {
+  margin: calc(var(--u) * 2) auto calc(var(--u) * 10);
+}
+.gp .gp-card p,
+.gp .card p {
+  font-size: calc(var(--u) * 22);
+  line-height: 1.4;
+}
+.gp .gp-draw p {
+  font-size: calc(var(--u) * 26);
+}
+.gp-invite {
+  margin-top: calc(var(--u) * 20);
+}
+.gp-invite p.muted,
+.gp-invite > p,
+.gp-invite p:not(.link-box):not(.note):not(.message) {
+  margin: 0 0 calc(var(--u) * 12);
+  color: #e9dfc8;
+}
+.gp-invite .link-box {
+  margin: 0 0 calc(var(--u) * 14);
+  padding: calc(var(--u) * 10) calc(var(--uw) * 18);
+  font-family: var(--body);
+  font-size: calc(var(--u) * 21);
+  color: #fbf3e2;
+  background: rgba(6, 12, 30, 0.7);
+  border: max(1px, calc(var(--u) * 1.5)) dashed rgba(238, 200, 132, 0.7);
+  border-radius: calc(var(--u) * 14);
+  overflow-wrap: anywhere;
+}
+.gp-invite .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--uw) * 12);
+  margin: 0 0 calc(var(--u) * 12);
+}
+.gp-invite .actions .button,
+.gp-invite .actions button,
+.gp-invite > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  height: calc(var(--u) * 46);
+  padding: 0 calc(var(--uw) * 24);
+  font-family: var(--display);
+  font-size: calc(var(--u) * 26);
+  font-weight: 500;
+  line-height: 1;
+  color: #fff1e0;
+  text-decoration: none;
+  background: rgba(8, 16, 38, 0.8);
+  border: max(1px, calc(var(--u) * 2)) solid rgba(240, 206, 140, 0.9);
+  border-radius: 999px;
+  box-shadow: none;
+}
+.gp-invite .actions .button.whatsapp {
+  background: linear-gradient(180deg, #2fae62, #15783c);
+  border-color: rgba(190, 240, 205, 0.8);
+}
+.gp-invite .actions .button::after,
+.gp-invite .actions button::after,
+.gp-invite > button::after {
+  display: none !important;
+}
+.gp-invite > button:not(.secondary) {
+  background: linear-gradient(180deg, #b3142c, #6e0c1d);
+}
+.gp-invite .note {
+  margin: 0 0 calc(var(--u) * 12);
+  padding: calc(var(--u) * 8) calc(var(--uw) * 16);
+  font-size: calc(var(--u) * 20);
+  line-height: 1.4;
+  color: #d9cdb3;
+  background: rgba(6, 12, 30, 0.55);
+  border: max(1px, calc(var(--u) * 1.5)) solid rgba(214, 226, 255, 0.22);
+  border-radius: calc(var(--u) * 14);
+}
+.gp .gp-leave .link,
+.gp .gp-leave button.secondary {
+  font-size: calc(var(--u) * 22);
+}
+.gp-invite .note {
+  margin-bottom: calc(var(--u) * 16);
+}
+.gp-invite .actions {
+  margin-bottom: calc(var(--u) * 14);
+}
+.gp .gp-leave .link {
+  display: inline-block;
+  margin-top: calc(var(--u) * 6);
+  font-size: calc(var(--u) * 22);
+}
+.gp-invite .actions .button,
+.gp-invite .actions button,
+.gp-invite > button {
+  font-size: calc(var(--u) * 24);
+  height: calc(var(--u) * 44);
+}

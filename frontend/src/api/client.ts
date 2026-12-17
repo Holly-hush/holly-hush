@@ -1,4 +1,14 @@
-import type { JoinRequest, JoinResponse } from '@holly-hush/shared'
+import type {
+  CreateGroupRequest,
+  CreateGroupResponse,
+  GroupStatus,
+  JoinRequest,
+  JoinResponse,
+  RemoveMemberRequest,
+  RemoveMemberResponse,
+  WishlistRequest,
+  WishlistResponse,
+} from '@holly-hush/shared'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
 import { ApiError } from './errors.ts'
@@ -10,6 +20,11 @@ import { ApiError } from './errors.ts'
  */
 export interface Api {
   join(request: JoinRequest): Promise<JoinResponse>
+  createGroup(request: CreateGroupRequest): Promise<CreateGroupResponse>
+  getGroup(groupId: string): Promise<GroupStatus>
+  getWishlist(groupId: string): Promise<WishlistResponse>
+  setWishlist(groupId: string, request: WishlistRequest): Promise<WishlistResponse>
+  removeMember(groupId: string, memberId: string, request: RemoveMemberRequest): Promise<RemoveMemberResponse>
 }
 
 type Token = () => Promise<string | null>
@@ -57,11 +72,19 @@ export async function request<T>(
   return json as T
 }
 
+const group = (groupId: string) => `/groups/${encodeURIComponent(groupId)}`
+
 export function createApi(config: AppConfig): Api {
   const getToken: Token = () => session.token(config)
   const call = <T>(method: string, path: string, body?: unknown) =>
     request<T>(config, getToken, () => session.end(), method, path, body)
   return {
     join: (req) => call<JoinResponse>('POST', '/join', req),
+    createGroup: (req) => call<CreateGroupResponse>('POST', '/groups', req),
+    getGroup: (id) => call<GroupStatus>('GET', group(id)),
+    getWishlist: (id) => call<WishlistResponse>('GET', `${group(id)}/me/wishlist`),
+    setWishlist: (id, req) => call<WishlistResponse>('PUT', `${group(id)}/me/wishlist`, req),
+    removeMember: (id, memberId, req) =>
+      call<RemoveMemberResponse>('POST', `${group(id)}/members/${encodeURIComponent(memberId)}/remove`, req),
   }
 }

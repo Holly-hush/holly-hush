@@ -1,10 +1,14 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { createApi } from './api/client.ts'
 import { session } from './auth/session.ts'
 import { config as loadAppConfig, ConfigError, type AppConfig } from './config.ts'
-import { useRoute } from './router.ts'
+import { navigate, useRoute } from './router.ts'
+import { Create } from './screens/Create.tsx'
+import { GroupPage } from './screens/GroupPage.tsx'
+import { Home } from './screens/Home.tsx'
 import { Join } from './screens/Join.tsx'
 import { SignIn } from './screens/SignIn.tsx'
+import { forgetGroupId, rememberedGroupId } from './storage.ts'
 
 function Misconfigured({ missing }: { missing: string[] }) {
   return (
@@ -20,29 +24,34 @@ function Misconfigured({ missing }: { missing: string[] }) {
 function Signed({ config }: { config: AppConfig }) {
   const route = useRoute()
   const api = useMemo(() => createApi(config), [config])
-  const [joined, setJoined] = useState(false)
+  const [groupId, setGroupId] = useState<string | null>(() => rememberedGroupId())
+
+  const enter = useCallback((id: string) => {
+    setGroupId(id)
+    navigate('')
+  }, [])
+  const leaveGroup = useCallback(() => {
+    forgetGroupId()
+    setGroupId(null)
+  }, [])
+
+  let screen
+  if (route.name === 'join') screen = <Join api={api} initialCode={route.code} onJoined={enter} />
+  else if (route.name === 'create') screen = <Create api={api} onDone={enter} />
+  else if (groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} />
+  else screen = <Home />
 
   return (
     <>
       <header className="bar">
-        <strong>Holly Hush</strong>
+        <button type="button" className="brand" onClick={() => navigate('')}>
+          Holly Hush
+        </button>
         <button type="button" className="link" onClick={() => session.end()}>
           Sign out
         </button>
       </header>
-      <main>
-        {joined ? (
-          <section className="card">
-            <h2>You are in</h2>
-            <p>You have joined the group. Your group page comes in the next update.</p>
-            <button type="button" onClick={() => setJoined(false)}>
-              Join another group
-            </button>
-          </section>
-        ) : (
-          <Join api={api} initialCode={route.name === 'join' ? route.code : ''} onJoined={() => setJoined(true)} />
-        )}
-      </main>
+      <main>{screen}</main>
     </>
   )
 }

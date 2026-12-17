@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { formatInviteInput } from './invite.ts'
 
 /** The app's pages. They live in the part of the address after `#`, so no server is involved. */
-export type Route = { name: 'home' } | { name: 'join'; code: string }
+export type Route = { name: 'home' } | { name: 'create' } | { name: 'join'; code: string }
 
 /** Pure so it can be tested. An unknown address is the home page. */
 export function parseHash(hash: string): Route {
@@ -11,7 +11,13 @@ export function parseHash(hash: string): Route {
     const code = new URLSearchParams(query).get('code') ?? ''
     return { name: 'join', code: formatInviteInput(code) }
   }
+  if (path === '/create') return { name: 'create' }
   return { name: 'home' }
+}
+
+/** Go to a page, for example '/create'. An empty path is the home page. */
+export function navigate(path: string): void {
+  window.location.hash = path
 }
 
 /** The link a host shares. The code sits after `#`, which browsers never send to a server. */

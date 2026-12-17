@@ -13,7 +13,6 @@ import { SignIn } from './screens/SignIn.tsx'
 import { forgetGroupId, rememberedGroupId } from './storage.ts'
 import { Shell } from './ui/Shell.tsx'
 import { ART } from './ui/art.ts'
-import { DevPreview } from './ui/DevPreview.tsx'
 import { Logo } from './ui/Logo.tsx'
 import { Sky } from './ui/Sky.tsx'
 
@@ -142,7 +141,6 @@ function App() {
     <>
       <Sky />
       {screen}
-      {import.meta.env.DEV && <DevPreview />}
     </>
   )
 }

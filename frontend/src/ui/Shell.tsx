@@ -12,32 +12,37 @@ interface NavItem {
 }
 
 const NAV: NavItem[] = [
-  { label: 'Home', icon: '🏡', path: '', names: ['home'] },
-  { label: 'My groups', icon: '🎄', path: '/groups', names: ['groups', 'group'] },
-  { label: 'Start a group', icon: '🎁', path: '/create', names: ['create'] },
-  { label: 'Join a group', icon: '💌', path: '/join', names: ['join'] },
+  { label: 'Home', icon: '/art/nav/home.png', path: '', names: ['home'] },
+  { label: 'My groups', icon: '/art/nav/groups.png', path: '/groups', names: ['groups', 'group'] },
+  { label: 'Start a group', icon: '/art/nav/start.png', path: '/create', names: ['create'] },
+  { label: 'Join a group', icon: '/art/nav/join.png', path: '/join', names: ['join'] },
 ]
 
-/** A string of lights over the top of the sidebar. Twinkles in turn. */
+/** Two strings of lights drooping from the sides to the snowflake. They twinkle in turn. */
 function Lights() {
-  const bulbs = Array.from({ length: 11 }, (_, i) => {
-    const t = i / 10
-    return { x: 14 + t * 192, y: 34 - Math.sin(t * Math.PI) * 24, hue: ['#ffd36b', '#ff7a8a', '#9fe6ff', '#b6f0a5'][i % 4]!, delay: -(i % 5) * 0.45 }
-  })
+  const hues = ['#ffd36b', '#ff8a9a', '#a8e8ff', '#ffe9a8']
+  const side = (dir: 1 | -1) =>
+    Array.from({ length: 5 }, (_, i) => {
+      const t = (i + 0.6) / 5.4 // 0 at the snowflake, 1 at the side
+      const x = 120 + dir * (t * 92)
+      const y = 14 + Math.sin(t * Math.PI * 0.5) * 66 + Math.sin(t * Math.PI) * 10
+      return { x, y, hue: hues[(i + (dir === 1 ? 0 : 2)) % 4]!, delay: -((i * 2 + (dir === 1 ? 0 : 1)) % 7) * 0.33 }
+    })
+  const bulbs = [...side(-1), ...side(1)]
   return (
-    <svg className="side-lights" viewBox="0 0 220 44" aria-hidden="true" focusable="false">
-      <path d="M14 34 Q110 -14 206 34" fill="none" stroke="#e8c36a" strokeOpacity=".7" strokeWidth="1.2" />
+    <svg className="side-lights" viewBox="0 0 240 100" aria-hidden="true" focusable="false">
+      <path d="M120 12 Q60 30 28 84" fill="none" stroke="#e8c36a" strokeOpacity=".75" strokeWidth="1.2" />
+      <path d="M120 12 Q180 30 212 84" fill="none" stroke="#e8c36a" strokeOpacity=".75" strokeWidth="1.2" />
       {bulbs.map((b, i) => (
-        <circle key={i} className="bulb" cx={b.x} cy={b.y + 3} r="2.6" fill={b.hue} style={{ animationDelay: `${b.delay}s` }} />
+        <circle key={i} className="bulb" cx={b.x} cy={b.y} r="3" fill={b.hue} style={{ animationDelay: `${b.delay}s`, color: b.hue }} />
       ))}
     </svg>
   )
 }
-
 export function Sidebar({ route, showReveal = false }: { route: Route; showReveal?: boolean }) {
   return (
     <nav className="sidebar" aria-label="Main">
-      <span className="flake" aria-hidden="true">❄</span>
+      <span className="flake" aria-hidden="true"><img src="/art/nav/flake.png" alt="" /></span>
       <Lights />
       <ul>
         {NAV.map((item) => {
@@ -45,7 +50,7 @@ export function Sidebar({ route, showReveal = false }: { route: Route; showRevea
           return (
             <li key={item.label}>
               <button type="button" className={active ? 'nav on' : 'nav'} aria-current={active ? 'page' : undefined} onClick={() => navigate(item.path)}>
-                <span className="nav-icon" aria-hidden="true">{item.icon}</span>
+                <span className="nav-icon" aria-hidden="true"><img src={item.icon} alt="" /></span>
                 <span className="nav-label">{item.label}</span>
                 {active && <span className="nav-spark" aria-hidden="true">✦</span>}
               </button>

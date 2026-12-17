@@ -131,6 +131,9 @@ describe('group routes through the handler', () => {
     const broken: Deps = {
       repo: {
         create: async () => {},
+        createWithInvite: async () => {},
+        findInvite: async () => null,
+        rotateInvite: async () => ({ ok: false }),
         get: async () => {
           throw new Error('secret m1 gives to m2')
         },

@@ -25,7 +25,7 @@ const DRAW = new RegExp(`^/groups/(${GROUP_ID})/draw$`)
 const REVEAL = new RegExp(`^/groups/(${GROUP_ID})/reveal$`)
 const REMOVE = new RegExp(`^/groups/(${GROUP_ID})/members/(${GROUP_ID})/remove$`)
 
-function parseBody(event: GroupRouteEvent): Record<string, unknown> {
+export function parseBody(event: GroupRouteEvent): Record<string, unknown> {
   const raw = event.body
   if (raw === undefined || raw === null || raw === '') return {}
   const text = event.isBase64Encoded ? Buffer.from(raw, 'base64').toString('utf8') : raw

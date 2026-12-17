@@ -6,6 +6,7 @@ import type {
   GroupRepository,
   RemoveOutcome,
   RemoveRequest,
+  InviteRecord,
   RevealedRecipient,
   StoredMember,
 } from './types.ts'
@@ -32,11 +33,38 @@ function copyCore(core: GroupCore): GroupCore {
  */
 export class InMemoryGroupRepository implements GroupRepository {
   private readonly rows = new Map<string, Row>()
+  private readonly invites = new Map<string, InviteRecord>()
 
   async create(group: GroupCore): Promise<void> {
     await Promise.resolve()
     if (this.rows.has(group.groupId)) throw new Error('group already exists')
     this.rows.set(group.groupId, { core: copyCore(group), assignment: null })
+  }
+
+  async createWithInvite(group: GroupCore, invite: InviteRecord): Promise<void> {
+    await Promise.resolve()
+    // One transaction: both items are written, or neither.
+    if (this.rows.has(group.groupId) || this.invites.has(invite.inviteHash)) throw new Error('already exists')
+    this.rows.set(group.groupId, { core: copyCore({ ...group, inviteHash: invite.inviteHash }), assignment: null })
+    this.invites.set(invite.inviteHash, { ...invite })
+  }
+
+  async findInvite(inviteHash: string): Promise<InviteRecord | null> {
+    await Promise.resolve()
+    const found = this.invites.get(inviteHash)
+    return found ? { ...found } : null
+  }
+
+  async rotateInvite(groupId: string, oldHash: string | undefined, invite: InviteRecord): Promise<{ ok: boolean }> {
+    await Promise.resolve()
+    const row = this.rows.get(groupId)
+    if (!row || row.core.state !== 'OPEN' || row.core.inviteHash !== oldHash || this.invites.has(invite.inviteHash)) {
+      return { ok: false }
+    }
+    if (oldHash) this.invites.delete(oldHash)
+    this.invites.set(invite.inviteHash, { ...invite })
+    row.core = { ...row.core, inviteHash: invite.inviteHash }
+    return { ok: true }
   }
 
   async get(groupId: string): Promise<GroupCore | null> {
@@ -75,6 +103,19 @@ export class InMemoryGroupRepository implements GroupRepository {
         if (core.version !== change.expectedVersion || core.state !== 'DRAWN') return { ok: false, reason: 'STALE' }
         if (!updateMember(change.memberId, { revealed: true, matchUpdated: false })) return { ok: false, reason: 'STALE' }
         row.core = { ...row.core, state: 'LOCKED', version: core.version + 1 }
+        break
+      }
+      case 'JOIN': {
+        if (core.version !== change.expectedVersion || core.state !== 'OPEN') return { ok: false, reason: 'STALE' }
+        if (core.members.some((m) => m.memberId === change.member.memberId)) return { ok: false, reason: 'STALE' }
+        const joined = { ...change.member, wishlist: [...change.member.wishlist] }
+        row.core = { ...core, members: [...core.members, joined], version: core.version + 1 }
+        break
+      }
+      case 'SET_WISHLIST': {
+        // No version bump. Only while OPEN, so wishlists freeze at the draw.
+        if (core.state !== 'OPEN') return { ok: false, reason: 'STALE' }
+        if (!updateMember(change.memberId, { wishlist: [...change.items] })) return { ok: false, reason: 'STALE' }
         break
       }
       case 'LATER_REVEAL': {

@@ -4,6 +4,7 @@ import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb'
 import { DynamoGroupRepository } from './group/dynamoRepository.ts'
 import type { Deps } from './group/service.ts'
 import { handleGroupRoute, type GroupRouteEvent } from './groupRoutes.ts'
+import { handleParticipationRoute } from './participationRoutes.ts'
 
 /** The parts of an API Gateway HTTP API (payload format 2.0) event the router reads. */
 export type HttpApiEvent = GroupRouteEvent
@@ -28,9 +29,12 @@ export async function handler(event: HttpApiEvent, deps?: Deps): Promise<HttpApi
     const body: HealthResponse = { ok: true }
     return json(200, body)
   }
-  // Draw side: exclusions, draw, reveal (see groupRoutes.ts). Participation routes are added here by their owner.
+  // Draw side: exclusions, draw, reveal (see groupRoutes.ts). Participation routes follow.
   const grouped = await handleGroupRoute(event, () => deps ?? defaultDeps())
   if (grouped) return json(grouped.statusCode, grouped.body)
+  // Participation side: create group, invite, join, status, own wishlist (see participationRoutes.ts).
+  const participation = await handleParticipationRoute(event, () => deps ?? defaultDeps())
+  if (participation) return json(participation.statusCode, participation.body)
   return json(404, { error: 'NOT_FOUND', message: 'Route not found' })
 }
 

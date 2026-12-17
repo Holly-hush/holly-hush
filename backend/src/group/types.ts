@@ -28,6 +28,8 @@ export interface GroupCore {
   state: GroupState
   version: number
   hostMemberId: string
+  /** Hash of the one active invite code. The code itself is never stored. */
+  inviteHash?: string
   members: readonly StoredMember[]
   blocks: readonly Block[]
 }
@@ -47,6 +49,10 @@ export type GroupChange =
   | { kind: 'DRAW'; expectedVersion: number; assignment: Assignment }
   | { kind: 'FIRST_REVEAL'; expectedVersion: number; memberId: string }
   | { kind: 'LATER_REVEAL'; memberId: string }
+  /** A new member. Bumps the version, so a draw computed from an older roster is refused. */
+  | { kind: 'JOIN'; expectedVersion: number; member: StoredMember }
+  /** The caller's own wishlist. Does not bump the version. Only while the group is OPEN. */
+  | { kind: 'SET_WISHLIST'; memberId: string; items: readonly string[] }
 
 export type CommitResult =
   | { ok: true; state: GroupState; version: number }
@@ -74,9 +80,26 @@ export type RemoveOutcome =
     }
   | { ok: false; reason: 'NOT_FOUND' | 'STALE' | 'TOO_FEW_MEMBERS' | 'REPAIR_IMPOSSIBLE' }
 
+/** The lookup item that lets `POST /join` find a group from a code alone. Only the hash is stored. */
+export interface InviteRecord {
+  inviteHash: string
+  groupId: string
+  /** ISO UTC time. Checked in code, because DynamoDB TTL deletes late. */
+  expiresAt: string
+}
+
 export interface GroupRepository {
   /** Fails if the group id already exists. */
   create(group: GroupCore): Promise<void>
+  /** Writes the group and its invite lookup item in ONE transaction. Fails if either already exists. */
+  createWithInvite(group: GroupCore, invite: InviteRecord): Promise<void>
+  /** The invite for a code hash, or null. The caller must still check `expiresAt`. */
+  findInvite(inviteHash: string): Promise<InviteRecord | null>
+  /**
+   * Replaces the group's one active invite in ONE transaction: new lookup item written, old one deleted,
+   * `inviteHash` updated. `ok: false` if the group is not OPEN or its active invite is no longer `oldHash`.
+   */
+  rotateInvite(groupId: string, oldHash: string | undefined, invite: InviteRecord): Promise<{ ok: boolean }>
   /** Never includes the assignment. */
   get(groupId: string): Promise<GroupCore | null>
   /** One atomic, conditional write. `STALE` means the version or state condition failed and nothing was written. */

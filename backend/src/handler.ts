@@ -23,7 +23,10 @@ function json(statusCode: number, body: unknown): HttpApiResult {
  * Single router Lambda. The JWT authorizer on the API rejects unsigned requests
  * before this runs, so every request here has a verified token.
  */
-export async function handler(event: HttpApiEvent, deps?: Deps): Promise<HttpApiResult> {
+export async function handler(event: HttpApiEvent, second?: Deps | object): Promise<HttpApiResult> {
+  // Lambda calls handler(event, context). Only an object that carries a repository is injected
+  // dependencies (the tests do that); the Lambda context is not, and must never be used as one.
+  const deps = isDeps(second) ? second : undefined
   const { method, path } = event.requestContext.http
   if (method === 'GET' && path === '/health') {
     const body: HealthResponse = { ok: true }
@@ -36,6 +39,10 @@ export async function handler(event: HttpApiEvent, deps?: Deps): Promise<HttpApi
   const participation = await handleParticipationRoute(event, () => deps ?? defaultDeps())
   if (participation) return json(participation.statusCode, participation.body)
   return json(404, { error: 'NOT_FOUND', message: 'Route not found' })
+}
+
+function isDeps(value: unknown): value is Deps {
+  return typeof value === 'object' && value !== null && 'repo' in value
 }
 
 let cached: Deps | undefined

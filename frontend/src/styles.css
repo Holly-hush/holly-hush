@@ -7380,3 +7380,64 @@ button.float-back:hover:not(:disabled) .leaf {
 .scene-shell .page:has(.ig) {
   padding-bottom: calc(var(--u) * 40);
 }
+
+/* Reveal: breathing room, and everything fits in one view */
+.rv.revealed {
+  padding-top: calc(var(--u) * 40);
+}
+.page h1.rv-name {
+  font-size: calc(var(--u) * 150);
+  line-height: 1.1;
+  margin-top: calc(var(--u) * 6);
+}
+.rv-rule {
+  margin-top: calc(var(--u) * 10);
+}
+.page h2.rv-sub {
+  margin-top: calc(var(--u) * 26);
+  margin-bottom: calc(var(--u) * 8);
+}
+.rv-wishes li {
+  height: calc(var(--u) * 62);
+}
+.rv-wishes img {
+  height: calc(var(--u) * 56);
+}
+.rv-note {
+  margin-top: calc(var(--u) * 22);
+}
+.rv-row {
+  margin-top: calc(var(--u) * 24);
+}
+.scene-shell .page:has(.rv.revealed) {
+  padding-top: calc(var(--u) * 24);
+  padding-bottom: calc(var(--u) * 40);
+}
+.rv.revealed {
+  padding-top: 0;
+}
+.page h1.rv-name {
+  font-size: calc(var(--u) * 128);
+  margin-top: 0;
+}
+.rv-rule {
+  margin-top: calc(var(--u) * 4);
+}
+.page h2.rv-sub {
+  margin-top: calc(var(--u) * 20);
+}
+.rv-wishes li {
+  height: calc(var(--u) * 58);
+}
+.rv-note {
+  margin-top: calc(var(--u) * 18);
+}
+.rv-row {
+  margin-top: calc(var(--u) * 20);
+}
+.scene-shell .page:has(.rv.revealed) {
+  padding-top: calc(var(--u) * 40);
+}
+.page h1.rv-name {
+  font-size: calc(var(--u) * 150);
+}

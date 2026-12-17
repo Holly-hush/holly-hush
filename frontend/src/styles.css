@@ -3377,3 +3377,36 @@ button.float-back:hover:not(:disabled) .leaf {
   -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 5%, rgba(0, 0, 0, 0.12) 14%, rgba(0, 0, 0, 0.4) 28%, rgba(0, 0, 0, 0.78) 44%, #000 60%);
   mask-image: linear-gradient(90deg, transparent 0, transparent 5%, rgba(0, 0, 0, 0.12) 14%, rgba(0, 0, 0, 0.4) 28%, rgba(0, 0, 0, 0.78) 44%, #000 60%);
 }
+
+/* ============================================================
+   Fill the window the way the design does. Heights and type use --u, which follows the window's
+   shape (never more than a tenth taller than it fits). Widths use --uw, which follows the window's
+   width, so on a wide window the column spreads out instead of leaving a gap.
+   ============================================================ */
+.scene-shell {
+  --ux: calc(100vw / 1672);
+  --uy: calc(100vh / 940);
+  --u: max(0.5px, min(calc((100vw / 1672 + 100vh / 940) / 2), calc(100vh / 940 * 1.1), calc(100vw / 1672 * 1.25)));
+  --uw: max(var(--ux), var(--u));
+  --header-h: calc(var(--u) * 70);
+  --side-w: calc(var(--uw) * 300);
+}
+.scene-shell .page {
+  max-width: calc(var(--uw) * 853);
+}
+.gp {
+  max-width: calc(var(--uw) * 833);
+}
+.gp-groupcard {
+  max-width: calc(var(--uw) * 640);
+}
+.ways {
+  max-width: calc(var(--uw) * 600);
+}
+.scene-lead {
+  max-width: calc(var(--uw) * 470);
+}
+
+.ways {
+  max-width: calc(var(--uw) * 660);
+}

@@ -6630,3 +6630,48 @@ button.float-back:hover:not(:disabled) .leaf {
 .pg-roulette-panel {
   height: calc(var(--u) * 700);
 }
+
+/* Group page: clean holly */
+.gp-banner {
+  position: relative;
+}
+.gp-banner .orn-branch {
+  top: 50%;
+  width: calc(var(--uw) * 62);
+  transform: translateY(-50%);
+}
+.gp-banner .orn-branch.left {
+  left: calc(var(--uw) * 14);
+}
+.gp-banner .orn-branch.right {
+  right: calc(var(--uw) * 14);
+  transform: translateY(-50%) scaleX(-1);
+}
+.gp-members .orn-branch,
+.wl-holly .orn-branch {
+  top: calc(var(--u) * 10);
+  right: calc(var(--uw) * 16);
+  width: calc(var(--uw) * 50);
+  transform: none;
+}
+.wl-holly {
+  position: relative;
+}
+.wl-holly .orn-branch {
+  right: calc(var(--uw) * 96);
+}
+.dw-card .orn-flourish {
+  margin: calc(var(--u) * 2) 0 calc(var(--u) * 6);
+  width: calc(var(--uw) * 130);
+}
+.wl-holly .orn-branch {
+  right: calc(var(--uw) * 128);
+  top: calc(var(--u) * 14);
+}
+.gp-banner .orn-branch {
+  width: calc(var(--uw) * 46);
+}
+.gp-card .orn-flourish {
+  width: calc(var(--uw) * 130);
+  margin: calc(var(--u) * -6) auto calc(var(--u) * 8);
+}

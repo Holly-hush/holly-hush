@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError, apiMessage } from '../api/errors.ts'
 import type { Api } from '../api/client.ts'
 import { checkWishlist } from '../forms.ts'
+import { HollyBranch } from '../ui/Ornaments.tsx'
 
 const WISH_ICONS = ['🧣', '🍫', '📖', '🧦', '🎧', '☕', '🕯️']
 
@@ -89,7 +90,8 @@ export function Wishlist({ api, groupId, editable, onSaved }: { api: Api; groupI
   }
 
   return (
-    <section className="card">
+    <section className="card wl-holly">
+      <HollyBranch side="right" id="wl" />
       <h2>
         My wishlist
         <span className="count-pill">{filled} of {LIMITS.wishlistItems.max}</span>

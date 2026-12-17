@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { HollyFlourish } from '../ui/Ornaments.tsx'
 import { ApiError, apiMessage } from '../api/errors.ts'
 import type { Api } from '../api/client.ts'
 import { InviteShare, type GroupDetails } from './InviteShare.tsx'
@@ -24,6 +25,7 @@ export function InvitePanel({ api, groupId, details }: { api: Api; groupId: stri
   return (
     <section className="dw-card shell">
       <h2>Invite friends</h2>
+      <HollyFlourish id="inv" />
       {code === null ? (
         <p className="muted">Make a link and send it on WhatsApp or by mail. Making a new link stops the old one from working.</p>
       ) : (

@@ -6,7 +6,7 @@ import { goneNotice, groupView, leaveWarning } from '../groupView.ts'
 import { formatRupees, formatShortDate } from '../share.ts'
 import { useGroup } from '../useGroup.ts'
 import { navigate } from '../router.ts'
-import { CalendarIcon, CheckBadge, CoinsIcon, FrostSprig, HollySprig } from '../ui/Ornaments.tsx'
+import { CalendarIcon, CheckBadge, CoinsIcon, HollyBranch, HollyFlourish } from '../ui/Ornaments.tsx'
 import { Modal } from '../ui/Shell.tsx'
 import { InvitePanel } from './InvitePanel.tsx'
 import { Wishlist } from './Wishlist.tsx'
@@ -141,8 +141,8 @@ export function GroupPage({
       </p>
 
       <p className="gp-banner" role="status">
-        <FrostSprig side="left" />
-        <FrostSprig side="right" />
+        <HollyBranch side="left" id="gbl" />
+        <HollyBranch side="right" id="gbr" />
         {removed?.repair ? (
           <>
             <CheckBadge />
@@ -170,7 +170,7 @@ export function GroupPage({
 
       <div className="gp-cards">
         <section className="gp-card gp-members">
-          <HollySprig />
+          <HollyBranch side="right" id="gm" />
           <h2>Members ({status.memberCount})</h2>
           <ul>
             {status.members.map((m, i) => {
@@ -206,6 +206,7 @@ export function GroupPage({
         ) : (
           <section className="gp-card gp-draw">
             <h2>{status.state === 'DRAWN' ? 'The draw is done' : 'Names are revealed'}</h2>
+            <HollyFlourish id="gd" />
             <p>{status.state === 'DRAWN' ? 'Everyone’s match stays private.' : 'Your match stays private to you.'}</p>
             <button type="button" className="gp-cta" onClick={() => navigate('/reveal')}>
               {status.state === 'DRAWN' ? 'Reveal my match' : 'See my match'}

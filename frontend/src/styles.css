@@ -1106,8 +1106,8 @@ small {
   height: 100vh;
   object-fit: cover;
   object-position: left center;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 6.5%, #000 17%);
-  mask-image: linear-gradient(90deg, transparent 0, transparent 6.5%, #000 17%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 6.5%, rgba(0,0,0,.55) 16%, #000 30%);
+  mask-image: linear-gradient(90deg, transparent 0, transparent 6.5%, rgba(0,0,0,.55) 16%, #000 30%);
   animation: santaIn 1.2s var(--ease) both;
 }
 @keyframes santaIn {

@@ -1,7 +1,6 @@
 /**
  * Solver interface (docs/contract.md, section 5a). Pure functions, no AWS SDK.
- * Types live here. `draw` and `checkInvariants` are implemented (M2);
- * `repair` is a stub until M6.
+ * Types live here. `draw` and `checkInvariants` are implemented (M2), `repair` in M6.
  */
 
 export type MemberId = string
@@ -64,17 +63,4 @@ export interface InvariantReport {
   noBlockedPair: boolean
   memberCount: number
   assignmentCount: number
-}
-
-export class NotImplementedError extends Error {
-  constructor(name: string) {
-    super(`${name} is not implemented yet`)
-    this.name = 'NotImplementedError'
-  }
-}
-
-// `draw` is in draw.ts and `checkInvariants` is in invariants.ts.
-// `repair` stays a stub until the repair milestone (M6).
-export function repair(_input: RepairInput): RepairResult {
-  throw new NotImplementedError('repair')
 }

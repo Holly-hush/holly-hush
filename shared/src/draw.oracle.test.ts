@@ -1,28 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { createSeededRandomInt, draw, type BlockedPair } from './index.ts'
-import { drawExists, listValidDraws } from './testing/oracle.ts'
+import { createSeededRandomInt, draw } from './index.ts'
+import { drawExists, everyBlockSet, listValidDraws } from './testing/oracle.ts'
 
 /**
  * Exhaustive check against the brute-force oracle: for small groups, try EVERY
- * possible set of blocks (each pair of members is either blocked or not) and
- * compare the solver with the oracle. This is stronger than random testing for
- * these sizes, because nothing is left out.
+ * possible set of blocks and compare the solver with the oracle. This is stronger than
+ * random testing for these sizes, because nothing is left out.
  */
-function everyBlockSet(count: number): { members: string[]; blocked: BlockedPair[] }[] {
-  const members = Array.from({ length: count }, (_, i) => `m${i}`)
-  const pairs: BlockedPair[] = []
-  for (let i = 0; i < count; i++) {
-    for (let j = i + 1; j < count; j++) {
-      pairs.push([members[i] as string, members[j] as string])
-    }
-  }
-  const sets: { members: string[]; blocked: BlockedPair[] }[] = []
-  for (let mask = 0; mask < 2 ** pairs.length; mask++) {
-    sets.push({ members, blocked: pairs.filter((_, bit) => (mask >> bit) & 1) })
-  }
-  return sets
-}
-
 describe('draw against the brute-force oracle, every block set', () => {
   for (const count of [3, 4, 5]) {
     it(`${count} members: every block set, solver result is exactly one of the valid draws`, () => {

@@ -62,3 +62,43 @@ export function drawExists(members: readonly string[], blocked: readonly Blocked
 
   return place(0)
 }
+
+/** Every possible set of blocks over `count` members: each pair is either blocked or not. */
+export function everyBlockSet(count: number): { members: string[]; blocked: BlockedPair[] }[] {
+  const members = Array.from({ length: count }, (_, i) => `m${i}`)
+  const pairs: BlockedPair[] = []
+  for (let i = 0; i < count; i++) {
+    for (let j = i + 1; j < count; j++) {
+      pairs.push([members[i] as string, members[j] as string])
+    }
+  }
+  const sets: { members: string[]; blocked: BlockedPair[] }[] = []
+  for (let mask = 0; mask < 2 ** pairs.length; mask++) {
+    sets.push({ members, blocked: pairs.filter((_, bit) => (mask >> bit) & 1) })
+  }
+  return sets
+}
+
+/**
+ * The smallest number of survivors whose recipient must change when `leaver`
+ * is removed, found by trying EVERY valid draw of the survivors. Null when no
+ * valid draw of the survivors exists. Brute force: small groups only.
+ */
+export function minRepairChanges(
+  members: readonly string[],
+  blocked: readonly BlockedPair[],
+  assignment: ReadonlyMap<string, string>,
+  leaver: string,
+): number | null {
+  const survivors = members.filter((m) => m !== leaver)
+  const draws = listValidDraws(survivors, blocked)
+  let best: number | null = null
+  for (const recipients of draws) {
+    let changed = 0
+    survivors.forEach((giver, i) => {
+      if (assignment.get(giver) !== recipients[i]) changed++
+    })
+    if (best === null || changed < best) best = changed
+  }
+  return best
+}

@@ -28,24 +28,24 @@ export interface InviteDetails {
 }
 
 /**
- * The invitation, written to be fun to receive. WhatsApp turns *text* into bold. Only the group's public details go in
- * (name, budget, date), never a member's name, wishlist or match.
+ * The invitation, written like a friendly note: a greeting, one line on what it is, then labelled lines. WhatsApp
+ * turns *text* into bold. Only the group's public details go in (name, budget, date), never a member's name,
+ * wishlist or match.
  */
 export function inviteMessage(d: InviteDetails): string {
   return [
-    '🎅🎄 *You are invited to a Secret Santa!* 🎁',
+    'Hello! 🎅🎄',
+    'You are invited to join our Secret Santa on Holly Hush. Kindly join once you see this. 🎁',
     '',
-    `*${d.groupName}* is drawing names, and you are on the list.`,
-    '',
-    `💰 Budget: ${formatRupees(d.budgetInr)}`,
-    `📅 Gifts on: ${formatDate(d.exchangeDate)}`,
-    '',
-    '🤫 Everyone gets only their own match. No one in the app can see who has whom, not even the host.',
-    '',
-    `👉 Open this link to join (it works for ${LIMITS.inviteValidHours} hours):`,
+    `Group: *${d.groupName}*`,
+    `Budget: ${formatRupees(d.budgetInr)}`,
+    `Gifts on: ${formatDate(d.exchangeDate)}`,
+    'Link:',
     d.link,
     '',
-    'Ho ho hush! ❄️',
+    'Everyone sees only their own match. No one in the app can see who has whom, not even the host. 🤫',
+    '',
+    `The link works for ${LIMITS.inviteValidHours} hours. Ho ho hush! ❄️`,
   ].join('\n')
 }
 

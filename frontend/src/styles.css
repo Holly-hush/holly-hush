@@ -7042,3 +7042,17 @@ button.float-back:hover:not(:disabled) .leaf {
   font-size: calc(var(--u) * 24);
   height: calc(var(--u) * 44);
 }
+
+/* Sidebar sub-items: the page you are on is red, the others are quiet glass */
+.sb-sub {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 6);
+}
+.sb button.sb-item.small:not(.on) {
+  background-image: linear-gradient(180deg, rgba(20, 34, 70, 0.8), rgba(8, 16, 38, 0.85)), linear-gradient(160deg, #ffe7a3, #b8862c 50%, #ffe7a3);
+  box-shadow: none;
+}
+.sb button.sb-item.small:not(.on):hover {
+  box-shadow: 0 0 calc(var(--u) * 10) rgba(255, 205, 120, 0.35);
+}

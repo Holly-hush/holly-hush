@@ -10,8 +10,24 @@ import { useGroup } from '../useGroup.ts'
  * list and sends the version we last saw; a stale version reloads the group and keeps the host's edits on screen.
  * Only the host ever sees this list, and it holds no one's match.
  */
-export function Exclusions({ api, groupId, onBack }: { api: Api; groupId: string; onBack: () => void }) {
+export function Exclusions({
+  api,
+  groupId,
+  onState,
+  onHost,
+  onBack,
+}: {
+  api: Api
+  groupId: string
+  onState?: (state: 'OPEN' | 'DRAWN' | 'LOCKED' | null) => void
+  onHost?: (isHost: boolean) => void
+  onBack: () => void
+}) {
   const { status, error, reload } = useGroup(api, groupId)
+  useEffect(() => {
+    onState?.(status?.state ?? null)
+    if (status) onHost?.(status.me.role === 'HOST')
+  }, [status, onState, onHost])
   const back = (
     <button type="button" className="ex-crumb" onClick={onBack}>
       <span aria-hidden="true">←</span> <u>Back to group</u>

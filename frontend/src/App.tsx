@@ -68,6 +68,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   const [notice, setNotice] = useState<string | null>(null)
   const [groupMade, setGroupMade] = useState(false)
   const [groupState, setGroupState] = useState<'OPEN' | 'DRAWN' | 'LOCKED' | null>(null)
+  const [groupHost, setGroupHost] = useState(false)
   const [revealScene, setRevealScene] = useState<RevealScene>('wrapped')
   const [playScene, setPlayScene] = useState<PlayScene>('room')
 
@@ -86,6 +87,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
     forgetGroupId()
     setGroupId(null)
     setGroupState(null)
+    setGroupHost(false)
     setNotice(why ?? null)
     navigate('')
   }, [])
@@ -96,14 +98,14 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   else if (route.name === 'groups') screen = <MyGroups api={api} groupId={groupId} />
   else if (route.name === 'playground') screen = <Playground onScene={setPlayScene} />
   else if (route.name === 'dashboard' && groupId) screen = <Dashboard api={api} groupId={groupId} onState={setGroupState} onBack={() => navigate('/group')} />
-  else if (route.name === 'exclusions' && groupId) screen = <Exclusions api={api} groupId={groupId} onBack={() => navigate('/group')} />
+  else if (route.name === 'exclusions' && groupId) screen = <Exclusions api={api} groupId={groupId} onState={setGroupState} onHost={setGroupHost} onBack={() => navigate('/group')} />
   else if (route.name === 'reveal' && groupId) screen = <Reveal api={api} groupId={groupId} onScene={setRevealScene} onState={setGroupState} onBack={() => navigate('/group')} />
-  else if (route.name === 'group' && groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} onState={setGroupState} />
+  else if (route.name === 'group' && groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} onState={setGroupState} onHost={setGroupHost} />
   else screen = <Home notice={notice} hasGroup={groupId !== null} />
 
   const art = artFor(route, groupMade, groupState, revealScene, playScene)
   return (
-    <Shell route={route} art={art.src} artPosition={art.position} artRatio={art.ratio} artFx={art.fx} showReveal={groupState === 'DRAWN' || groupState === 'LOCKED'} onSignOut={onSignOut}>
+    <Shell route={route} art={art.src} artPosition={art.position} artRatio={art.ratio} artFx={art.fx} groupState={groupState} isHost={groupHost} onSignOut={onSignOut}>
       {screen}
     </Shell>
   )

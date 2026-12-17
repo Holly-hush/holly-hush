@@ -20,6 +20,27 @@ const NAV: NavItem[] = [
   { label: 'Playground', icon: '/art/nav/play.png', path: '/playground', names: ['playground'], iw: 90 },
 ]
 
+interface SubItem {
+  label: string
+  icon: string
+  path: string
+  name: Route['name']
+}
+
+/** The small pages that belong to the group you are in. Which ones show depends on the group's state and on whether you host it. */
+export function subItems(groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null, isHost: boolean): SubItem[] {
+  if (groupState === null) return []
+  if (groupState === 'OPEN') {
+    return isHost
+      ? [
+          { label: 'Host dashboard', icon: '/art/nav/groups.png', path: '/dashboard', name: 'dashboard' },
+          { label: 'Pairs to avoid', icon: '/art/nav/join.png', path: '/exclusions', name: 'exclusions' },
+        ]
+      : []
+  }
+  return [{ label: 'Reveal my match', icon: '/art/nav/start.png', path: '/reveal', name: 'reveal' }]
+}
+
 /** A string of warm lights along the top of the arch, sagging between bulbs. They twinkle in turn. */
 function Lights() {
   const r = 103
@@ -55,7 +76,7 @@ function Lights() {
 }
 
 /** The side panel from the design: the arch of pages with lights and a snowflake on top. */
-export function Sidebar({ route, showReveal = false }: { route: Route; showReveal?: boolean }) {
+export function Sidebar({ route, subs = [] }: { route: Route; subs?: SubItem[] }) {
   return (
     <aside className="sb">
       <nav className="sb-arch" aria-label="Main">
@@ -73,19 +94,19 @@ export function Sidebar({ route, showReveal = false }: { route: Route; showRevea
                   <span className="sb-label">{item.label}</span>
                   {active && <span className="sb-spark" aria-hidden="true">✦</span>}
                 </button>
-                {item.label === 'My groups' && showReveal && (
+                {item.label === 'My groups' && subs.length > 0 && (
                   <div className="sb-sub">
-                    <button
-                      type="button"
-                      className={route.name === 'reveal' ? 'sb-item small on' : 'sb-item small'}
-                      aria-current={route.name === 'reveal' ? 'page' : undefined}
-                      onClick={() => navigate('/reveal')}
-                    >
-                      <span className="sb-icon" aria-hidden="true">
-                        <img src="/art/nav/start.png" alt="" />
-                      </span>
-                      <span className="sb-label">Reveal my match</span>
-                    </button>
+                    {subs.map((sub) => {
+                      const on = route.name === sub.name
+                      return (
+                        <button key={sub.path} type="button" className={on ? 'sb-item small on' : 'sb-item small'} aria-current={on ? 'page' : undefined} onClick={() => navigate(sub.path)}>
+                          <span className="sb-icon" aria-hidden="true">
+                            <img src={sub.icon} alt="" />
+                          </span>
+                          <span className="sb-label">{sub.label}</span>
+                        </button>
+                      )
+                    })}
                   </div>
                 )}
               </li>
@@ -168,7 +189,8 @@ export function Shell({
   artPosition,
   artRatio,
   artFx,
-  showReveal,
+  groupState = null,
+  isHost = false,
   onSignOut,
   children,
 }: {
@@ -177,14 +199,15 @@ export function Shell({
   artPosition?: string
   artRatio?: number
   artFx?: 'smoke'
-  showReveal?: boolean
+  groupState?: 'OPEN' | 'DRAWN' | 'LOCKED' | null
+  isHost?: boolean
   onSignOut: () => void
   children: ReactNode
 }) {
   return (
     <div className="shell-app scene-shell">
       <TopBar onSignOut={onSignOut} />
-      <Sidebar route={route} showReveal={showReveal} />
+      <Sidebar route={route} subs={subItems(groupState, isHost || route.name === 'dashboard' || route.name === 'exclusions')} />
       <div className="stage">
         <Art src={art} position={artPosition} ratio={artRatio} fx={artFx} />
         <main key={route.name} className="page">

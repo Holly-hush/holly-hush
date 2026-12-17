@@ -33,11 +33,13 @@ export function GroupPage({
   groupId,
   onGone,
   onState,
+  onHost,
 }: {
   api: Api
   groupId: string
   onGone: (notice?: string) => void
   onState?: (state: 'OPEN' | 'DRAWN' | 'LOCKED' | null) => void
+  onHost?: (isHost: boolean) => void
 }) {
   const { status, error, reload } = useGroup(api, groupId)
   const [confirmLeave, setConfirmLeave] = useState(false)
@@ -55,6 +57,9 @@ export function GroupPage({
   useEffect(() => {
     onState?.(status?.state ?? null)
   }, [status?.state, onState])
+  useEffect(() => {
+    if (status) onHost?.(status.me.role === 'HOST')
+  }, [status, onHost])
 
   if (!status) {
     return (

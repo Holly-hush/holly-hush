@@ -10,6 +10,7 @@ import { ApiError } from '../api/errors.ts'
 export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asHost: boolean }): Api {
   const names = ['Mia', 'Theo', 'Ivy', 'Ruby']
   let wishlist = ['Forest green scarf', 'Dark chocolate']
+  let state = options.state
   let version = 4
   let members = names.map((displayName, i) => ({ memberId: `m${i}`, displayName, hasWishlist: i !== 3 }))
   const meId = options.asHost ? 'm0' : 'm1'
@@ -21,7 +22,7 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
     name: 'Christmas Crew',
     budgetInr: 1500,
     exchangeDate: '2026-12-25',
-    state: options.state,
+    state,
     version,
     memberCount: members.length,
     members: members.map((m) => (m.memberId === meId ? { ...m, hasWishlist: wishlist.length > 0 } : m)),
@@ -38,13 +39,20 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
       wishlist = [...req.items]
       return delay({ items: [...wishlist] })
     },
+    // Like the real route: the first look needs the person's confirmation, and it locks the group.
+    reveal: async (_id, req) => {
+      if (state === 'OPEN') throw new ApiError(409, 'WRONG_STATE')
+      if (state === 'DRAWN' && !req.confirmLock) throw new ApiError(409, 'LOCK_CONFIRMATION_REQUIRED')
+      state = 'LOCKED'
+      return delay({ receiverName: 'Ivy', wishlist: ['Forest green scarf', 'Dark chocolate', 'Mystery novel'], state: 'LOCKED' as const })
+    },
     // Counts only, like the real route. The demo pretends one person needed a new match.
     removeMember: (_id, memberId) => {
-      if (options.state === 'LOCKED') return Promise.reject(new ApiError(409, 'LOCKED'))
+      if (state === 'LOCKED') return Promise.reject(new ApiError(409, 'LOCKED'))
       members = members.filter((m) => m.memberId !== memberId)
       version += 1
       return delay(
-        options.state === 'DRAWN'
+        state === 'DRAWN'
           ? { removed: true as const, version, repair: { changed: 1, preserved: members.length - 1 } }
           : { removed: true as const, version },
       )

@@ -9,6 +9,7 @@ import { Home } from './screens/Home.tsx'
 import { Join } from './screens/Join.tsx'
 import { Landing } from './screens/Landing.tsx'
 import { MyGroups } from './screens/MyGroups.tsx'
+import { Reveal, type RevealScene } from './screens/Reveal.tsx'
 import { SignIn } from './screens/SignIn.tsx'
 import { forgetGroupId, rememberedGroupId } from './storage.ts'
 import { Shell } from './ui/Shell.tsx'
@@ -35,7 +36,7 @@ function Misconfigured({ missing }: { missing: string[] }) {
 }
 
 /** Which picture sits beside each page. */
-function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null): { src: string; position?: string; ratio?: number; fx?: 'smoke' } {
+function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null, revealScene: RevealScene): { src: string; position?: string; ratio?: number; fx?: 'smoke' } {
   switch (route.name) {
     case 'groups':
       return { src: ART.snowmenGift, position: 'center 40%', ratio: 0.8 }
@@ -46,7 +47,7 @@ function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' |
     case 'join':
       return { src: ART.train, ratio: 0.796, fx: 'smoke' }
     case 'reveal':
-      return { src: ART.balcony }
+      return revealScene === 'globe' ? { src: ART.globe, ratio: 0.806 } : revealScene === 'quiet' ? { src: ART.balconyQuiet, ratio: 0.774 } : { src: ART.balcony, ratio: 0.763 }
     default:
       return { src: ART.sleighMoon, position: 'center 30%' }
   }
@@ -58,6 +59,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   const [notice, setNotice] = useState<string | null>(null)
   const [groupMade, setGroupMade] = useState(false)
   const [groupState, setGroupState] = useState<'OPEN' | 'DRAWN' | 'LOCKED' | null>(null)
+  const [revealScene, setRevealScene] = useState<RevealScene>('wrapped')
 
   // Signing in from the start page leaves its address behind; go on to where the person was heading (or home).
   const afterSignIn = route.name === 'signin' ? route.next : null
@@ -82,10 +84,11 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   if (route.name === 'join') screen = <Join api={api} initialCode={route.code} onJoined={enter} />
   else if (route.name === 'create') screen = <Create api={api} onDone={enter} onMade={setGroupMade} />
   else if (route.name === 'groups') screen = <MyGroups api={api} groupId={groupId} />
+  else if (route.name === 'reveal' && groupId) screen = <Reveal api={api} groupId={groupId} onScene={setRevealScene} onState={setGroupState} onBack={() => navigate('/group')} />
   else if (route.name === 'group' && groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} onState={setGroupState} />
   else screen = <Home notice={notice} hasGroup={groupId !== null} />
 
-  const art = artFor(route, groupMade, groupState)
+  const art = artFor(route, groupMade, groupState, revealScene)
   return (
     <Shell route={route} art={art.src} artPosition={art.position} artRatio={art.ratio} artFx={art.fx} showReveal={groupState === 'DRAWN' || groupState === 'LOCKED'} onSignOut={onSignOut}>
       {screen}

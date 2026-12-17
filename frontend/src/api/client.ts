@@ -7,12 +7,15 @@ import type {
   JoinResponse,
   RemoveMemberRequest,
   RemoveMemberResponse,
+  RevealRequest,
+  RevealResponse,
   WishlistRequest,
   WishlistResponse,
 } from '@holly-hush/shared'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
 import { ApiError } from './errors.ts'
+import { readReveal, revealPath } from '../reveal.ts'
 
 /**
  * Calls the backend with the signed-in user's id token. Identity is the token alone: nothing here ever sends
@@ -27,6 +30,8 @@ export interface Api {
   getWishlist(groupId: string): Promise<WishlistResponse>
   setWishlist(groupId: string, request: WishlistRequest): Promise<WishlistResponse>
   removeMember(groupId: string, memberId: string, request: RemoveMemberRequest): Promise<RemoveMemberResponse>
+  /** The caller's own recipient. The answer is checked and only its public fields are kept. */
+  reveal(groupId: string, request: RevealRequest): Promise<RevealResponse>
 }
 
 /** Gives the id token. With `renew` true it must fetch a fresh one (the old one was just refused). */
@@ -96,5 +101,10 @@ export function createApi(config: AppConfig): Api {
     setWishlist: (id, req) => call<WishlistResponse>('PUT', `${group(id)}/me/wishlist`, req),
     removeMember: (id, memberId, req) =>
       call<RemoveMemberResponse>('POST', `${group(id)}/members/${encodeURIComponent(memberId)}/remove`, req),
+    reveal: async (groupId, req) => {
+      const answer = readReveal(await call<unknown>('POST', revealPath(groupId), req))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
   }
 }

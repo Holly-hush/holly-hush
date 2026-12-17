@@ -14,7 +14,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { label: 'Home', icon: '/art/nav/home.png', path: '', names: ['home'], iw: 103 },
-  { label: 'My groups', icon: '/art/nav/groups.png', path: '/groups', names: ['groups', 'group', 'exclusions'], iw: 102 },
+  { label: 'My groups', icon: '/art/nav/groups.png', path: '/groups', names: ['groups', 'group', 'exclusions', 'dashboard'], iw: 102 },
   { label: 'Start a group', icon: '/art/nav/start.png', path: '/create', names: ['create'], iw: 85 },
   { label: 'Join a group', icon: '/art/nav/join.png', path: '/join', names: ['join'], iw: 93 },
 ]

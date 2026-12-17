@@ -4471,3 +4471,128 @@ button.float-back:hover:not(:disabled) .leaf {
 .ex button.ex-save:disabled {
   opacity: 0.7;
 }
+
+/* ============================================================
+   Host dashboard
+   ============================================================ */
+.hd .gp-cards {
+  grid-template-columns: calc(var(--uw) * 407) calc(var(--uw) * 407);
+  gap: calc(var(--uw) * 19);
+  align-items: start;
+  min-height: 0;
+}
+.hd-side {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 20);
+}
+.hd-side .gp-card {
+  padding: calc(var(--u) * 12) calc(var(--u) * 26) calc(var(--u) * 18);
+}
+.hd-side .gp-card h2 {
+  margin: 0 0 calc(var(--u) * 6);
+  font-size: calc(var(--u) * 33);
+  line-height: 1.15;
+}
+.hd-invite {
+  text-align: center;
+}
+.hd-invite h2 {
+  text-align: left;
+}
+.hd-excl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 12);
+  min-height: calc(var(--u) * 95);
+}
+.hd-excl h2 {
+  margin: 0;
+}
+.hd-excl p {
+  margin: calc(var(--u) * 2) 0 0;
+  font-family: var(--body);
+  font-size: calc(var(--u) * 24);
+  font-weight: 500;
+  color: #fbf3e2;
+}
+.hd button.hd-pill {
+  min-height: 0;
+  height: calc(var(--u) * 42);
+  padding: 0 calc(var(--u) * 28);
+  font-family: var(--body);
+  font-size: calc(var(--u) * 24);
+  font-weight: 500;
+  color: #fbf3e2;
+  background: rgba(8, 16, 38, 0.75);
+  border: max(1px, calc(var(--u) * 2)) solid rgba(240, 206, 140, 0.95);
+  border-radius: 999px;
+  box-shadow: none;
+}
+.hd-invite button.hd-pill {
+  width: calc(var(--uw) * 209);
+}
+.hd button.hd-pill::after {
+  display: none !important;
+}
+.hd button.hd-pill:hover:not(:disabled) {
+  box-shadow: 0 0 calc(var(--u) * 14) rgba(255, 205, 120, 0.4);
+  transform: none;
+}
+.hd-draw {
+  padding-bottom: calc(var(--u) * 20) !important;
+}
+.hd-draw h2 {
+  font-size: calc(var(--u) * 35) !important;
+}
+.hd-draw p {
+  margin: 0 0 calc(var(--u) * 16) !important;
+  font-size: calc(var(--u) * 23) !important;
+}
+.hd-draw button.gp-cta {
+  height: calc(var(--u) * 56);
+  font-size: calc(var(--u) * 31);
+}
+.hd-draw button.gp-cta:disabled {
+  opacity: 0.6;
+}
+.hd-draw p.hd-why {
+  margin: calc(var(--u) * 12) 0 0 !important;
+  font-size: calc(var(--u) * 20) !important;
+  color: #f2d48b;
+}
+.gp-members button.gp-remove:disabled {
+  opacity: 0.45;
+}
+
+/* Host dashboard: second pass */
+.hd .gp-members {
+  min-height: calc(var(--u) * 434);
+}
+.hd-excl p,
+.hd button.hd-pill {
+  white-space: nowrap;
+}
+.hd button.hd-pill {
+  flex: none;
+}
+.hd-draw {
+  text-align: left;
+}
+.hd .gp-badge.open {
+  color: #0b2a1c;
+  background: #8ee6b4;
+  border-color: #8ee6b4;
+  box-shadow: 0 0 calc(var(--u) * 10) rgba(142, 230, 180, 0.35);
+}
+.hd .gp-card.hd-draw h2,
+.hd .gp-card.hd-draw p {
+  text-align: left;
+}
+.hd .gp-card.hd-draw h2 {
+  margin-bottom: calc(var(--u) * 8);
+}
+.hd .gp-card.hd-draw p {
+  margin-bottom: calc(var(--u) * 14) !important;
+}

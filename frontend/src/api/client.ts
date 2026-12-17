@@ -8,6 +8,8 @@ import type {
   RemoveMemberRequest,
   RemoveMemberResponse,
   RevealRequest,
+  DrawRequest,
+  DrawResponse,
   RevealResponse,
   SetExclusionsRequest,
   SetExclusionsResponse,
@@ -17,6 +19,7 @@ import type {
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
 import { ApiError } from './errors.ts'
+import { drawPath, readBlockedIds, readDraw } from '../dashboard.ts'
 import { exclusionsPath, readExclusions } from '../exclusions.ts'
 import { readReveal, revealPath } from '../reveal.ts'
 
@@ -36,6 +39,8 @@ export interface Api {
   /** The caller's own recipient. The answer is checked and only its public fields are kept. */
   reveal(groupId: string, request: RevealRequest): Promise<RevealResponse>
   setExclusions(groupId: string, request: SetExclusionsRequest): Promise<SetExclusionsResponse>
+  /** Draws the names (host only, state OPEN). The answer holds no pairings. */
+  draw(groupId: string, request: DrawRequest): Promise<DrawResponse>
 }
 
 /** Gives the id token. With `renew` true it must fetch a fresh one (the old one was just refused). */
@@ -85,7 +90,7 @@ export async function request<T>(
   }
   if (!res.ok) {
     const code = typeof json === 'object' && json !== null ? (json as Record<string, unknown>)['error'] : undefined
-    throw new ApiError(res.status, typeof code === 'string' ? code : 'UNKNOWN')
+    throw new ApiError(res.status, typeof code === 'string' ? code : 'UNKNOWN', code === 'DRAW_IMPOSSIBLE' ? readBlockedIds(json) : [])
   }
   return json as T
 }
@@ -107,6 +112,11 @@ export function createApi(config: AppConfig): Api {
       call<RemoveMemberResponse>('POST', `${group(id)}/members/${encodeURIComponent(memberId)}/remove`, req),
     reveal: async (groupId, req) => {
       const answer = readReveal(await call<unknown>('POST', revealPath(groupId), req))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
+    draw: async (groupId, req) => {
+      const answer = readDraw(await call<unknown>('POST', drawPath(groupId), req))
       if (!answer) throw new ApiError(0, 'UNKNOWN')
       return answer
     },

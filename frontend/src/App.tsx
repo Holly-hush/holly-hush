@@ -9,6 +9,7 @@ import { Home } from './screens/Home.tsx'
 import { Join } from './screens/Join.tsx'
 import { Landing } from './screens/Landing.tsx'
 import { MyGroups } from './screens/MyGroups.tsx'
+import { Dashboard } from './screens/Dashboard.tsx'
 import { Exclusions } from './screens/Exclusions.tsx'
 import { Reveal, type RevealScene } from './screens/Reveal.tsx'
 import { SignIn } from './screens/SignIn.tsx'
@@ -47,6 +48,8 @@ function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' |
       return groupMade ? { src: ART.bells, ratio: 0.689 } : { src: ART.market, ratio: 0.634 }
     case 'join':
       return { src: ART.train, ratio: 0.796, fx: 'smoke' }
+    case 'dashboard':
+      return { src: ART.hallTree, ratio: 0.774 }
     case 'exclusions':
       return { src: ART.snowmenLights, ratio: 0.728 }
     case 'reveal':
@@ -87,6 +90,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   if (route.name === 'join') screen = <Join api={api} initialCode={route.code} onJoined={enter} />
   else if (route.name === 'create') screen = <Create api={api} onDone={enter} onMade={setGroupMade} />
   else if (route.name === 'groups') screen = <MyGroups api={api} groupId={groupId} />
+  else if (route.name === 'dashboard' && groupId) screen = <Dashboard api={api} groupId={groupId} onState={setGroupState} onBack={() => navigate('/group')} />
   else if (route.name === 'exclusions' && groupId) screen = <Exclusions api={api} groupId={groupId} onBack={() => navigate('/group')} />
   else if (route.name === 'reveal' && groupId) screen = <Reveal api={api} groupId={groupId} onScene={setRevealScene} onState={setGroupState} onBack={() => navigate('/group')} />
   else if (route.name === 'group' && groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} onState={setGroupState} />

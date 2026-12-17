@@ -121,8 +121,8 @@ export function GroupPage({
           <span aria-hidden="true">←</span> <u>My groups</u>
         </button>
         {isHost && status.state === 'OPEN' && (
-          <button type="button" className="crumb crumb-side" onClick={() => navigate('/exclusions')}>
-            <u>Edit exclusions</u>
+          <button type="button" className="crumb crumb-side" onClick={() => navigate('/dashboard')}>
+            <u>Host dashboard</u>
           </button>
         )}
       </nav>

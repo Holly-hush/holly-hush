@@ -19,5 +19,6 @@ export const ART = {
   balconyQuiet: '/art/balcony-quiet.webp',
   globe: '/art/globe.webp',
   snowmenGift: '/art/snowmen-gift.webp',
+  hallTree: '/art/hall-tree.webp',
   snowmenLights: '/art/snowmen-lights.webp',
 } as const

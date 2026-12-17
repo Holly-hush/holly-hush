@@ -56,6 +56,14 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
       version += 1
       return delay({ blocks: blocks.map((b) => ({ ...b })), version })
     },
+    // Like the real route: the answer holds a state and a version, never a pairing.
+    draw: (_id, req) => {
+      if (state !== 'OPEN') return Promise.reject(new ApiError(409, 'WRONG_STATE'))
+      if (req.expectedVersion !== version) return Promise.reject(new ApiError(409, 'VERSION_CONFLICT'))
+      state = 'DRAWN'
+      version += 1
+      return delay({ state: 'DRAWN' as const, version })
+    },
     // Counts only, like the real route. The demo pretends one person needed a new match.
     removeMember: (_id, memberId) => {
       if (state === 'LOCKED') return Promise.reject(new ApiError(409, 'LOCKED'))

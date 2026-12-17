@@ -8,6 +8,7 @@ import { navigate } from '../router.ts'
 import { InvitePanel } from './InvitePanel.tsx'
 import { Wishlist } from './Wishlist.tsx'
 import { KnitHem, LightString } from './DrawKit.tsx'
+import { OtherGroups } from './OtherGroups.tsx'
 import './draw-kit.css'
 
 const STATE_TEXT = {
@@ -17,9 +18,22 @@ const STATE_TEXT = {
 } as const
 
 /** The group as a member sees it: details, who is in, my own wishlist, and leaving. */
-export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string; onGone: (notice?: string) => void }) {
+export function GroupPage({
+  api,
+  groupId,
+  otherGroupIds,
+  onGone,
+  onSwitch,
+}: {
+  api: Api
+  groupId: string
+  otherGroupIds: string[]
+  onGone: (notice?: string) => void
+  onSwitch: (groupId: string) => void
+}) {
   const { status, error, reload } = useGroup(api, groupId)
   const [confirmLeave, setConfirmLeave] = useState(false)
+  const [confirmForget, setConfirmForget] = useState(false)
   const [leaveError, setLeaveError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -147,6 +161,8 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
       </div>
       </div>
 
+      <OtherGroups api={api} ids={otherGroupIds} onSwitch={onSwitch} />
+
       <p className="switch center">
         <button type="button" className="link" onClick={() => navigate('/create')}>
           Start another group
@@ -156,9 +172,21 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
           Join with an invite
         </button>
         {' · '}
-        <button type="button" className="link" onClick={() => onGone()}>
-          Forget this group on this device
-        </button>
+        {confirmForget ? (
+          <span>
+            Forget "{status.name}" here? You will need a new invite to get back.{' '}
+            <button type="button" className="link" onClick={() => onGone()}>
+              Yes, forget it
+            </button>{' '}
+            <button type="button" className="link" onClick={() => setConfirmForget(false)}>
+              Keep it
+            </button>
+          </span>
+        ) : (
+          <button type="button" className="link" onClick={() => setConfirmForget(true)}>
+            Forget this group on this device
+          </button>
+        )}
       </p>
     </>
   )

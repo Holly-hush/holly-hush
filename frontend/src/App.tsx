@@ -13,7 +13,7 @@ import { Join } from './screens/Join.tsx'
 import { Landing } from './screens/Landing.tsx'
 import { SignIn } from './screens/SignIn.tsx'
 import './screens/draw-kit.css'
-import { forgetGroupId, rememberedGroupId } from './storage.ts'
+import { forgetAllGroups, forgetGroupId, rememberedGroupId, rememberedGroupIds, rememberGroupId } from './storage.ts'
 
 function Misconfigured({ missing }: { missing: string[] }) {
   return (
@@ -44,16 +44,23 @@ function Signed({ config }: { config: AppConfig }) {
     setNotice(null)
     navigate('')
   }, [])
+  // Forget the group shown now. If this device remembers another, that one is shown next.
   const leaveGroup = useCallback((why?: string) => {
     forgetGroupId()
-    setGroupId(null)
+    setGroupId(rememberedGroupId())
     setNotice(why ?? null)
+  }, [])
+  const switchGroup = useCallback((id: string) => {
+    rememberGroupId(id)
+    setGroupId(id)
+    setNotice(null)
+    navigate('')
   }, [])
 
   let screen
-  if (route.name === 'join') screen = <Join api={api} initialCode={route.code} onJoined={enter} />
+  if (route.name === 'join') screen = <Join key={route.code} api={api} initialCode={route.code} onJoined={enter} />
   else if (route.name === 'create') screen = <Create api={api} onDone={enter} />
-  else if (groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} />
+  else if (groupId) screen = <GroupPage key={groupId} api={api} groupId={groupId} otherGroupIds={rememberedGroupIds().filter((id) => id !== groupId)} onGone={leaveGroup} onSwitch={switchGroup} />
   else screen = <Home notice={notice} />
 
   return (
@@ -65,11 +72,25 @@ function Signed({ config }: { config: AppConfig }) {
             Holly Hush
           </button>
         </div>
-        <button type="button" className="link" onClick={() => session.end()}>
+        <button
+          type="button"
+          className="link"
+          onClick={() => {
+            forgetAllGroups() // the next person to sign in on this device must not inherit these
+            session.end()
+          }}
+        >
           Sign out
         </button>
       </header>
-      <main>{screen}</main>
+      <main>
+        {notice && groupId && route.name === 'home' && (
+          <p className="message" role="status">
+            {notice}
+          </p>
+        )}
+        {screen}
+      </main>
     </>
   )
 }

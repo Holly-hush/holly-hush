@@ -13,7 +13,9 @@ export interface GroupDetails {
 export function InviteShare({ code, details, children }: { code: string; details: GroupDetails; children?: React.ReactNode }) {
   const [copied, setCopied] = useState<'link' | 'message' | null>(null)
   const link = inviteLink(window.location.origin, code)
-  const message = inviteMessage({ groupName: details.name, budgetInr: details.budgetInr, exchangeDate: details.exchangeDate, link })
+  const facts = { groupName: details.name, budgetInr: details.budgetInr, exchangeDate: details.exchangeDate, link }
+  const message = inviteMessage(facts)
+  const mailMessage = inviteMessage(facts, { bold: false })
 
   async function copy(what: 'link' | 'message') {
     try {
@@ -34,7 +36,7 @@ export function InviteShare({ code, details, children }: { code: string; details
         <a className="button whatsapp" href={whatsappLink(message)} target="_blank" rel="noopener noreferrer">
           Share on WhatsApp
         </a>
-        <a className="button secondary" href={mailLink(`🎅 Secret Santa: ${details.name}`, message)}>
+        <a className="button secondary" href={mailLink(`🎅 Secret Santa: ${details.name}`, mailMessage)}>
           Open in my mail app
         </a>
         <button type="button" className="secondary" onClick={() => copy('message')}>

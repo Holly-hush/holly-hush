@@ -30,14 +30,15 @@ export interface InviteDetails {
 /**
  * The invitation, written like a friendly note: a greeting, one line on what it is, then labelled lines. WhatsApp
  * turns *text* into bold. Only the group's public details go in (name, budget, date), never a member's name,
- * wishlist or match.
+ * wishlist or match. Mail apps do not turn *text* into bold, so a mail copy passes `bold: false` and gets the plain name.
  */
-export function inviteMessage(d: InviteDetails): string {
+export function inviteMessage(d: InviteDetails, { bold = true }: { bold?: boolean } = {}): string {
+  const group = bold ? `*${d.groupName}*` : d.groupName
   return [
     'Hello! 🎅🎄',
     'You are invited to join our Secret Santa on Holly Hush. Kindly join once you see this. 🎁',
     '',
-    `Group: *${d.groupName}*`,
+    `Group: ${group}`,
     `Budget: ${formatRupees(d.budgetInr)}`,
     `Gifts on: ${formatDate(d.exchangeDate)}`,
     'Link:',

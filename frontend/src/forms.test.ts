@@ -102,6 +102,14 @@ describe('sharing an invite', () => {
     expect(message).toContain('Link:\n' + details.link)
   })
 
+  it('writes the mail copy without the WhatsApp bold marks, so no stray asterisks show', () => {
+    const mail = inviteMessage(details, { bold: false })
+    expect(mail).toContain('Group: Family Christmas\n')
+    expect(mail).not.toContain('*')
+    // everything else is the same as the WhatsApp copy
+    expect(inviteMessage(details).replace(/\*/g, '')).toBe(mail)
+  })
+
   it('builds links that open WhatsApp and the mail app with the text encoded', () => {
     const message = inviteMessage(details)
     const wa = whatsappLink(message)

@@ -7,6 +7,7 @@ import {
   type BlockedPair,
   type DrawResult,
 } from './index.ts'
+import { drawExists } from './testing/oracle.ts'
 
 const ids = (count: number): string[] => Array.from({ length: count }, (_, i) => `m${i}`)
 
@@ -32,26 +33,6 @@ function isValidDraw(
     }
   }
   return recipients.size === members.length
-}
-
-/** Brute force: does any valid draw exist? Only for small groups. */
-function drawExists(members: readonly string[], blocked: readonly BlockedPair[]): boolean {
-  const n = members.length
-  const isBlocked = (a: string, b: string) =>
-    blocked.some(([x, y]) => (x === a && y === b) || (x === b && y === a))
-  const used = new Array<boolean>(n).fill(false)
-  const place = (giver: number): boolean => {
-    if (giver === n) return true
-    for (let recipient = 0; recipient < n; recipient++) {
-      if (used[recipient] || recipient === giver) continue
-      if (isBlocked(members[giver] as string, members[recipient] as string)) continue
-      used[recipient] = true
-      if (place(giver + 1)) return true
-      used[recipient] = false
-    }
-    return false
-  }
-  return place(0)
 }
 
 describe('draw: examples', () => {

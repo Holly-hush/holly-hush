@@ -7,4 +7,7 @@ One line each: date, decision, reason. Do not reopen a decision without a new re
 - 2026-12-17: The first reveal locks the group. Reason: removal after a reveal would expose or invalidate a seen assignment.
 - 2026-12-17: TypeScript (strict) everywhere; SAM + esbuild for the backend, with the console as a documented fallback. Reason: shared types keep frontend and backend keys identical.
 - 2026-12-17: Node 26 (`.nvmrc`), Lambda runtime `nodejs26.x` in ap-south-1. Reason: the runtime was seen in the Lambda console for ap-south-1; confirm again at the first deploy.
+- 2026-12-17: Commit subjects, squash-merge subjects and PR titles start with the milestone, for example `M2: Add draw and checkInvariants`. Reason: the history shows how the build progressed. Earlier merges without a tag are left as they are.
+- 2026-12-17: The default shuffle source is Web Crypto (`getRandomValues` with rejection sampling), not `crypto.randomInt`. Reason: equally secure, and it also runs in the browser, so the same solver can power a no-login demo later.
+- 2026-12-17: The solver ignores a block that names one member twice; the exclusions route rejects it with `VALIDATION_FAILED`. Reason: a self-pair is already impossible, and a client sending one is a client bug that should be reported.
 - 2026-12-17: Invites last 48 hours, one active invite per group; `GET /groups` is not in the core; the host role cannot be handed over. Reason: smallest design that passes the core exit checks (see `docs/contract.md`).

@@ -46,6 +46,8 @@ interface Outcome {
   who: string
   ok: boolean
   value?: unknown
+  /** The ServiceError code when the call was refused. */
+  code?: string
 }
 
 async function settle(kind: Outcome['kind'], who: string, run: () => Promise<unknown>): Promise<Outcome> {
@@ -55,7 +57,7 @@ async function settle(kind: Outcome['kind'], who: string, run: () => Promise<unk
     // An unexpected error (not a ServiceError) is a bug: fail the whole run with its message.
     if (!(err instanceof ServiceError)) throw err
     expect(ALLOWED_CODES.has(err.code), `unexpected code ${err.code} from ${kind}`).toBe(true)
-    return { kind, who, ok: false }
+    return { kind, who, ok: false, code: err.code }
   }
 }
 
@@ -102,8 +104,8 @@ async function finalCheck(
 describe('draw-side races, randomised (removals, first reveals and repeat reveals at once)', () => {
   it(`keeps one valid draw and stable answers across ${SEEDS} seeded interleavings`, async () => {
     let removals = 0
-    let lockedFirst = 0
-    let rejectedRemovals = 0
+    let lostToReveal = 0
+    let runsWithTwoRemovals = 0
     for (let seed = 1; seed <= SEEDS; seed++) {
       const rng = createSeededRandomInt(seed * 7919 + 13)
       const n = 5 + rng(4)
@@ -116,26 +118,33 @@ describe('draw-side races, randomised (removals, first reveals and repeat reveal
       const ids = Array.from({ length: n }, (_, i) => i)
       const leavers = shuffle(ids.slice(1), rng).slice(0, rng(3))
       const ops: (() => Promise<Outcome>)[] = []
-      for (const i of leavers) {
+      for (const [position, i] of leavers.entries()) {
         const byHost = rng(2) === 0
+        // A later leaver starts later, so two removals can follow one another instead of colliding.
+        const delay = rng(3) + position * (4 + rng(16))
         ops.push(async () => {
-          await ticks(rng(4))
-          return settle('remove', `m${i}`, () =>
-            removeGroupMember(deps, claimsFor(byHost ? 'sub-0' : `sub-${i}`), 'g1', `m${i}`, { expectedVersion: 5 }),
-          )
+          await ticks(delay)
+          // The version is read fresh, so two removals can both succeed one after the other,
+          // and a removal can really lose to a reveal that locks the group in between.
+          return settle('remove', `m${i}`, async () => {
+            const who = claimsFor(byHost ? 'sub-0' : `sub-${i}`)
+            const { version } = await getGroupStatus(deps, who, 'g1')
+            return removeGroupMember(deps, who, 'g1', `m${i}`, { expectedVersion: version })
+          })
         })
       }
-      const revealers = shuffle(ids, rng).slice(0, 1 + rng(n))
+      // Some runs have no reveal at all, so removals can win one after the other.
+      const revealers = shuffle(ids, rng).slice(0, rng(n))
       for (const i of revealers) {
         ops.push(async () => {
-          await ticks(rng(4))
+          await ticks(rng(14))
           return settle('reveal', `m${i}`, () => revealRecipient(deps, claimsFor(`sub-${i}`), 'g1', { confirmLock: true }))
         })
       }
       // Repeat reveals by the same people while the rest happens.
       for (const i of revealers.slice(0, 2)) {
         ops.push(async () => {
-          await ticks(rng(6))
+          await ticks(rng(16))
           return settle('reveal', `m${i}`, () => revealRecipient(deps, claimsFor(`sub-${i}`), 'g1', { confirmLock: true }))
         })
       }
@@ -144,8 +153,11 @@ describe('draw-side races, randomised (removals, first reveals and repeat reveal
       const removedOk = outcomes.filter((o) => o.kind === 'remove' && o.ok).map((o) => o.who)
       const revealsOk = outcomes.filter((o) => o.kind === 'reveal' && o.ok)
       removals += removedOk.length
-      rejectedRemovals += outcomes.filter((o) => o.kind === 'remove' && !o.ok).length
-      if (revealsOk.length > 0 && leavers.length > 0) lockedFirst++
+      if (removedOk.length >= 2) runsWithTwoRemovals++
+      // A removal refused because a reveal had locked the group first (not because of another removal).
+      if (revealsOk.length > 0) {
+        lostToReveal += outcomes.filter((o) => o.kind === 'remove' && !o.ok && (o.code === 'LOCKED' || o.code === 'VERSION_CONFLICT')).length
+      }
 
       const stored = await repo.get('g1')
       expect(stored?.members.map((m) => m.memberId).sort(), `seed ${seed}: roster`).toEqual(
@@ -158,10 +170,11 @@ describe('draw-side races, randomised (removals, first reveals and repeat reveal
 
       await finalCheck(deps, repo, revealsOk, removedOk)
     }
-    // The runs really did exercise both outcomes: removals that won, and removals that lost.
+    // The runs really raced: removals that won, runs where two removals both won in turn,
+    // and removals that lost to a reveal that locked the group first.
     expect(removals).toBeGreaterThan(50)
-    expect(rejectedRemovals).toBeGreaterThan(20)
-    expect(lockedFirst).toBeGreaterThan(20)
+    expect(runsWithTwoRemovals).toBeGreaterThan(10)
+    expect(lostToReveal).toBeGreaterThan(5)
   })
 })
 
@@ -191,7 +204,8 @@ describe('open-group races, randomised (joins, wishlists, exclusions, removals a
       }
       const withExclusions = rng(2) === 0 // blocks and removals are not mixed, so a draw always stays possible
       const ops: (() => Promise<Outcome>)[] = []
-      for (let k = 0; k < rng(3); k++) {
+      const joiners = rng(3)
+      for (let k = 0; k < joiners; k++) {
         ops.push(async () => {
           await ticks(rng(8))
           return settle('join', `sub-new-${k}`, () =>

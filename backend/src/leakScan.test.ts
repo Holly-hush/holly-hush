@@ -11,7 +11,8 @@ import { handler, type HttpApiEvent } from './handler.ts'
  *  - every response has exactly the keys the contract names (an allow-list, not a deny-list),
  *  - each wishlist appears only to its owner and, after the lock, to exactly one other person: their giver,
  *  - an unexpected internal error returns a fixed body and logs only the error's type.
- * The same checks can be pointed at the deployed API once it exists; this is the in-memory version.
+ * This is the in-memory version, so its fake subs all start with `sub-`. The live script (run against the
+ * deployed API) searches for each test user's real sub value instead.
  */
 
 interface Seen {
@@ -117,6 +118,51 @@ async function groupOfSix(call: ReturnType<typeof world>['call']) {
   return { groupId, ids, code }
 }
 
+/**
+ * The 422 cases a normal run never reaches: no valid draw (the one error that adds a field), too few
+ * members, and no valid repair. Returns what the draw-impossible body named, for the tests to inspect.
+ */
+async function impossibleCases(call: ReturnType<typeof world>['call']) {
+  const make = async (host: string, others: string[]) => {
+    const c = await call('create', 'POST', '/groups', host, { name: 'Edge', budgetInr: 100, exchangeDate: '2026-12-25', displayName: 'Edge Host' })
+    const groupId = c.json['groupId'] as string
+    const ids: string[] = []
+    for (const [n, o] of others.entries()) {
+      const j = await call('join', 'POST', '/join', o, { inviteCode: c.json['inviteCode'], displayName: `Edge Member ${n}` })
+      ids.push(j.json['memberId'] as string)
+    }
+    const hostId = ((await call('status', 'GET', `/groups/${groupId}`, host)).json['me'] as { memberId: string }).memberId
+    const version = async () => (await call('status', 'GET', `/groups/${groupId}`, host)).json['version'] as number
+    return { groupId, hostId, ids, version }
+  }
+  const pair = (a: string, b: string) => ({ memberAId: a, memberBId: b })
+
+  // 1. No valid draw: the first member is blocked from everyone else.
+  const d = await make('sub-e1', ['sub-e1a', 'sub-e1b', 'sub-e1c'])
+  await call('exclusions', 'PUT', `/groups/${d.groupId}/exclusions`, 'sub-e1', {
+    expectedVersion: await d.version(),
+    blocks: [pair(d.ids[0] as string, d.hostId), pair(d.ids[0] as string, d.ids[1] as string), pair(d.ids[0] as string, d.ids[2] as string)],
+  })
+  const memberTries = await call('refused', 'POST', `/groups/${d.groupId}/draw`, 'sub-e1a', { expectedVersion: await d.version() })
+  const impossible = await call('draw-impossible', 'POST', `/groups/${d.groupId}/draw`, 'sub-e1', { expectedVersion: await d.version() })
+
+  // 2. Too few members to draw.
+  const few = await make('sub-e2', ['sub-e2a'])
+  const tooFewDraw = await call('refused', 'POST', `/groups/${few.groupId}/draw`, 'sub-e2', { expectedVersion: await few.version() })
+
+  // 3. Too few members left after a removal (three drawn, one leaves).
+  const three = await make('sub-e3', ['sub-e3a', 'sub-e3b'])
+  await call('draw', 'POST', `/groups/${three.groupId}/draw`, 'sub-e3', { expectedVersion: await three.version() })
+  const tooFewRemoval = await call('refused', 'POST', `/groups/${three.groupId}/members/${three.ids[0]}/remove`, 'sub-e3', { expectedVersion: await three.version() })
+
+  // 4. No valid repair: with two of the three who remain blocked, no draw among them exists.
+  const rep4 = await make('sub-e4', ['sub-e4a', 'sub-e4b', 'sub-e4c'])
+  await call('exclusions', 'PUT', `/groups/${rep4.groupId}/exclusions`, 'sub-e4', { expectedVersion: await rep4.version(), blocks: [pair(rep4.ids[1] as string, rep4.ids[2] as string)] })
+  await call('draw', 'POST', `/groups/${rep4.groupId}/draw`, 'sub-e4', { expectedVersion: await rep4.version() })
+  const noRepair = await call('refused', 'POST', `/groups/${rep4.groupId}/members/${rep4.ids[0]}/remove`, 'sub-e4', { expectedVersion: await rep4.version() })
+  return { impossible, memberTries, tooFewDraw, tooFewRemoval, noRepair, memberIds: [d.hostId, ...d.ids] }
+}
+
 /** A group of five: drawn, then one person removed and the draw repaired, then everyone reveals. */
 async function groupWithRepair(call: ReturnType<typeof world>['call']) {
   const created = await call('create', 'POST', '/groups', 'sub-h2', { name: 'Second', budgetInr: 300, exchangeDate: '2026-12-24', displayName: 'Hana' })
@@ -150,14 +196,14 @@ const keysOf = (value: unknown, out = new Set<string>()): Set<string> => {
 }
 const sorted = (o: object) => Object.keys(o).sort()
 const FORBIDDEN_KEYS = ['sub', 'assignment', 'giver', 'giverId', 'recipient', 'recipientId', 'receiverId', 'inviteHash', 'token']
-const ERROR_KEYS = [['error', 'message']]
 
 describe('leak scan: a full six-person group and a group with a repair, through every route', () => {
   it('no response carries a sub, an assignment key, or a pairing key, and only reveals carry a recipient name', async () => {
     const { call } = world()
     await groupOfSix(call)
     await groupWithRepair(call)
-    expect(seen.length).toBeGreaterThan(70)
+    await impossibleCases(call)
+    expect(seen.length).toBeGreaterThan(100)
     for (const r of seen) {
       expect(r.text, `${r.label} ${r.method} ${r.path}`).not.toMatch(/sub-/)
       const keys = keysOf(r.json)
@@ -171,10 +217,12 @@ describe('leak scan: a full six-person group and a group with a repair, through 
     const { call } = world()
     await groupOfSix(call)
     await groupWithRepair(call)
+    await impossibleCases(call)
     for (const r of seen) {
       const tag = `${r.label} ${r.method} ${r.path} ${r.status}`
       if (r.status >= 400) {
-        expect(ERROR_KEYS.map((k) => k.join())).toContain(sorted(r.json).join()) // a draw-impossible error would add ids; none occurs here
+        // Only DRAW_IMPOSSIBLE adds a field: the opaque ids of members who cannot be given a receiver.
+        expect(sorted(r.json).join(), tag).toBe(r.json['error'] === 'DRAW_IMPOSSIBLE' ? 'blockedMemberIds,error,message' : 'error,message')
         continue
       }
       if (r.method === 'POST' && r.path === '/groups') expect(sorted(r.json), tag).toEqual(['groupId', 'inviteCode', 'inviteExpiresAt', 'state', 'version'])
@@ -247,6 +295,23 @@ describe('leak scan: a full six-person group and a group with a repair, through 
       for (const secret of echoed) expect(r.text.includes(secret), `${r.label} ${r.status} echoed ${secret.slice(0, 4)}…`).toBe(false)
     }
     expect(seen.filter((x) => x.status >= 400).length).toBeGreaterThan(10)
+  })
+
+  it('the impossible-draw, too-few-members and no-repair errors name only opaque member ids and no pairing', async () => {
+    const { call } = world()
+    const cases = await impossibleCases(call)
+    expect(cases.impossible.status).toBe(422)
+    expect(cases.impossible.json['error']).toBe('DRAW_IMPOSSIBLE')
+    const named = cases.impossible.json['blockedMemberIds'] as string[]
+    expect(named.length).toBeGreaterThan(0)
+    for (const id of named) expect(cases.memberIds, 'an id that is not a member of this group').toContain(id)
+    expect(cases.impossible.text).not.toMatch(/sub-|Edge/)
+    expect(cases.memberTries.status, 'only the host may even learn that a draw is impossible').toBe(403)
+    expect(cases.tooFewDraw.json['error']).toBe('TOO_FEW_MEMBERS')
+    expect(cases.tooFewRemoval.json['error']).toBe('TOO_FEW_MEMBERS')
+    expect(cases.noRepair.status).toBe(422)
+    expect(cases.noRepair.json['error']).toBe('REPAIR_IMPOSSIBLE')
+    for (const r of [cases.tooFewDraw, cases.tooFewRemoval, cases.noRepair]) expect(sorted(r.json)).toEqual(['error', 'message'])
   })
 
   it('normal use writes nothing to the log', async () => {

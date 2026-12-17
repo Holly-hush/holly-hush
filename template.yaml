@@ -22,12 +22,12 @@ Resources:
       UserPoolName: !Sub ${AWS::StackName}-users
       UsernameAttributes: [email]
       AutoVerifiedAttributes: [email]
-      # The email people get with their confirmation code when they create an account. HTML, inline styles only
+      # The email people get with a code, both when they create an account and when they reset a password (Cognito uses this one template for both, so the wording suits either). HTML, inline styles only
       # (email apps do not run CSS animation or scripts, and the default sender cannot host images, so the picture
       # is emoji). Cognito replaces {####} with the code.
       VerificationMessageTemplate:
         DefaultEmailOption: CONFIRM_WITH_CODE
-        EmailSubject: Your Holly Hush confirmation code
+        EmailSubject: Your Holly Hush code
         EmailMessage: |
           <!DOCTYPE html>
           <html lang="en">
@@ -44,14 +44,14 @@ Resources:
                 <div style="font-size:22px;line-height:28px;letter-spacing:4px;">&#127876;&#127876;&#127876;&#127876;&#127876;&#127876;</div>
               </td></tr>
               <tr><td bgcolor="#1c1a52" style="background:#1c1a52;border-left:1px solid #5a4a96;border-right:1px solid #5a4a96;padding:28px 28px 24px;font-family:Arial,Helvetica,sans-serif;color:#f5f2ff;">
-                <span style="display:inline-block;background:#ffd95e;color:#2a1740;font-size:12px;font-weight:bold;letter-spacing:3px;padding:4px 14px;border-radius:999px;border-bottom:3px solid #a9761a;">CONFIRM YOUR EMAIL</span>
-                <h1 style="margin:14px 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:36px;color:#ffffff;">Welcome to the <span style="background:#ffd95e;color:#2a1740;padding:0 8px;border-radius:6px;border-bottom:3px solid #a9761a;">workshop!</span></h1>
-                <p style="margin:0 0 20px;font-size:16px;line-height:24px;color:#c4bfe4;">Enter this code on the sign-up page to finish creating your account.</p>
+                <span style="display:inline-block;background:#ffd95e;color:#2a1740;font-size:12px;font-weight:bold;letter-spacing:3px;padding:4px 14px;border-radius:999px;border-bottom:3px solid #a9761a;">YOUR SECRET CODE</span>
+                <h1 style="margin:14px 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:36px;color:#ffffff;">Here is your <span style="background:#ffd95e;color:#2a1740;padding:0 8px;border-radius:6px;border-bottom:3px solid #a9761a;">code!</span></h1>
+                <p style="margin:0 0 20px;font-size:16px;line-height:24px;color:#c4bfe4;">Type this code into Holly Hush to finish creating your account, or to choose a new password.</p>
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="#ffd95e" style="background:#ffd95e;border-bottom:5px solid #a9761a;border-radius:18px;padding:22px 10px;">
                   <div style="font-family:'Courier New',monospace;font-size:40px;line-height:44px;font-weight:bold;letter-spacing:12px;color:#2a1740;">{####}</div>
                   <div style="font-size:13px;color:#5a3f10;padding-top:8px;">This code expires, so use it soon.</div>
                 </td></tr></table>
-                <div style="font-size:14px;font-weight:bold;color:#ffd95e;padding:26px 0 8px;">What happens next</div>
+                <div style="font-size:14px;font-weight:bold;color:#ffd95e;padding:26px 0 8px;">While you are here</div>
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:22px;color:#c4bfe4;">
                   <tr><td width="34" valign="top" style="font-size:20px;">&#127873;</td><td style="padding-bottom:8px;">Start a group, or join one with a friend&rsquo;s invite link.</td></tr>
                   <tr><td width="34" valign="top" style="font-size:20px;">&#128140;</td><td style="padding-bottom:8px;">Add a few wishes. Only the person who draws you will see them.</td></tr>
@@ -60,7 +60,7 @@ Resources:
               </td></tr>
               <tr><td align="center" bgcolor="#efe4cf" style="background:#efe4cf;border-top:3px solid #b8243f;border-left:1px solid #5a4a96;border-right:1px solid #5a4a96;padding:8px 10px;font-size:22px;line-height:28px;letter-spacing:6px;">&#127876;&#127872;&#127876;&#127872;&#127876;&#127872;&#127876;&#127872;&#127876;&#127872;&#127876;</td></tr>
               <tr><td align="center" bgcolor="#101a46" style="background:#101a46;border:1px solid #5a4a96;border-top:0;border-radius:0 0 24px 24px;padding:18px 20px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#b9b5da;">
-                Didn&rsquo;t ask for this? You can ignore this email: nobody can use your address without the code.<br>
+                Didn&rsquo;t ask for this? You can ignore this email. Nothing changes unless someone types this code, so keep it to yourself.<br>
                 <span style="color:#ffd95e;">&#10052; Happy gifting! &#10052;</span>
               </td></tr>
             </table>

@@ -30,6 +30,7 @@ export function Integrity({
   const { status } = useGroup(api, groupId)
   const [result, setResult] = useState<Answer>({ kind: 'loading' })
   const alive = useRef(true)
+  const latest = useRef(0)
 
   useEffect(() => {
     onState?.(status?.state ?? null)
@@ -37,10 +38,13 @@ export function Integrity({
   }, [status, onState, onHost])
 
   const check = useCallback(() => {
+    // Only the newest request may change the screen; a slow earlier answer is ignored.
+    const mine = ++latest.current
+    const current = () => alive.current && latest.current === mine
     setResult({ kind: 'loading' })
     api.integrity(groupId).then(
-      (answer) => alive.current && setResult({ kind: 'done', answer }),
-      (err) => alive.current && setResult({ kind: 'error', error: err instanceof ApiError ? err : new ApiError(0, 'UNKNOWN') }),
+      (answer) => current() && setResult({ kind: 'done', answer }),
+      (err) => current() && setResult({ kind: 'error', error: err instanceof ApiError ? err : new ApiError(0, 'UNKNOWN') }),
     )
   }, [api, groupId])
 

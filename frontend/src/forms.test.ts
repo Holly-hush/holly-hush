@@ -117,6 +117,7 @@ describe('API paths', () => {
 
     await api.createGroup({ name: 'n', budgetInr: 1, exchangeDate: '2026-12-25', displayName: 'd' })
     await api.getGroup('g/1')
+    await api.createInvite('g_1')
     await api.getWishlist('g_1')
     await api.setWishlist('g_1', { items: ['a'] })
     await api.removeMember('g_1', 'm_1', { expectedVersion: 3 })
@@ -125,6 +126,7 @@ describe('API paths', () => {
     expect(calls).toEqual([
       'POST /groups',
       'GET /groups/g%2F1',
+      'POST /groups/g_1/invite',
       'GET /groups/g_1/me/wishlist',
       'PUT /groups/g_1/me/wishlist',
       'POST /groups/g_1/members/m_1/remove',

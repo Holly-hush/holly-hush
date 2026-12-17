@@ -1,6 +1,7 @@
 import type {
   CreateGroupRequest,
   CreateGroupResponse,
+  CreateInviteResponse,
   GroupStatus,
   JoinRequest,
   JoinResponse,
@@ -22,6 +23,7 @@ export interface Api {
   join(request: JoinRequest): Promise<JoinResponse>
   createGroup(request: CreateGroupRequest): Promise<CreateGroupResponse>
   getGroup(groupId: string): Promise<GroupStatus>
+  createInvite(groupId: string): Promise<CreateInviteResponse>
   getWishlist(groupId: string): Promise<WishlistResponse>
   setWishlist(groupId: string, request: WishlistRequest): Promise<WishlistResponse>
   removeMember(groupId: string, memberId: string, request: RemoveMemberRequest): Promise<RemoveMemberResponse>
@@ -82,6 +84,7 @@ export function createApi(config: AppConfig): Api {
     join: (req) => call<JoinResponse>('POST', '/join', req),
     createGroup: (req) => call<CreateGroupResponse>('POST', '/groups', req),
     getGroup: (id) => call<GroupStatus>('GET', group(id)),
+    createInvite: (id) => call<CreateInviteResponse>('POST', `${group(id)}/invite`),
     getWishlist: (id) => call<WishlistResponse>('GET', `${group(id)}/me/wishlist`),
     setWishlist: (id, req) => call<WishlistResponse>('PUT', `${group(id)}/me/wishlist`, req),
     removeMember: (id, memberId, req) =>

@@ -3,6 +3,8 @@ import { ApiError, apiMessage } from '../api/errors.ts'
 import type { Api } from '../api/client.ts'
 import { formatDate, formatRupees } from '../share.ts'
 import { useGroup } from '../useGroup.ts'
+import { navigate } from '../router.ts'
+import { InvitePanel } from './InvitePanel.tsx'
 import { Wishlist } from './Wishlist.tsx'
 
 const STATE_TEXT = {
@@ -77,9 +79,13 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
           </p>
         )}
         {isHost && status.state === 'OPEN' && (
-          <p className="note">You are the host. The draw and the exclusions are coming in the next update.</p>
+          <p className="note">You are the host. Use "Invite friends" below to bring people in. The draw and the exclusions are coming in the next update.</p>
         )}
       </section>
+
+      {isHost && status.state === 'OPEN' && (
+        <InvitePanel api={api} groupId={groupId} details={{ name: status.name, budgetInr: status.budgetInr, exchangeDate: status.exchangeDate }} />
+      )}
 
       <section className="card">
         <h2>Who is in ({status.memberCount})</h2>
@@ -130,6 +136,14 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
       </section>
 
       <p className="switch center">
+        <button type="button" className="link" onClick={() => navigate('/create')}>
+          Start another group
+        </button>
+        {' · '}
+        <button type="button" className="link" onClick={() => navigate('/join')}>
+          Join with an invite
+        </button>
+        {' · '}
         <button type="button" className="link" onClick={onGone}>
           Forget this group on this device
         </button>

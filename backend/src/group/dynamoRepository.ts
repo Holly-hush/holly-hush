@@ -1,0 +1,231 @@
+import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb'
+import { GetCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
+import type { GroupState } from '@holly-hush/shared'
+import type {
+  CommitResult,
+  GroupChange,
+  GroupCore,
+  GroupRepository,
+  RevealedRecipient,
+  StoredMember,
+} from './types.ts'
+
+/** The only part of the DynamoDB document client this file uses. Lets tests inject a fake. */
+export interface Sender {
+  send(command: unknown): Promise<unknown>
+}
+
+interface StoredMemberItem {
+  sub: string
+  displayName: string
+  wishlist: string[]
+  revealed: boolean
+  matchUpdated: boolean
+  /** Join order, so reads return members in a stable order. */
+  order: number
+}
+
+interface GroupItem {
+  pk: string
+  groupId: string
+  name: string
+  budgetInr: number
+  exchangeDate: string
+  state: GroupState
+  version: number
+  hostMemberId: string
+  blocks: { memberAId: string; memberBId: string }[]
+  members: Record<string, StoredMemberItem>
+  /** Giver id to recipient id. Written once at the draw. No read returns it whole. */
+  assignment?: Record<string, string>
+}
+
+const pkOf = (groupId: string): string => `GROUP#${groupId}`
+
+/**
+ * Every read of the whole group names its attributes, and `assignment` is not
+ * one of them. That is what stops any read from returning the pairings.
+ */
+const GROUP_PROJECTION = 'pk, groupId, #name, budgetInr, exchangeDate, #state, version, hostMemberId, blocks, members'
+const GROUP_NAMES = { '#name': 'name', '#state': 'state' }
+
+function toCore(item: GroupItem): GroupCore {
+  const members: StoredMember[] = Object.entries(item.members)
+    .sort(([, a], [, b]) => a.order - b.order)
+    .map(([memberId, m]) => ({
+      memberId,
+      sub: m.sub,
+      displayName: m.displayName,
+      wishlist: [...m.wishlist],
+      revealed: m.revealed,
+      matchUpdated: m.matchUpdated,
+    }))
+  return {
+    groupId: item.groupId,
+    name: item.name,
+    budgetInr: item.budgetInr,
+    exchangeDate: item.exchangeDate,
+    state: item.state,
+    version: item.version,
+    hostMemberId: item.hostMemberId,
+    members,
+    blocks: item.blocks.map((b) => ({ ...b })),
+  }
+}
+
+function isConditionFailure(err: unknown): boolean {
+  return err instanceof ConditionalCheckFailedException || (err as { name?: string } | null)?.name === 'ConditionalCheckFailedException'
+}
+
+/**
+ * DynamoDB repository. One item per group. Every change is ONE UpdateItem with a
+ * condition on `version` and `state`, so a stale writer changes nothing.
+ * Not yet run against a real table: see docs/status.md.
+ */
+export class DynamoGroupRepository implements GroupRepository {
+  private readonly client: Sender
+  private readonly tableName: string
+
+  constructor(client: Sender, tableName: string) {
+    this.client = client
+    this.tableName = tableName
+  }
+
+  async create(group: GroupCore): Promise<void> {
+    const members: Record<string, StoredMemberItem> = {}
+    group.members.forEach((m, order) => {
+      members[m.memberId] = {
+        sub: m.sub,
+        displayName: m.displayName,
+        wishlist: [...m.wishlist],
+        revealed: m.revealed,
+        matchUpdated: m.matchUpdated,
+        order,
+      }
+    })
+    const item: GroupItem = {
+      pk: pkOf(group.groupId),
+      groupId: group.groupId,
+      name: group.name,
+      budgetInr: group.budgetInr,
+      exchangeDate: group.exchangeDate,
+      state: group.state,
+      version: group.version,
+      hostMemberId: group.hostMemberId,
+      blocks: group.blocks.map((b) => ({ ...b })),
+      members,
+    }
+    await this.client.send(
+      new PutCommand({ TableName: this.tableName, Item: item, ConditionExpression: 'attribute_not_exists(pk)' }),
+    )
+  }
+
+  async get(groupId: string): Promise<GroupCore | null> {
+    const out = (await this.client.send(
+      new GetCommand({
+        TableName: this.tableName,
+        Key: { pk: pkOf(groupId) },
+        ConsistentRead: true,
+        ProjectionExpression: GROUP_PROJECTION,
+        ExpressionAttributeNames: GROUP_NAMES,
+      }),
+    )) as { Item?: GroupItem }
+    return out.Item ? toCore(out.Item) : null
+  }
+
+  async commit(groupId: string, change: GroupChange): Promise<CommitResult> {
+    const key = { pk: pkOf(groupId) }
+    const names: Record<string, string> = { '#state': 'state', '#version': 'version' }
+    const values: Record<string, unknown> = {}
+    let update: string
+    let condition: string
+
+    switch (change.kind) {
+      case 'SET_EXCLUSIONS':
+        update = 'SET blocks = :blocks, #version = :next'
+        condition = 'attribute_exists(pk) AND #version = :expected AND #state = :open'
+        values[':blocks'] = change.blocks.map((b) => ({ ...b }))
+        values[':expected'] = change.expectedVersion
+        values[':next'] = change.expectedVersion + 1
+        values[':open'] = 'OPEN'
+        break
+      case 'DRAW':
+        update = 'SET #state = :drawn, assignment = :assignment, #version = :next'
+        condition = 'attribute_exists(pk) AND #version = :expected AND #state = :open'
+        values[':assignment'] = Object.fromEntries(change.assignment)
+        values[':expected'] = change.expectedVersion
+        values[':next'] = change.expectedVersion + 1
+        values[':open'] = 'OPEN'
+        values[':drawn'] = 'DRAWN'
+        break
+      case 'FIRST_REVEAL':
+        names['#m'] = change.memberId
+        update = 'SET #state = :locked, #version = :next, members.#m.revealed = :yes, members.#m.matchUpdated = :no'
+        condition = 'attribute_exists(pk) AND #version = :expected AND #state = :drawn AND attribute_exists(members.#m)'
+        values[':expected'] = change.expectedVersion
+        values[':next'] = change.expectedVersion + 1
+        values[':drawn'] = 'DRAWN'
+        values[':locked'] = 'LOCKED'
+        values[':yes'] = true
+        values[':no'] = false
+        break
+      case 'LATER_REVEAL':
+        // No version bump: later reveals never make the host's expectedVersion stale.
+        names['#m'] = change.memberId
+        update = 'SET members.#m.revealed = :yes, members.#m.matchUpdated = :no'
+        condition = 'attribute_exists(pk) AND #state = :locked AND attribute_exists(members.#m)'
+        values[':locked'] = 'LOCKED'
+        values[':yes'] = true
+        values[':no'] = false
+        break
+    }
+    // Do not send names the expression does not use: DynamoDB rejects unused aliases.
+    if (!update.includes('#version') && !condition.includes('#version')) delete names['#version']
+
+    try {
+      const out = (await this.client.send(
+        new UpdateCommand({
+          TableName: this.tableName,
+          Key: key,
+          UpdateExpression: update,
+          ConditionExpression: condition,
+          ExpressionAttributeNames: names,
+          ExpressionAttributeValues: values,
+          ReturnValues: 'UPDATED_NEW',
+        }),
+      )) as { Attributes?: { state?: GroupState; version?: number } }
+      // Only the changed attributes come back, so read the two small fields we need.
+      const attrs = out.Attributes ?? {}
+      if (attrs.state !== undefined && attrs.version !== undefined) {
+        return { ok: true, state: attrs.state, version: attrs.version }
+      }
+      const fresh = await this.get(groupId)
+      if (!fresh) return { ok: false, reason: 'NOT_FOUND' }
+      return { ok: true, state: fresh.state, version: fresh.version }
+    } catch (err) {
+      if (!isConditionFailure(err)) throw err
+      // Nothing was written. Say whether the group exists at all.
+      const exists = await this.get(groupId)
+      return { ok: false, reason: exists ? 'STALE' : 'NOT_FOUND' }
+    }
+  }
+
+  async readRecipient(groupId: string, memberId: string): Promise<RevealedRecipient | null> {
+    // Project exactly ONE pairing: this member's own entry in the assignment map.
+    const out = (await this.client.send(
+      new GetCommand({
+        TableName: this.tableName,
+        Key: { pk: pkOf(groupId) },
+        ConsistentRead: true,
+        ProjectionExpression: '#state, assignment.#giver, members',
+        ExpressionAttributeNames: { '#state': 'state', '#giver': memberId },
+      }),
+    )) as { Item?: { state?: GroupState; assignment?: Record<string, string>; members?: Record<string, StoredMemberItem> } }
+    const item = out.Item
+    if (!item || item.state !== 'LOCKED') return null
+    const recipientId = item.assignment?.[memberId]
+    const recipient = recipientId ? item.members?.[recipientId] : undefined
+    if (!recipient) return null
+    return { receiverName: recipient.displayName, wishlist: [...recipient.wishlist] }
+  }
+}

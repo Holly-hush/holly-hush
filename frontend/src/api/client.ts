@@ -3,6 +3,7 @@ import type {
   CreateGroupResponse,
   CreateInviteResponse,
   GroupStatus,
+  IntegrityResponse,
   JoinRequest,
   JoinResponse,
   RemoveMemberRequest,
@@ -21,6 +22,7 @@ import type { AppConfig } from '../config.ts'
 import { ApiError } from './errors.ts'
 import { drawPath, readBlockedIds, readDraw } from '../dashboard.ts'
 import { exclusionsPath, readExclusions } from '../exclusions.ts'
+import { integrityPath, readIntegrity } from '../integrity.ts'
 import { readReveal, revealPath } from '../reveal.ts'
 
 /**
@@ -38,6 +40,8 @@ export interface Api {
   removeMember(groupId: string, memberId: string, request: RemoveMemberRequest): Promise<RemoveMemberResponse>
   /** The caller's own recipient. The answer is checked and only its public fields are kept. */
   reveal(groupId: string, request: RevealRequest): Promise<RevealResponse>
+  /** Flags and counts that say the draw is valid. Never a pair. */
+  integrity(groupId: string): Promise<IntegrityResponse>
   setExclusions(groupId: string, request: SetExclusionsRequest): Promise<SetExclusionsResponse>
   /** Draws the names (host only, state OPEN). The answer holds no pairings. */
   draw(groupId: string, request: DrawRequest): Promise<DrawResponse>
@@ -112,6 +116,11 @@ export function createApi(config: AppConfig): Api {
       call<RemoveMemberResponse>('POST', `${group(id)}/members/${encodeURIComponent(memberId)}/remove`, req),
     reveal: async (groupId, req) => {
       const answer = readReveal(await call<unknown>('POST', revealPath(groupId), req))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
+    integrity: async (groupId) => {
+      const answer = readIntegrity(await call<unknown>('GET', integrityPath(groupId)))
       if (!answer) throw new ApiError(0, 'UNKNOWN')
       return answer
     },

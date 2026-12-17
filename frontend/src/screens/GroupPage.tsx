@@ -217,6 +217,9 @@ export function GroupPage({
             <button type="button" className="gp-cta" onClick={() => navigate('/reveal')}>
               {status.state === 'DRAWN' ? 'Reveal my match' : 'See my match'}
             </button>
+            <button type="button" className="link gp-check" onClick={() => navigate('/integrity')}>
+              Check the draw
+            </button>
           </section>
         )}
       </div>

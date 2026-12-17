@@ -7,7 +7,7 @@ import { ApiError } from '../api/errors.ts'
  * (App loads it behind `import.meta.env.DEV`), holds everything in memory and talks to no server.
  * Open the app with `?demo`, `?demo=drawn`, `?demo=locked` and add `&as=member` to see a member instead of the host.
  */
-export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asHost: boolean }): Api {
+export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asHost: boolean; integrityFails?: boolean }): Api {
   const names = ['Mia', 'Theo', 'Ivy', 'Ruby']
   let wishlist = ['Forest green scarf', 'Dark chocolate']
   let state = options.state
@@ -47,6 +47,18 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
       if (state === 'DRAWN' && !req.confirmLock) throw new ApiError(409, 'LOCK_CONFIRMATION_REQUIRED')
       state = 'LOCKED'
       return delay({ receiverName: 'Ivy', wishlist: ['Forest green scarf', 'Dark chocolate', 'Mystery novel'], state: 'LOCKED' as const })
+    },
+    // Like the real route: flags and counts only, and nothing before the draw. Add `&check=fail` to see a failed flag.
+    integrity: () => {
+      if (state === 'OPEN') return Promise.reject(new ApiError(409, 'WRONG_STATE'))
+      const bad = options.integrityFails === true
+      return delay({
+        state: state as 'DRAWN' | 'LOCKED',
+        ok: !bad,
+        checks: { everyoneGivesOnce: true, everyoneReceivesOnce: true, noSelfPair: true, noBlockedPair: !bad },
+        memberCount: members.length,
+        assignmentCount: members.length,
+      })
     },
     // Like the real route: the whole list is replaced, a stale version is refused, and only an open group can change.
     setExclusions: (_id, req) => {

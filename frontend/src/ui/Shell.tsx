@@ -14,7 +14,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { label: 'Home', icon: '/art/nav/home.png', path: '', names: ['home'], iw: 103 },
-  { label: 'My groups', icon: '/art/nav/groups.png', path: '/groups', names: ['groups', 'group', 'exclusions', 'dashboard'], iw: 102 },
+  { label: 'My groups', icon: '/art/nav/groups.png', path: '/groups', names: ['groups', 'group', 'exclusions', 'dashboard', 'integrity'], iw: 102 },
   { label: 'Start a group', icon: '/art/nav/start.png', path: '/create', names: ['create'], iw: 85 },
   { label: 'Join a group', icon: '/art/nav/join.png', path: '/join', names: ['join'], iw: 93 },
   { label: 'Playground', icon: '/art/nav/play.png', path: '/playground', names: ['playground'], iw: 90 },
@@ -38,7 +38,10 @@ export function subItems(groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null, isHost:
         ]
       : []
   }
-  return [{ label: 'Reveal my match', icon: '/art/nav/start.png', path: '/reveal', name: 'reveal' }]
+  return [
+    { label: 'Reveal my match', icon: '/art/nav/start.png', path: '/reveal', name: 'reveal' },
+    { label: 'Check the draw', icon: '/art/nav/join.png', path: '/integrity', name: 'integrity' },
+  ]
 }
 
 /** A string of warm lights along the top of the arch, sagging between bulbs. They twinkle in turn. */

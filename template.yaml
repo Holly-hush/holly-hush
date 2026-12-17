@@ -1,0 +1,6 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Holly Hush backend. Stub only, no resources yet.
+
+# Resources are added in the AWS skeleton milestone (M3).
+# This stub is not deployable on its own.

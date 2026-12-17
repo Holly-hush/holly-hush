@@ -9,12 +9,15 @@ import type {
   RemoveMemberResponse,
   RevealRequest,
   RevealResponse,
+  SetExclusionsRequest,
+  SetExclusionsResponse,
   WishlistRequest,
   WishlistResponse,
 } from '@holly-hush/shared'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
 import { ApiError } from './errors.ts'
+import { exclusionsPath, readExclusions } from '../exclusions.ts'
 import { readReveal, revealPath } from '../reveal.ts'
 
 /**
@@ -32,6 +35,7 @@ export interface Api {
   removeMember(groupId: string, memberId: string, request: RemoveMemberRequest): Promise<RemoveMemberResponse>
   /** The caller's own recipient. The answer is checked and only its public fields are kept. */
   reveal(groupId: string, request: RevealRequest): Promise<RevealResponse>
+  setExclusions(groupId: string, request: SetExclusionsRequest): Promise<SetExclusionsResponse>
 }
 
 /** Gives the id token. With `renew` true it must fetch a fresh one (the old one was just refused). */
@@ -103,6 +107,11 @@ export function createApi(config: AppConfig): Api {
       call<RemoveMemberResponse>('POST', `${group(id)}/members/${encodeURIComponent(memberId)}/remove`, req),
     reveal: async (groupId, req) => {
       const answer = readReveal(await call<unknown>('POST', revealPath(groupId), req))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
+    setExclusions: async (groupId, req) => {
+      const answer = readExclusions(await call<unknown>('PUT', exclusionsPath(groupId), req))
       if (!answer) throw new ApiError(0, 'UNKNOWN')
       return answer
     },

@@ -12,6 +12,7 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
   let wishlist = ['Forest green scarf', 'Dark chocolate']
   let state = options.state
   let version = 4
+  let blocks = [{ memberAId: 'm1', memberBId: 'm2' }, { memberAId: 'm0', memberBId: 'm3' }]
   let members = names.map((displayName, i) => ({ memberId: `m${i}`, displayName, hasWishlist: i !== 3 }))
   const meId = options.asHost ? 'm0' : 'm1'
   const delay = <T>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 250))
@@ -27,6 +28,7 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
     memberCount: members.length,
     members: members.map((m) => (m.memberId === meId ? { ...m, hasWishlist: wishlist.length > 0 } : m)),
     me: { memberId: meId, role: options.asHost ? 'HOST' : 'MEMBER', hasWishlist: wishlist.length > 0, matchUpdated: false },
+    ...(options.asHost ? { blocks: blocks.map((b) => ({ ...b })) } : {}),
   })
 
   return {
@@ -45,6 +47,14 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
       if (state === 'DRAWN' && !req.confirmLock) throw new ApiError(409, 'LOCK_CONFIRMATION_REQUIRED')
       state = 'LOCKED'
       return delay({ receiverName: 'Ivy', wishlist: ['Forest green scarf', 'Dark chocolate', 'Mystery novel'], state: 'LOCKED' as const })
+    },
+    // Like the real route: the whole list is replaced, a stale version is refused, and only an open group can change.
+    setExclusions: (_id, req) => {
+      if (state !== 'OPEN') return Promise.reject(new ApiError(409, 'WRONG_STATE'))
+      if (req.expectedVersion !== version) return Promise.reject(new ApiError(409, 'VERSION_CONFLICT'))
+      blocks = req.blocks.map((b) => ({ ...b }))
+      version += 1
+      return delay({ blocks: blocks.map((b) => ({ ...b })), version })
     },
     // Counts only, like the real route. The demo pretends one person needed a new match.
     removeMember: (_id, memberId) => {

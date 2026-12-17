@@ -10,6 +10,7 @@ export type Route =
   | { name: 'groups' }
   | { name: 'group' }
   | { name: 'reveal' }
+  | { name: 'exclusions' }
   | { name: 'create' }
   | { name: 'signin'; next: SignInNext }
   | { name: 'join'; code: string }
@@ -29,6 +30,7 @@ export function parseHash(hash: string): Route {
   if (path === '/groups') return { name: 'groups' }
   if (path === '/group') return { name: 'group' }
   if (path === '/reveal') return { name: 'reveal' }
+  if (path === '/exclusions') return { name: 'exclusions' }
   return { name: 'home' }
 }
 

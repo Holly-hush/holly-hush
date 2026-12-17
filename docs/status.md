@@ -3,9 +3,9 @@
 Rule: record only real results. Omit secrets, machine names and local paths. If something is unverified, write "unverified".
 
 ## Current state
-- Updated: 2026-12-17, 11:50 IST
-- Milestone in progress: M6 (Repair) code merged, live checks pending; M4 (Participation) is next on the other side; M5 live checks pending
-- Branch and latest commit: main / 210b3d6
+- Updated: 2026-12-17, 11:41 IST
+- Milestone in progress: M4 (Participation) code in review in the M4 PR; M6 (Repair) code merged, live checks pending; M5 live checks pending
+- Branch and latest commit: main / 7f6eb5c
 - Deployment status: deployed to ap-south-1 as stack `holly-hush-dev` (Cognito, HTTP API with JWT authorizer, router Lambda, DynamoDB table). The deployed code is the M3 version (`GET /health` only); the M5 routes are merged but not deployed
 - Roles: draw and recovery side = doramanu; participation and cloud side = Srushti-33; deployer = Srushti-33
 
@@ -16,7 +16,7 @@ Rule: record only real results. Omit secrets, machine names and local paths. If 
 | M1 Foundation | done | Contract, workspace, shared types and context files merged (PRs #1, #2, #3, #5). CI on `main` passed after each merge (checked on GitHub) | 2026-12-17 |
 | M2 Solver | done | PRs #4 and #6 merged. `draw` and `checkInvariants` implemented; typecheck clean, 55 tests in 10 files pass, CI passed. `repair` is M6 | 2026-12-17 |
 | M3 AWS skeleton | done | Stack `holly-hush-dev` created in ap-south-1; CloudFormation accepted runtime `nodejs26.x`. `GET /health` without a token: HTTP 401. `GET /health` with a Cognito ID token for a test user: HTTP 200 with `{"ok":true}`. CORS on the gateway's own 401: not tested | 2026-12-17 |
-| M4 Participation | not started | | |
+| M4 Participation | code complete in review, live checks pending | Create group, invite, join, group status and own wishlist routes with the repository changes (transactional create with the invite item, join that bumps the version, wishlist edits only while OPEN). Fresh install: typecheck clean, 212 tests in 21 files pass (after rebasing on main with the M6 changes), `sam validate --lint` valid, `sam build` succeeded. Six deliberate breakages each made tests fail, then were reverted. NOT verified: the new DynamoDB requests have not run against a real table, nothing is redeployed, and the throttle on `POST /join` is untested. The M4 exit check (two accounts enter one group, an outsider gets 403, nobody reads another's wishlist) needs a deploy | 2026-12-17 |
 | M5 Draw, reveal, lock | code merged (PR #8), live checks pending | Group logic, DynamoDB repository and the three routes (exclusions, draw, reveal) with tests: see Tests run. The DynamoDB code has not run against a real table, and the M5 routes are not deployed yet, so the live race tests and the response and log scans against the deployed stack are still to do. Needs M4 (create and join) to have a real group to draw | 2026-12-17 |
 | M6 Repair | code merged (PRs #10 and #11), live checks pending | `repair` (shortest alternating path) matches a brute-force oracle for every block set, valid draw and leaver at 3, 4 and 5 members, and on seeded samples at 6 and 7. The remove route does repair and roster change in one conditional write and returns counts only; races tested in memory. The DynamoDB removal has not run on a real table and is not deployed, so the live race tests and the response and log scans are still to do | 2026-12-17 |
 | M7 Proof | not started | | |
@@ -35,11 +35,12 @@ Rule: record only real results. Omit secrets, machine names and local paths. If 
 | 2026-12-17 10:56 to 11:02 IST | `curl` on `GET /health`, unsigned (10:56) and with an ID token | 401 and 200 | exit check of M3 |
 | 2026-12-17 (time not recorded; before 11:29 IST) | `npm.cmd ci`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build` | all exit 0; 17 test files and 126 tests passed | fresh clone of `m6-repair`. Deliberate breakages (last-in-first-out search, ignoring blocks, allowing self-pairs, wrong preserved count, affected list missing the orphan) each made tests fail. Removing the visited check makes the search loop forever, so that run hung and was stopped |
 | 2026-12-17 (time not recorded; before 11:29 IST) | `npm.cmd ci`, `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, `npm.cmd run build -w backend` | all exit 0; 18 test files and 149 tests passed | fresh clone of `m6-remove-route`. Nine of ten deliberate breakages made tests fail; the tenth (dropping only the service version check) is covered by the repository condition. The DynamoDB tests check requests, not behaviour on a real table |
+| 2026-12-17 11:41 IST | `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run build`, `sam validate --lint`, `sam build` | typecheck clean; 21 test files and 212 tests passed; bundle built (1.4 MB); template valid; build succeeded | `m4-participation` branch rebased on main at 7f6eb5c. The repository tests check the requests sent, not behaviour on a real table |
 
 ## Open pull requests
 | PR | Author | Reviewer | State |
 |---|---|---|---|
-| M6: status record (m6-status) | doramanu | Srushti-33 | this PR |
+| M4: participation routes (m4-participation) | Srushti-33 | doramanu | open |
 
 ## Blockers
 - None recorded.

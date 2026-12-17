@@ -63,6 +63,11 @@ Resources:
         AllowOrigins: [!Ref WebOrigin]
         AllowMethods: [GET, POST, PUT, OPTIONS]
         AllowHeaders: [authorization, content-type]
+      # Joining is the one route that takes a guessable-in-theory secret, so it is throttled hard.
+      RouteSettings:
+        "POST /join":
+          ThrottlingBurstLimit: 5
+          ThrottlingRateLimit: 2
       Auth:
         DefaultAuthorizer: CognitoJwt
         Authorizers:
@@ -118,6 +123,44 @@ Resources:
             ApiId: !Ref Api
             Path: /groups/{groupId}/members/{memberId}/remove
             Method: POST
+
+        # Participation routes (create group, invite, join, status, own wishlist).
+        CreateGroup:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /groups
+            Method: POST
+        CreateInvite:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /groups/{groupId}/invite
+            Method: POST
+        Join:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /join
+            Method: POST
+        GetGroup:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /groups/{groupId}
+            Method: GET
+        PutWishlist:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /groups/{groupId}/me/wishlist
+            Method: PUT
+        GetWishlist:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /groups/{groupId}/me/wishlist
+            Method: GET
 
 Outputs:
   ApiUrl:

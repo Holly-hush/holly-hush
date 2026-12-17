@@ -18,6 +18,8 @@ export interface Deps {
   repo: GroupRepository
   /** Cryptographic by default. Seeded in tests. */
   randomInt?: RandomInt
+  /** Injectable clock, for invite expiry in tests. */
+  now?: () => Date
 }
 
 /** The verified token claims, exactly as the authorizer provides them. */

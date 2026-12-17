@@ -1,5 +1,5 @@
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb'
-import { GetCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
+import { GetCommand, PutCommand, TransactWriteCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
 import type { GroupState } from '@holly-hush/shared'
 import type {
   CommitResult,
@@ -8,6 +8,7 @@ import type {
   GroupRepository,
   RemoveOutcome,
   RemoveRequest,
+  InviteRecord,
   RevealedRecipient,
   StoredMember,
 } from './types.ts'
@@ -36,6 +37,7 @@ interface GroupItem {
   state: GroupState
   version: number
   hostMemberId: string
+  inviteHash?: string
   blocks: { memberAId: string; memberBId: string }[]
   members: Record<string, StoredMemberItem>
   /** Giver id to recipient id. Written once at the draw. No read returns it whole. */
@@ -43,12 +45,13 @@ interface GroupItem {
 }
 
 const pkOf = (groupId: string): string => `GROUP#${groupId}`
+const invitePkOf = (inviteHash: string): string => `INVITE#${inviteHash}`
 
 /**
  * Every read of the whole group names its attributes, and `assignment` is not
  * one of them. That is what stops any read from returning the pairings.
  */
-const GROUP_PROJECTION = 'pk, groupId, #name, budgetInr, exchangeDate, #state, version, hostMemberId, blocks, members'
+const GROUP_PROJECTION = 'pk, groupId, #name, budgetInr, exchangeDate, #state, version, hostMemberId, inviteHash, blocks, members'
 const GROUP_NAMES = { '#name': 'name', '#state': 'state' }
 
 function toCore(item: GroupItem): GroupCore {
@@ -70,6 +73,7 @@ function toCore(item: GroupItem): GroupCore {
     state: item.state,
     version: item.version,
     hostMemberId: item.hostMemberId,
+    ...(item.inviteHash ? { inviteHash: item.inviteHash } : {}),
     members,
     blocks: item.blocks.map((b) => ({ ...b })),
   }
@@ -93,7 +97,7 @@ export class DynamoGroupRepository implements GroupRepository {
     this.tableName = tableName
   }
 
-  async create(group: GroupCore): Promise<void> {
+  private buildItem(group: GroupCore): GroupItem {
     const members: Record<string, StoredMemberItem> = {}
     group.members.forEach((m, order) => {
       members[m.memberId] = {
@@ -115,11 +119,85 @@ export class DynamoGroupRepository implements GroupRepository {
       version: group.version,
       hostMemberId: group.hostMemberId,
       blocks: group.blocks.map((b) => ({ ...b })),
+      ...(group.inviteHash ? { inviteHash: group.inviteHash } : {}),
       members,
     }
+    return item
+  }
+
+  async create(group: GroupCore): Promise<void> {
     await this.client.send(
-      new PutCommand({ TableName: this.tableName, Item: item, ConditionExpression: 'attribute_not_exists(pk)' }),
+      new PutCommand({ TableName: this.tableName, Item: this.buildItem(group), ConditionExpression: 'attribute_not_exists(pk)' }),
     )
+  }
+
+  private inviteItem(invite: InviteRecord): Record<string, unknown> {
+    // `ttl` is epoch seconds. DynamoDB deletes late, so readers also check `expiresAt`.
+    return {
+      pk: invitePkOf(invite.inviteHash),
+      groupId: invite.groupId,
+      expiresAt: invite.expiresAt,
+      ttl: Math.floor(Date.parse(invite.expiresAt) / 1000),
+    }
+  }
+
+  async createWithInvite(group: GroupCore, invite: InviteRecord): Promise<void> {
+    // One transaction: the group and its invite lookup item are written together, or not at all.
+    await this.client.send(
+      new TransactWriteCommand({
+        TransactItems: [
+          { Put: { TableName: this.tableName, Item: this.buildItem({ ...group, inviteHash: invite.inviteHash }), ConditionExpression: 'attribute_not_exists(pk)' } },
+          { Put: { TableName: this.tableName, Item: this.inviteItem(invite), ConditionExpression: 'attribute_not_exists(pk)' } },
+        ],
+      }),
+    )
+  }
+
+  async findInvite(inviteHash: string): Promise<InviteRecord | null> {
+    const out = (await this.client.send(
+      new GetCommand({
+        TableName: this.tableName,
+        Key: { pk: invitePkOf(inviteHash) },
+        ConsistentRead: true,
+        ProjectionExpression: 'groupId, expiresAt',
+      }),
+    )) as { Item?: { groupId?: string; expiresAt?: string } }
+    const item = out.Item
+    if (!item || typeof item.groupId !== 'string' || typeof item.expiresAt !== 'string') return null
+    return { inviteHash, groupId: item.groupId, expiresAt: item.expiresAt }
+  }
+
+  async rotateInvite(groupId: string, oldHash: string | undefined, invite: InviteRecord): Promise<{ ok: boolean }> {
+    const names: Record<string, string> = { '#state': 'state' }
+    const values: Record<string, unknown> = { ':open': 'OPEN', ':next': invite.inviteHash }
+    let condition = 'attribute_exists(pk) AND #state = :open AND '
+    if (oldHash) {
+      condition += 'inviteHash = :old'
+      values[':old'] = oldHash
+    } else {
+      condition += 'attribute_not_exists(inviteHash)'
+    }
+    const items: unknown[] = [
+      {
+        Update: {
+          TableName: this.tableName,
+          Key: { pk: pkOf(groupId) },
+          UpdateExpression: 'SET inviteHash = :next',
+          ConditionExpression: condition,
+          ExpressionAttributeNames: names,
+          ExpressionAttributeValues: values,
+        },
+      },
+      { Put: { TableName: this.tableName, Item: this.inviteItem(invite), ConditionExpression: 'attribute_not_exists(pk)' } },
+    ]
+    if (oldHash) items.push({ Delete: { TableName: this.tableName, Key: { pk: invitePkOf(oldHash) } } })
+    try {
+      await this.client.send(new TransactWriteCommand({ TransactItems: items as never }))
+      return { ok: true }
+    } catch (err) {
+      if ((err as { name?: string } | null)?.name === 'TransactionCanceledException') return { ok: false }
+      throw err
+    }
   }
 
   async get(groupId: string): Promise<GroupCore | null> {
@@ -171,6 +249,32 @@ export class DynamoGroupRepository implements GroupRepository {
         values[':yes'] = true
         values[':no'] = false
         break
+      case 'JOIN':
+        names['#m'] = change.member.memberId
+        update = 'SET members.#m = :member, #version = :next'
+        condition =
+          'attribute_exists(pk) AND #version = :expected AND #state = :open AND attribute_not_exists(members.#m)'
+        values[':member'] = {
+          sub: change.member.sub,
+          displayName: change.member.displayName,
+          wishlist: [...change.member.wishlist],
+          revealed: false,
+          matchUpdated: false,
+          // Join time in ms, so members read back in join order and never tie with a later joiner.
+          order: Date.now(),
+        }
+        values[':expected'] = change.expectedVersion
+        values[':next'] = change.expectedVersion + 1
+        values[':open'] = 'OPEN'
+        break
+      case 'SET_WISHLIST':
+        // No version bump. Conditional on OPEN, so wishlists freeze at the draw.
+        names['#m'] = change.memberId
+        update = 'SET members.#m.wishlist = :items'
+        condition = 'attribute_exists(pk) AND #state = :open AND attribute_exists(members.#m)'
+        values[':items'] = [...change.items]
+        values[':open'] = 'OPEN'
+        break
       case 'LATER_REVEAL':
         // No version bump: later reveals never make the host's expectedVersion stale.
         names['#m'] = change.memberId
@@ -198,8 +302,8 @@ export class DynamoGroupRepository implements GroupRepository {
         }),
       )
       // The condition held, so the new state and version are known without reading them back.
-      if (change.kind === 'LATER_REVEAL') {
-        const fresh = await this.get(groupId) // this write does not bump the version
+      if (change.kind === 'LATER_REVEAL' || change.kind === 'SET_WISHLIST') {
+        const fresh = await this.get(groupId) // these writes do not bump the version
         return fresh ? { ok: true, state: fresh.state, version: fresh.version } : { ok: false, reason: 'NOT_FOUND' }
       }
       const state: GroupState = change.kind === 'DRAW' ? 'DRAWN' : change.kind === 'FIRST_REVEAL' ? 'LOCKED' : 'OPEN'

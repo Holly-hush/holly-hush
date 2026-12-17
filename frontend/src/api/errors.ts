@@ -2,11 +2,14 @@
 export class ApiError extends Error {
   readonly status: number
   readonly code: string
-  constructor(status: number, code: string) {
+  /** Only for DRAW_IMPOSSIBLE (host only): the opaque ids of members the draw cannot place. Never a pairing. */
+  readonly blockedMemberIds: readonly string[]
+  constructor(status: number, code: string, blockedMemberIds: readonly string[] = []) {
     super(code)
     this.name = 'ApiError'
     this.status = status
     this.code = code
+    this.blockedMemberIds = blockedMemberIds
   }
 }
 

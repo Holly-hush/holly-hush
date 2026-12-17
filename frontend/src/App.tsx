@@ -3,6 +3,7 @@ import { createApi } from './api/client.ts'
 import { session } from './auth/session.ts'
 import { config as loadAppConfig, ConfigError, type AppConfig } from './config.ts'
 import { navigate, useRoute } from './router.ts'
+import { Pines, Sleigh, Stars } from './components/Scenery.tsx'
 import { Snow } from './components/Snow.tsx'
 import { Create } from './screens/Create.tsx'
 import { GroupPage } from './screens/GroupPage.tsx'
@@ -82,15 +83,26 @@ function App() {
   }, [config])
 
   let screen
+  let onLanding = false
   if (!config) screen = <Misconfigured missing={'missing' in setup ? setup.missing : []} />
   else if (restoring) screen = <main className="card"><p>One moment…</p></main>
   else if (signedIn) screen = <Signed config={config} />
   else if (invitedByLink || route.name === 'signin') screen = <SignIn config={config} invited={invitedByLink} />
-  else screen = <Landing />
+  else {
+    screen = <Landing />
+    onLanding = true
+  }
 
   return (
     <>
+      <Stars />
       <Snow />
+      {!onLanding && (
+        <>
+          <Pines className="ground" />
+          <Sleigh className="drift" />
+        </>
+      )}
       <div className="app">{screen}</div>
     </>
   )

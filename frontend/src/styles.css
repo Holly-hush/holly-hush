@@ -252,42 +252,6 @@ button.big {
   }
 }
 
-.sleigh {
-  position: absolute;
-  top: 7rem;
-  left: 0;
-  width: 9rem;
-  z-index: 1;
-  animation: fly 26s linear infinite, bob 3s ease-in-out infinite alternate;
-}
-
-@keyframes fly {
-  from {
-    transform: translateX(-12rem);
-  }
-  to {
-    transform: translateX(110vw);
-  }
-}
-
-@keyframes bob {
-  from {
-    margin-top: 0;
-  }
-  to {
-    margin-top: 0.8rem;
-  }
-}
-
-.pines {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 9rem;
-  z-index: 1;
-}
 
 .band {
   max-width: 60rem;
@@ -678,12 +642,187 @@ button.chip.on {
   background: var(--lilac);
 }
 
+/* Scenery: sleigh, pines, stars */
+.sleigh {
+  position: absolute;
+  z-index: 1;
+  overflow: visible;
+}
+
+.sky .sleigh {
+  top: 6.5rem;
+  left: 0;
+  width: 13rem;
+  animation: fly 24s linear infinite, bob 2.6s ease-in-out infinite alternate;
+}
+
+.sleigh.drift {
+  position: fixed;
+  top: 11vh;
+  left: 0;
+  width: 9rem;
+  opacity: 0.9;
+  z-index: 0;
+  pointer-events: none;
+  animation: fly 40s linear 4s infinite, bob 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes fly {
+  from {
+    transform: translateX(-16rem);
+  }
+  to {
+    transform: translateX(110vw);
+  }
+}
+
+@keyframes bob {
+  from {
+    margin-top: 0;
+  }
+  to {
+    margin-top: 1rem;
+  }
+}
+
+.leg {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.leg.a {
+  animation: gallop-a 0.45s ease-in-out infinite alternate;
+}
+
+.leg.b {
+  animation: gallop-b 0.45s ease-in-out infinite alternate;
+}
+
+@keyframes gallop-a {
+  from {
+    transform: rotate(-26deg);
+  }
+  to {
+    transform: rotate(26deg);
+  }
+}
+
+@keyframes gallop-b {
+  from {
+    transform: rotate(26deg);
+  }
+  to {
+    transform: rotate(-26deg);
+  }
+}
+
+.nose {
+  animation: nose 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes nose {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+    filter: drop-shadow(0 0 4px #ff3b3b);
+  }
+}
+
+.trail circle {
+  animation: twinkle 0.9s ease-in-out infinite alternate;
+}
+
+.trail circle:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.trail circle:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+.pines {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 10rem;
+  z-index: 1;
+}
+
+.pines.ground {
+  position: fixed;
+  height: 6rem;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.tree {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-1.4deg);
+  }
+  to {
+    transform: rotate(1.4deg);
+  }
+}
+
+.light {
+  animation: twinkle 1.6s ease-in-out infinite alternate;
+}
+
+.star-top {
+  animation: twinkle 2s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.stars span {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  animation: twinkle 3s ease-in-out infinite alternate;
+}
+
 /* Reduced motion: no snow, no flying sleigh, no fades */
 @media (prefers-reduced-motion: reduce) {
   .snow,
-  .sleigh {
+  .sleigh.drift {
     display: none;
   }
+  .sky .sleigh {
+    animation: none;
+    transform: translateX(40vw);
+  }
+  .leg,
+  .tree,
+  .light,
+  .star-top,
+  .nose,
+  .trail circle,
+  .stars span,
   .card,
   .moon {
     animation: none;

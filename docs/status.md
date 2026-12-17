@@ -3,9 +3,9 @@
 Rule: record only real results. Omit secrets, machine names and local paths. If something is unverified, write "unverified".
 
 ## Current state
-- Updated: 2026-12-17, 11:35 IST
-- Milestone in progress: M6 (Repair) code in review (PRs #10 and #11); M4 (Participation) is next on the other side; M5 live checks pending
-- Branch and latest commit: main / 00e40ae
+- Updated: 2026-12-17, 11:50 IST
+- Milestone in progress: M6 (Repair) code merged, live checks pending; M4 (Participation) is next on the other side; M5 live checks pending
+- Branch and latest commit: main / 210b3d6
 - Deployment status: deployed to ap-south-1 as stack `holly-hush-dev` (Cognito, HTTP API with JWT authorizer, router Lambda, DynamoDB table). The deployed code is the M3 version (`GET /health` only); the M5 routes are merged but not deployed
 - Roles: draw and recovery side = doramanu; participation and cloud side = Srushti-33; deployer = Srushti-33
 
@@ -18,7 +18,7 @@ Rule: record only real results. Omit secrets, machine names and local paths. If 
 | M3 AWS skeleton | done | Stack `holly-hush-dev` created in ap-south-1; CloudFormation accepted runtime `nodejs26.x`. `GET /health` without a token: HTTP 401. `GET /health` with a Cognito ID token for a test user: HTTP 200 with `{"ok":true}`. CORS on the gateway's own 401: not tested | 2026-12-17 |
 | M4 Participation | not started | | |
 | M5 Draw, reveal, lock | code merged (PR #8), live checks pending | Group logic, DynamoDB repository and the three routes (exclusions, draw, reveal) with tests: see Tests run. The DynamoDB code has not run against a real table, and the M5 routes are not deployed yet, so the live race tests and the response and log scans against the deployed stack are still to do. Needs M4 (create and join) to have a real group to draw | 2026-12-17 |
-| M6 Repair | code in review (PRs #10 and #11), live checks pending | `repair` (shortest alternating path) matches a brute-force oracle for every block set, valid draw and leaver at 3, 4 and 5 members, and on seeded samples at 6 and 7. The remove route does repair and roster change in one conditional write and returns counts only; races tested in memory. The DynamoDB removal has not run on a real table and is not deployed, so the live race tests and the response and log scans are still to do | 2026-12-17 |
+| M6 Repair | code merged (PRs #10 and #11), live checks pending | `repair` (shortest alternating path) matches a brute-force oracle for every block set, valid draw and leaver at 3, 4 and 5 members, and on seeded samples at 6 and 7. The remove route does repair and roster change in one conditional write and returns counts only; races tested in memory. The DynamoDB removal has not run on a real table and is not deployed, so the live race tests and the response and log scans are still to do | 2026-12-17 |
 | M7 Proof | not started | | |
 | M8 Polish and record | not started | | |
 | M9 Final checks and submit | not started | | |
@@ -39,14 +39,13 @@ Rule: record only real results. Omit secrets, machine names and local paths. If 
 ## Open pull requests
 | PR | Author | Reviewer | State |
 |---|---|---|---|
-| #10 M6: repair (m6-repair) | doramanu | Srushti-33 | open |
-| #11 M6: remove route (m6-remove-route, based on #10) | doramanu | Srushti-33 | open |
+| M6: status record (m6-status) | doramanu | Srushti-33 | this PR |
 
 ## Blockers
 - None recorded.
 
 ## Next action
-- Draw and recovery side: after review, merge #10 then #11; then the M5 and M6 live checks once the stack is redeployed and M4 can create and join groups.
+- Draw and recovery side: the M5 and M6 live checks once the stack is redeployed and M4 can create and join groups.
 - Participation and cloud side: participation routes and the shared auth helper (M4). Any further `sam deploy` is announced in chat first.
 
 ## AI tools used (for the writeup)

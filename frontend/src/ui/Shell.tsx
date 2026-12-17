@@ -137,7 +137,7 @@ function Smoke() {
 /** The picture on the right of a page. It cross-fades when the page changes and drifts slowly while you read. */
 export function Art({ src, position = 'center', ratio, fx }: { src: string; position?: string; ratio?: number; fx?: 'smoke' }) {
   // With a ratio, the box takes the picture's own shape (width over height), so a tall picture is not zoomed in.
-  const style = ratio ? { width: `min(60vw, calc((100vh - var(--header-h)) * ${ratio}))` } : undefined
+  const style = ratio ? { width: `min(68vw, calc((100vh - var(--header-h)) * ${ratio} * 1.16))` } : undefined
   return (
     <div className="art" aria-hidden="true" style={style}>
       <img key={src} src={src} alt="" style={{ objectPosition: position }} />

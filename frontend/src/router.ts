@@ -2,7 +2,14 @@ import { useEffect, useState } from 'react'
 import { formatInviteInput } from './invite.ts'
 
 /** The app's pages. They live in the part of the address after `#`, so no server is involved. */
-export type Route = { name: 'home' } | { name: 'create' } | { name: 'signin' } | { name: 'join'; code: string }
+export type Route =
+  | { name: 'home' }
+  | { name: 'groups' }
+  | { name: 'group' }
+  | { name: 'reveal' }
+  | { name: 'create' }
+  | { name: 'signin' }
+  | { name: 'join'; code: string }
 
 /** Pure so it can be tested. An unknown address is the home page. */
 export function parseHash(hash: string): Route {
@@ -13,6 +20,9 @@ export function parseHash(hash: string): Route {
   }
   if (path === '/create') return { name: 'create' }
   if (path === '/signin') return { name: 'signin' }
+  if (path === '/groups') return { name: 'groups' }
+  if (path === '/group') return { name: 'group' }
+  if (path === '/reveal') return { name: 'reveal' }
   return { name: 'home' }
 }
 
@@ -29,7 +39,11 @@ export function inviteLink(origin: string, code: string): string {
 export function useRoute(): Route {
   const [route, setRoute] = useState<Route>(() => parseHash(window.location.hash))
   useEffect(() => {
-    const onChange = () => setRoute(parseHash(window.location.hash))
+    const onChange = () => {
+      setRoute(parseHash(window.location.hash))
+      document.querySelector('.stage')?.scrollTo({ top: 0 })
+      window.scrollTo({ top: 0 })
+    }
     window.addEventListener('hashchange', onChange)
     return () => window.removeEventListener('hashchange', onChange)
   }, [])

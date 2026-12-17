@@ -1,37 +1,65 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import { createApi } from './api/client.ts'
+import { createApi, type Api } from './api/client.ts'
 import { session } from './auth/session.ts'
 import { config as loadAppConfig, ConfigError, type AppConfig } from './config.ts'
-import { navigate, useRoute } from './router.ts'
-import { Pines, Sleigh, Stars } from './components/Scenery.tsx'
-import { Snow } from './components/Snow.tsx'
+import { navigate, useRoute, type Route } from './router.ts'
 import { Create } from './screens/Create.tsx'
 import { GroupPage } from './screens/GroupPage.tsx'
 import { Home } from './screens/Home.tsx'
 import { Join } from './screens/Join.tsx'
 import { Landing } from './screens/Landing.tsx'
+import { MyGroups } from './screens/MyGroups.tsx'
 import { SignIn } from './screens/SignIn.tsx'
-import './screens/draw-kit.css'
 import { forgetGroupId, rememberedGroupId } from './storage.ts'
+import { Shell } from './ui/Shell.tsx'
+import { ART } from './ui/art.ts'
+import { Logo } from './ui/Logo.tsx'
+import { Sky } from './ui/Sky.tsx'
 
 function Misconfigured({ missing }: { missing: string[] }) {
   return (
-    <main>
-      <section className="dw-card shell">
-        <h1>Holly Hush</h1>
-      <p className="message error" role="alert">
-        This copy of the app is not set up yet. Missing: {missing.join(', ')}. See frontend/.env.example.
-      </p>
-      </section>
-    </main>
+    <div className="public">
+      <header className="site-header">
+        <Logo />
+      </header>
+      <div className="auth" style={{ gridTemplateColumns: 'minmax(0, 560px)' }}>
+        <section className="card">
+          <h2>Not set up yet</h2>
+          <p className="message error" role="alert">
+            This copy of the app is not set up yet. Missing: {missing.join(', ')}. See frontend/.env.example.
+          </p>
+        </section>
+      </div>
+    </div>
   )
 }
 
-function Signed({ config }: { config: AppConfig }) {
+/** Which picture sits beside each page. */
+function artFor(route: Route, groupMade: boolean): { src: string; position?: string } {
+  switch (route.name) {
+    case 'home':
+      return { src: ART.sleigh }
+    case 'groups':
+      return { src: ART.ornaments }
+    case 'group':
+      return { src: ART.wreath }
+    case 'create':
+      return { src: groupMade ? ART.bells : ART.market }
+    case 'join':
+      return { src: ART.train }
+    case 'reveal':
+      return { src: ART.balcony }
+    default:
+      return { src: ART.sleigh }
+  }
+}
+
+function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => void; demo?: boolean }) {
   const route = useRoute()
-  const api = useMemo(() => createApi(config), [config])
-  const [groupId, setGroupId] = useState<string | null>(() => rememberedGroupId())
+  const [groupId, setGroupId] = useState<string | null>(() => (demo ? 'demo' : rememberedGroupId()))
   const [notice, setNotice] = useState<string | null>(null)
+  const [groupMade, setGroupMade] = useState(false)
+  const [groupState, setGroupState] = useState<'OPEN' | 'DRAWN' | 'LOCKED' | null>(null)
 
   // Signing in from the landing page leaves its address behind; go to the home page.
   useEffect(() => {
@@ -41,33 +69,44 @@ function Signed({ config }: { config: AppConfig }) {
   const enter = useCallback((id: string) => {
     setGroupId(id)
     setNotice(null)
-    navigate('')
+    navigate('/group')
   }, [])
   const leaveGroup = useCallback((why?: string) => {
     forgetGroupId()
     setGroupId(null)
+    setGroupState(null)
     setNotice(why ?? null)
+    navigate('')
   }, [])
 
   let screen
   if (route.name === 'join') screen = <Join api={api} initialCode={route.code} onJoined={enter} />
-  else if (route.name === 'create') screen = <Create api={api} onDone={enter} />
-  else if (groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} />
-  else screen = <Home notice={notice} />
+  else if (route.name === 'create') screen = <Create api={api} onDone={enter} onMade={setGroupMade} />
+  else if (route.name === 'groups') screen = <MyGroups api={api} groupId={groupId} />
+  else if (route.name === 'group' && groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} onState={setGroupState} />
+  else screen = <Home notice={notice} hasGroup={groupId !== null} />
 
+  const art = artFor(route, groupMade)
   return (
-    <>
-      <header className="bar">
-        <button type="button" className="brand" onClick={() => navigate('')}>
-          Holly Hush
-        </button>
-        <button type="button" className="link" onClick={() => session.end()}>
-          Sign out
-        </button>
-      </header>
-      <main>{screen}</main>
-    </>
+    <Shell route={route} art={art.src} artPosition={art.position} showReveal={groupState === 'DRAWN' || groupState === 'LOCKED'} onSignOut={onSignOut}>
+      {screen}
+    </Shell>
   )
+}
+
+/** Development only: `?demo` shows the signed-in screens with made-up data, so a design can be reviewed without a login. */
+function useDemo(): Api | null {
+  const [api, setApi] = useState<Api | null>(null)
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    const params = new URLSearchParams(window.location.search)
+    if (!params.has('demo')) return
+    const state = (params.get('demo') ?? '').toUpperCase()
+    void import('./demo/demoApi.ts').then((m) =>
+      setApi(m.createDemoApi({ state: state === 'DRAWN' || state === 'LOCKED' ? state : 'OPEN', asHost: params.get('as') !== 'member' })),
+    )
+  }, [])
+  return api
 }
 
 function App() {
@@ -82,34 +121,27 @@ function App() {
   const restoring = useSyncExternalStore(session.subscribe, session.isRestoring)
   const route = useRoute()
   const invitedByLink = route.name === 'join' && route.code !== ''
+  const demoApi = useDemo()
+  const demoWanted = import.meta.env.DEV && new URLSearchParams(window.location.search).has('demo')
 
   const config = 'config' in setup ? setup.config : null
+  const api = useMemo(() => (config ? createApi(config) : null), [config])
   useEffect(() => {
     if (config) void session.restore(config)
   }, [config])
 
   let screen
-  let onLanding = false
-  if (!config) screen = <Misconfigured missing={'missing' in setup ? setup.missing : []} />
-  else if (restoring) screen = <main><section className="dw-card shell"><p>One moment…</p></section></main>
-  else if (signedIn) screen = <Signed config={config} />
+  if (demoWanted) screen = demoApi ? <Signed api={demoApi} demo onSignOut={() => window.location.assign(window.location.pathname)} /> : null
+  else if (!config) screen = <Misconfigured missing={'missing' in setup ? setup.missing : []} />
+  else if (restoring) screen = <div className="public"><div className="auth" style={{ gridTemplateColumns: '1fr' }}><p className="lead center">One moment…</p></div></div>
+  else if (signedIn && api) screen = <Signed api={api} onSignOut={() => session.end()} />
   else if (invitedByLink || route.name === 'signin') screen = <SignIn config={config} invited={invitedByLink} />
-  else {
-    screen = <Landing />
-    onLanding = true
-  }
+  else screen = <Landing />
 
   return (
     <>
-      <Stars />
-      <Snow />
-      {!onLanding && (
-        <>
-          <Pines className="ground" />
-          <Sleigh className="drift" />
-        </>
-      )}
-      <div className="app">{screen}</div>
+      <Sky />
+      {screen}
     </>
   )
 }

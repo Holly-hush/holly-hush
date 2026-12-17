@@ -1,50 +1,66 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ApiError, apiMessage } from '../api/errors.ts'
 import type { Api } from '../api/client.ts'
 import { goneNotice, groupView, leaveWarning } from '../groupView.ts'
 import { formatDate, formatRupees } from '../share.ts'
 import { useGroup } from '../useGroup.ts'
 import { navigate } from '../router.ts'
+import { animalsFor } from '../ui/avatars.ts'
+import { Modal } from '../ui/Shell.tsx'
 import { InvitePanel } from './InvitePanel.tsx'
 import { Wishlist } from './Wishlist.tsx'
-import { KnitHem, LightString } from './DrawKit.tsx'
-import './draw-kit.css'
 
-const STATE_TEXT = {
-  OPEN: { badge: 'Open', text: 'People can still join and add wishlists. The host will run the draw when everyone is in.' },
-  DRAWN: { badge: 'Drawn', text: 'The draw is done. Your match is ready, and the reveal screen comes in the next update.' },
-  LOCKED: { badge: 'Locked', text: 'Names have been revealed, so nobody can be removed now.' },
+const STATE = {
+  OPEN: { badge: 'Open', icon: '❄', text: 'Waiting for the host to draw' },
+  DRAWN: { badge: 'Drawn', icon: '🎁', text: 'The draw is done. Your match is ready.' },
+  LOCKED: { badge: 'Locked', icon: '🔒', text: 'Names have been revealed, so nobody can be removed now.' },
 } as const
 
 /** The group as a member sees it: details, who is in, my own wishlist, and leaving. */
-export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string; onGone: (notice?: string) => void }) {
+export function GroupPage({
+  api,
+  groupId,
+  onGone,
+  onState,
+}: {
+  api: Api
+  groupId: string
+  onGone: (notice?: string) => void
+  onState?: (state: 'OPEN' | 'DRAWN' | 'LOCKED' | null) => void
+}) {
   const { status, error, reload } = useGroup(api, groupId)
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [leaveError, setLeaveError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const animals = useMemo(() => animalsFor((status?.members ?? []).map((m) => m.displayName)), [status?.members])
 
   // The group is gone for this person (not a member any more, or it does not exist): forget it on this device.
   const gone = error !== null && (error.code === 'NOT_A_MEMBER' || error.code === 'NOT_FOUND')
   useEffect(() => {
     if (gone) onGone(goneNotice(error?.code))
   }, [gone, error, onGone])
+  useEffect(() => {
+    onState?.(status?.state ?? null)
+  }, [status?.state, onState])
 
   if (!status) {
     return (
-      <section className="dw-card shell">
+      <section className="card">
         {error && !gone ? (
           <>
             <p className="message error" role="alert">{apiMessage(error)}</p>
-            <button type="button" onClick={() => void reload()}>Try again</button>
+            <div className="actions">
+              <button type="button" onClick={() => void reload()}>Try again</button>
+            </div>
           </>
         ) : (
-          <p className="muted">Loading your group…</p>
+          <p className="muted">Loading group…</p>
         )}
       </section>
     )
   }
 
-  const info = STATE_TEXT[status.state]
+  const info = STATE[status.state]
   const view = groupView(status)
 
   async function leave() {
@@ -66,93 +82,89 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
 
   return (
     <>
-      <section className="dw-card shell group-head">
-        <LightString />
-        <div className="head-row">
-          <h2>{status.name}</h2>
-          <span className={`badge ${status.state.toLowerCase()}`}>{info.badge}</span>
-        </div>
-        <p className="facts">
-          <span>{formatRupees(status.budgetInr)} budget</span>
-          <span>Gifts on {formatDate(status.exchangeDate)}</span>
+      <button type="button" className="back" onClick={() => navigate('/groups')}>
+        ← My groups
+      </button>
+      <h1 className="page-title">{status.name}</h1>
+      <p className="chips-row">
+        <span>🪙 {formatRupees(status.budgetInr)} budget</span>
+        <span className="sep" aria-hidden="true" />
+        <span>📅 {formatDate(status.exchangeDate)}</span>
+        <span className="sep" aria-hidden="true" />
+        <span className={`badge ${status.state.toLowerCase()}`}>{info.badge}</span>
+      </p>
+
+      <p className="banner" role="status">
+        <span className="snow-i" aria-hidden="true">{info.icon}</span>
+        {info.text}
+      </p>
+      {status.me.matchUpdated && (
+        <p className="message" role="status" style={{ marginBottom: 22 }}>
+          Your match was updated after someone left. Check it when you reveal.
         </p>
-        <p>{info.text}</p>
-        {status.me.matchUpdated && (
-          <p className="message" role="status">
-            Someone left and the draw was adjusted. Your match changed, so check it when you reveal.
-          </p>
-        )}
-        {view.canInvite && (
-          <p className="note">You are the host. Use "Invite friends" below to bring people in. The draw and the exclusions are coming in the next update.</p>
-        )}
-        <KnitHem />
-      </section>
+      )}
+
+      <div className="grid-2">
+        <section className="card">
+          <h2>Who is in ({status.memberCount})</h2>
+          <ul className="members">
+            {status.members.map((m, i) => (
+              <li key={m.memberId} style={{ animationDelay: `${i * 0.08}s` }}>
+                <span className="avatar" aria-hidden="true">{animals[i]}</span>
+                <span className="who">
+                  {m.displayName}
+                  {m.memberId === status.me.memberId && <em> (you)</em>}
+                  {m.memberId === status.me.memberId && status.me.role === 'HOST' && <span className="tag">Host</span>}
+                </span>
+                <span className={m.hasWishlist ? 'tick yes' : 'tick'}>{m.hasWishlist ? 'Wishlist added' : ''}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <Wishlist api={api} groupId={groupId} editable={view.canEditWishlist} onSaved={() => void reload()} />
+      </div>
 
       {view.canInvite && (
         <InvitePanel api={api} groupId={groupId} details={{ name: status.name, budgetInr: status.budgetInr, exchangeDate: status.exchangeDate }} />
       )}
 
-      <section className="dw-card shell">
-        <h2>Who is in ({status.memberCount})</h2>
-        <ul className="members">
-          {status.members.map((m) => (
-            <li key={m.memberId}>
-              <span className="avatar" aria-hidden="true">{[...m.displayName][0]?.toUpperCase()}</span>
-              <span className="who">
-                {m.displayName}
-                {m.memberId === status.me.memberId && <em> (you)</em>}
-              </span>
-              <span className={m.hasWishlist ? 'tick yes' : 'tick'}>{m.hasWishlist ? 'Wishlist added' : 'No wishlist yet'}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <Wishlist api={api} groupId={groupId} editable={view.canEditWishlist} onSaved={() => void reload()} />
-
-      <section className="dw-card shell">
+      <section className="card">
         <h2>Leave this group</h2>
         {view.leave === 'host' ? (
           <p className="muted">The host cannot leave their own group.</p>
         ) : view.leave === 'locked' ? (
           <p className="muted">Names have been revealed, so nobody can leave now.</p>
-        ) : confirmLeave ? (
-          <>
-            <p>{leaveWarning(status.name, status.state)}</p>
-            <div className="actions">
-              <button type="button" className="danger" onClick={leave} disabled={busy}>
-                {busy ? 'Leaving…' : 'Yes, leave'}
-              </button>
-              <button type="button" className="secondary" onClick={() => setConfirmLeave(false)} disabled={busy}>
-                Stay
-              </button>
-            </div>
-          </>
         ) : (
-          <button type="button" className="secondary" onClick={() => setConfirmLeave(true)}>
-            Leave group
+          <button type="button" className="secondary danger" onClick={() => setConfirmLeave(true)}>
+            Leave this group
           </button>
         )}
         {leaveError && (
-          <p className="message error" role="alert">
+          <p className="message error" role="alert" style={{ marginTop: 12 }}>
             {leaveError}
           </p>
         )}
       </section>
 
-      <p className="switch center">
-        <button type="button" className="link" onClick={() => navigate('/create')}>
-          Start another group
-        </button>
-        {' · '}
-        <button type="button" className="link" onClick={() => navigate('/join')}>
-          Join with an invite
-        </button>
-        {' · '}
+      <p className="switch">
         <button type="button" className="link" onClick={() => onGone()}>
           Forget this group on this device
         </button>
       </p>
+
+      {confirmLeave && (
+        <Modal title="Leave this group?" icon="🚪" onClose={() => !busy && setConfirmLeave(false)}>
+          <p>{leaveWarning(status.name, status.state)}</p>
+          <div className="actions">
+            <button type="button" className="secondary" autoFocus onClick={() => setConfirmLeave(false)} disabled={busy}>
+              Cancel
+            </button>
+            <button type="button" onClick={leave} disabled={busy}>
+              {busy ? 'Leaving…' : 'Leave'}
+            </button>
+          </div>
+        </Modal>
+      )}
     </>
   )
 }

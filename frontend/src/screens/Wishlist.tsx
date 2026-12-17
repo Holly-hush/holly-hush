@@ -4,6 +4,8 @@ import { ApiError, apiMessage } from '../api/errors.ts'
 import type { Api } from '../api/client.ts'
 import { checkWishlist } from '../forms.ts'
 
+const WISH_ICONS = ['🧣', '🍫', '📖', '🧦', '🎧', '☕', '🕯️']
+
 /** My own wishlist, up to five wishes. Only I can read it until the draw; after the draw it is frozen. */
 export function Wishlist({ api, groupId, editable, onSaved }: { api: Api; groupId: string; editable: boolean; onSaved: () => void }) {
   const [rows, setRows] = useState<string[] | null>(null)
@@ -26,11 +28,24 @@ export function Wishlist({ api, groupId, editable, onSaved }: { api: Api; groupI
     }
   }, [api, groupId])
 
-  if (rows === null) return <section className="dw-card shell"><h2>My wishlist</h2><p className="muted">Loading…</p></section>
+  if (rows === null) {
+    return (
+      <section className="card">
+        <h2>My wishlist</h2>
+        <p className="muted">Loading…</p>
+      </section>
+    )
+  }
 
+  const filled = rows.filter((row) => row.trim() !== '').length
   const update = (index: number, value: string) => {
     setSaved(false)
     setRows(rows.map((row, i) => (i === index ? value : row)))
+  }
+  const remove = (index: number) => {
+    setSaved(false)
+    const next = rows.filter((_, i) => i !== index)
+    setRows(next.length > 0 ? next : [''])
   }
 
   async function save(event: FormEvent) {
@@ -54,39 +69,60 @@ export function Wishlist({ api, groupId, editable, onSaved }: { api: Api; groupI
   if (!editable) {
     const items = rows.filter((row) => row.trim() !== '')
     return (
-      <section className="dw-card shell">
+      <section className="card">
         <h2>My wishlist</h2>
         <p className="muted">The draw is done, so wishlists are frozen.</p>
-        {items.length === 0 ? <p>You did not add any wishes.</p> : <ul className="wishes">{items.map((item, i) => <li key={i}>{item}</li>)}</ul>}
+        {items.length === 0 ? (
+          <p>You did not add any wishes.</p>
+        ) : (
+          <ul className="wishes">
+            {items.map((item, i) => (
+              <li key={i}>
+                <span className="wish-icon" aria-hidden="true">{WISH_ICONS[i % WISH_ICONS.length]}</span>
+                {item}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     )
   }
 
   return (
-    <section className="dw-card shell">
-      <h2>My wishlist</h2>
+    <section className="card">
+      <h2>
+        My wishlist
+        <span className="count-pill">{filled} of {LIMITS.wishlistItems.max}</span>
+      </h2>
       <p className="muted">Up to {LIMITS.wishlistItems.max} ideas for the person who draws you. Only you and, after the draw, your Santa see it.</p>
       <form onSubmit={save} noValidate>
         {rows.map((row, i) => (
-          <label key={i} className="wish">
-            <span className="sr-only">Wish {i + 1}</span>
-            <input value={row} onChange={(e) => update(i, e.target.value)} maxLength={LIMITS.wishlistItemLength.max} placeholder={i === 0 ? 'A coffee mug, a book…' : ''} />
-          </label>
+          <div key={i} className="wish">
+            <label>
+              <span className="sr-only">Wish {i + 1}</span>
+              <input value={row} onChange={(e) => update(i, e.target.value)} maxLength={LIMITS.wishlistItemLength.max} placeholder={i === 0 ? 'A coffee mug, a book…' : ''} />
+            </label>
+            <button type="button" className="secondary wish-remove" aria-label={`Remove wish ${i + 1}`} title="Remove this wish" onClick={() => remove(i)}>
+              ✕
+            </button>
+          </div>
         ))}
-        {rows.length < LIMITS.wishlistItems.max && (
-          <button type="button" className="secondary" onClick={() => setRows([...rows, ''])}>
-            Add another wish
-          </button>
-        )}
         {error && (
           <p className="message error" role="alert">
             {error}
           </p>
         )}
         {saved && <p className="message" role="status">Saved.</p>}
-        <button type="submit" disabled={busy}>
-          {busy ? 'Saving…' : 'Save wishlist'}
-        </button>
+        <div className="actions" style={{ marginTop: 0 }}>
+          {rows.length < LIMITS.wishlistItems.max && (
+            <button type="button" className="secondary" onClick={() => setRows([...rows, ''])}>
+              Add another wish
+            </button>
+          )}
+          <button type="submit" disabled={busy}>
+            {busy ? 'Saving…' : 'Save'}
+          </button>
+        </div>
       </form>
     </section>
   )

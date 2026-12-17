@@ -4,8 +4,9 @@ import { navigate } from '../router.ts'
 import { CognitoError, confirmSignUp, passwordProblem, resendCode, signIn, signUp } from '../auth/cognito.ts'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
-import { KnitHem, LightString, SantaHat } from './DrawKit.tsx'
-import './draw-kit.css'
+import { Logo } from '../ui/Logo.tsx'
+import { ART } from '../ui/art.ts'
+import { Sparkles } from '../ui/Sky.tsx'
 
 type Mode = 'signin' | 'signup' | 'confirm'
 
@@ -84,13 +85,19 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
   const title = mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create your account' : 'Confirm your email'
 
   return (
-    <main>
-      <section className="dw-card shell">
-      <LightString />
-      <SantaHat className="dw-hat hat-corner" />
-      <h1>Holly Hush</h1>
-      <p className="tagline">Secret Santa, Sorted.</p>
-      <h2>{title}</h2>
+    <div className="public">
+      <header className="site-header">
+        <Logo onClick={() => navigate('')} />
+        {!invited && (
+          <button type="button" className="ghost secondary" onClick={() => navigate('')}>
+            ← Back to the start
+          </button>
+        )}
+      </header>
+      <div className="auth">
+      <section className="card">
+      <p className="kicker">Secret Santa, sorted</p>
+      <h2 className="script-title">{title}</h2>
       {invited && <p className="note">You have been invited to a Secret Santa. Sign in or create an account, and you can join with one tap.</p>}
       <form onSubmit={submit} noValidate>
         <label>
@@ -146,15 +153,14 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
           </>
         )}
       </p>
-      {!invited && (
-        <p className="switch">
-          <button type="button" className="link" onClick={() => navigate('')}>
-            ← Back to the start
-          </button>
-        </p>
-      )}
-      <KnitHem />
       </section>
-    </main>
+      <figure className="frame">
+        <div className="inner">
+          <img src={ART.snowmenForest} alt="Two snowmen in knitted hats and scarves, each holding a small gift" />
+          <Sparkles count={14} />
+        </div>
+      </figure>
+      </div>
+    </div>
   )
 }

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "build": "esbuild src/handler.ts --bundle --platform=node --target=node24 --format=esm --out-extension:.js=.mjs --outdir=dist"
+    "build": "esbuild src/handler.ts --bundle --platform=node --target=node24 --format=esm --out-extension:.js=.mjs --outdir=dist --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\""
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1192.0",

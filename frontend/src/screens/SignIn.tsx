@@ -86,9 +86,11 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
     <div className="authpage">
       {!invited && (
         <button type="button" className="float-back" onClick={() => navigate('')}>
-          ← Back to the start
+          <span className="leaf flip" aria-hidden="true">❧</span>
+          Back to the start
         </button>
       )}
+      <img className="scene-extend" src="/art/signin-scene.webp" alt="" style={{ left: 'calc(100vh * 1671 / 869)' }} />
       <div className="scene-fit signin-fit">
         <img className="scene-art" src="/art/signin-scene.webp" alt="" />
         <div className="lamp-glow" aria-hidden="true" />

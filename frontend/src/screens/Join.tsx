@@ -42,6 +42,7 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
   // the button are real controls laid over their drawn places, and they carry their own names for screen readers.
   return (
     <div className="joinpage">
+      <img className="scene-extend" src="/art/join-scene.webp" alt="" style={{ left: 'calc(100vh * 1600 / 829)' }} />
       <div className="join-fit">
         <img className="join-art" src="/art/join-scene.webp" alt="" />
         <div className="glow lantern-a" aria-hidden="true" />

@@ -41,6 +41,8 @@ describe('removeGroupMember in OPEN', () => {
   it('a member may remove only themselves', async () => {
     const { repo, deps } = await setup(5)
     expect((await code(removeGroupMember(deps, claimsFor('sub-2'), 'g1', 'm3', { expectedVersion: 4 }))).code).toBe('NOT_HOST')
+    // Asking to remove the host is also "removing someone else": NOT_HOST, not HOST_CANNOT_LEAVE.
+    expect((await code(removeGroupMember(deps, claimsFor('sub-2'), 'g1', 'm0', { expectedVersion: 4 }))).code).toBe('NOT_HOST')
     expect(await removeGroupMember(deps, claimsFor('sub-2'), 'g1', 'm2', { expectedVersion: 4 })).toEqual({ removed: true, version: 5 })
     expect((await repo.get('g1'))?.members).toHaveLength(4)
   })

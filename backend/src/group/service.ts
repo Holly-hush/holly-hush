@@ -158,9 +158,10 @@ export async function removeGroupMember(
   if (!group.members.some((m) => m.memberId === memberId)) throw new ServiceError('NOT_FOUND')
 
   const isHost = me.memberId === group.hostMemberId
-  if (memberId === group.hostMemberId) throw new ServiceError('HOST_CANNOT_LEAVE')
   // A member may only remove themselves.
   if (!isHost && memberId !== me.memberId) throw new ServiceError('NOT_HOST')
+  // Past the check above, a request to remove the host can only come from the host.
+  if (memberId === group.hostMemberId) throw new ServiceError('HOST_CANNOT_LEAVE')
 
   if (group.state === 'LOCKED') throw new ServiceError('LOCKED')
   const expectedVersion = requireVersion(request.expectedVersion)

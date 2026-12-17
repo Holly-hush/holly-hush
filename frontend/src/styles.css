@@ -1130,6 +1130,29 @@ small {
     radial-gradient(60% 80% at 78% 55%, rgba(255, 170, 60, 0.28), transparent 70%),
     radial-gradient(90% 100% at 18% 40%, #0c1a42 0%, #08122f 55%, #060d24 100%);
 }
+.start .pine {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  height: auto;
+  pointer-events: none;
+}
+.start .pine-top { -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent); top: 0; width: min(28vw, 62vh); }
+.start .pine-bottom { -webkit-mask-image: linear-gradient(to top, #000 62%, transparent); mask-image: linear-gradient(to top, #000 62%, transparent); bottom: 0; top: auto; width: min(20vw, 36vh); }
+.start-ready {
+  margin: 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(16px, 2.4vh, 22px);
+  color: #e9c46a;
+  letter-spacing: 0.02em;
+}
+.hero-icon {
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 10px;
+  vertical-align: -0.2em;
+}
 .start-art {
   position: absolute;
   inset: 0 0 0 auto;
@@ -1197,11 +1220,12 @@ small {
 }
 .start-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 16px;
   margin-top: 4px;
 }
 .hero-btn {
+  white-space: nowrap;
   padding: clamp(10px, 1.8vh, 16px) clamp(24px, 2.6vw, 38px);
   font-family: var(--display);
   font-size: clamp(18px, 2.9vh, 24px);
@@ -1269,7 +1293,30 @@ small {
     width: auto;
     padding: 0 22px 12px;
   }
-  .start-art {
+  .start .pine {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  height: auto;
+  pointer-events: none;
+}
+.start .pine-top { -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent); top: 0; width: min(28vw, 62vh); }
+.start .pine-bottom { -webkit-mask-image: linear-gradient(to top, #000 62%, transparent); mask-image: linear-gradient(to top, #000 62%, transparent); bottom: 0; top: auto; width: min(20vw, 36vh); }
+.start-ready {
+  margin: 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: clamp(16px, 2.4vh, 22px);
+  color: #e9c46a;
+  letter-spacing: 0.02em;
+}
+.hero-icon {
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 10px;
+  vertical-align: -0.2em;
+}
+.start-art {
     position: relative;
     inset: auto;
     width: 100%;

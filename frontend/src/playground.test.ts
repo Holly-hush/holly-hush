@@ -140,7 +140,7 @@ describe('drawing', () => {
     expect(s.assignment).toBeNull()
     expect(s.notice).toMatchObject({ kind: 'impossible' })
     expect(s.notice?.kind === 'impossible' && s.notice.stuck).toContain('p_0')
-    expect(describeNotice(s.notice!, s.people)).toContain('Holly')
+    expect(describeNotice(s.notice!, s.people)).toContain(FAKE_NAMES[0])
     expect(s.people).toEqual(start.people)
     expect(s.blocks).toEqual(start.blocks)
     // Removing one block makes it possible again.
@@ -176,10 +176,10 @@ describe('peeking and the lock', () => {
     const view = peekView(s)
     expect(view).not.toBeNull()
     expect(Object.keys(view!).sort()).toEqual(['name', 'receiver'])
-    expect(view!.name).toBe('Noel')
+    expect(view!.name).toBe(FAKE_NAMES[2])
     const receiverId = s.assignment!.get('p_2')!
     expect(view!.receiver).toBe(s.people.find((p) => p.memberId === receiverId)?.displayName)
-    expect(view!.receiver).not.toBe('Noel')
+    expect(view!.receiver).not.toBe(FAKE_NAMES[2])
   })
 
   it('closing the peek forgets it, but the group stays locked', () => {
@@ -221,11 +221,11 @@ describe('dropping out after the draw', () => {
     const s = drawn(21)
     const out = removePerson(s, 'p_4', rng(2))
     expect(out.people).toHaveLength(5)
-    expect(out.notice).toMatchObject({ kind: 'repaired', name: 'Rudy' })
+    expect(out.notice).toMatchObject({ kind: 'repaired', name: FAKE_NAMES[4] })
     if (out.notice?.kind === 'repaired') expect(out.notice.changed + out.notice.preserved).toBe(5)
     expect(out.checks?.ok).toBe(true)
     expect(out.checks).toMatchObject({ memberCount: 5, assignmentCount: 5 })
-    expect(describeNotice(out.notice!, out.people)).toMatch(/Rudy dropped out\. Repaired: \d+ changed, \d+ kept\./)
+    expect(describeNotice(out.notice!, out.people)).toMatch(/Leo dropped out\. Repaired: \d+ changed, \d+ kept\./)
     expect(out.phase).toBe('DRAWN')
   })
 

@@ -39,6 +39,46 @@ describe('API client', () => {
     expect(signedOut).toHaveBeenCalledOnce()
   })
 
+  it('retries a 401 once with a renewed token and does not sign out if that works', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('{"message":"Unauthorized"}', { status: 401 }))
+      .mockResolvedValueOnce(new Response('{"ok":true}', { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const getToken = vi.fn(async (renew?: boolean) => (renew ? 'NEW' : 'OLD'))
+    const signedOut = vi.fn()
+    await expect(request(config, getToken, signedOut, 'POST', '/x', { a: 1 })).resolves.toEqual({ ok: true })
+    expect(getToken.mock.calls).toEqual([[false], [true]])
+    const auth = (i: number) => ((fetchMock.mock.calls[i] as unknown as [string, RequestInit])[1].headers as Record<string, string>)['authorization']
+    expect([auth(0), auth(1)]).toEqual(['Bearer OLD', 'Bearer NEW'])
+    expect(signedOut).not.toHaveBeenCalled()
+  })
+
+  it('signs out after a second 401, and only retries once', async () => {
+    const fetchMock = respond(401, { message: 'Unauthorized' })
+    vi.stubGlobal('fetch', fetchMock)
+    const signedOut = vi.fn()
+    await expect(request(config, async () => 'T', signedOut, 'GET', '/x')).rejects.toMatchObject({ status: 401 })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(signedOut).toHaveBeenCalledOnce()
+  })
+
+  it('signs out when a renewed token cannot be had after a 401, without a second request', async () => {
+    const fetchMock = respond(401, {})
+    vi.stubGlobal('fetch', fetchMock)
+    const signedOut = vi.fn()
+    await expect(request(config, async (renew) => (renew ? null : 'T'), signedOut, 'GET', '/x')).rejects.toMatchObject({ status: 401 })
+    expect(fetchMock).toHaveBeenCalledOnce()
+    expect(signedOut).toHaveBeenCalledOnce()
+  })
+
+  it('does not retry an error that is not a 401', async () => {
+    const fetchMock = respond(409, { error: 'VERSION_CONFLICT' })
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(request(config, async () => 'T', () => {}, 'POST', '/x', {})).rejects.toMatchObject({ status: 409 })
+    expect(fetchMock).toHaveBeenCalledOnce()
+  })
+
   it('keeps only the status and the contract error code', async () => {
     vi.stubGlobal('fetch', respond(409, { error: 'VERSION_CONFLICT', message: 'stale, from sub-abc' }))
     const err = await request(config, async () => 'T', () => {}, 'POST', '/x', {}).catch((e: unknown) => e)

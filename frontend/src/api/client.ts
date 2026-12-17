@@ -1,15 +1,28 @@
 import type {
+  CreateGroupRequest,
+  CreateGroupResponse,
+  CreateInviteResponse,
+  GroupStatus,
+  IntegrityResponse,
   JoinRequest,
   JoinResponse,
+  RemoveMemberRequest,
+  RemoveMemberResponse,
   RevealRequest,
+  DrawRequest,
+  DrawResponse,
   RevealResponse,
   SetExclusionsRequest,
   SetExclusionsResponse,
+  WishlistRequest,
+  WishlistResponse,
 } from '@holly-hush/shared'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
 import { ApiError } from './errors.ts'
+import { drawPath, readBlockedIds, readDraw } from '../dashboard.ts'
 import { exclusionsPath, readExclusions } from '../exclusions.ts'
+import { integrityPath, readIntegrity } from '../integrity.ts'
 import { readReveal, revealPath } from '../reveal.ts'
 
 /**
@@ -19,13 +32,23 @@ import { readReveal, revealPath } from '../reveal.ts'
  */
 export interface Api {
   join(request: JoinRequest): Promise<JoinResponse>
+  createGroup(request: CreateGroupRequest): Promise<CreateGroupResponse>
+  getGroup(groupId: string): Promise<GroupStatus>
+  createInvite(groupId: string): Promise<CreateInviteResponse>
+  getWishlist(groupId: string): Promise<WishlistResponse>
+  setWishlist(groupId: string, request: WishlistRequest): Promise<WishlistResponse>
+  removeMember(groupId: string, memberId: string, request: RemoveMemberRequest): Promise<RemoveMemberResponse>
   /** The caller's own recipient. The answer is checked and only its public fields are kept. */
   reveal(groupId: string, request: RevealRequest): Promise<RevealResponse>
-  /** Replaces the whole list of blocked pairs (host only, state OPEN). The answer is checked before it is used. */
+  /** Flags and counts that say the draw is valid. Never a pair. */
+  integrity(groupId: string): Promise<IntegrityResponse>
   setExclusions(groupId: string, request: SetExclusionsRequest): Promise<SetExclusionsResponse>
+  /** Draws the names (host only, state OPEN). The answer holds no pairings. */
+  draw(groupId: string, request: DrawRequest): Promise<DrawResponse>
 }
 
-type Token = () => Promise<string | null>
+/** Gives the id token. With `renew` true it must fetch a fresh one (the old one was just refused). */
+type Token = (renew?: boolean) => Promise<string | null>
 
 export async function request<T>(
   config: AppConfig,
@@ -35,49 +58,74 @@ export async function request<T>(
   path: string,
   body?: unknown,
 ): Promise<T> {
-  const token = await getToken()
-  if (!token) {
-    onSignedOut()
-    throw new ApiError(401, 'UNAUTHENTICATED')
-  }
-  let res: Response
-  try {
-    res = await fetch(`${config.apiUrl}${path}`, {
-      method,
-      headers: {
-        authorization: `Bearer ${token}`,
-        ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
-      },
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-    })
-  } catch {
-    throw new ApiError(0, 'NETWORK')
-  }
+  let res: Response | undefined
   let json: unknown = null
-  try {
-    json = await res.json()
-  } catch {
-    // an empty or non-JSON body
+  // A 401 is retried once with a renewed token (the gateway refused it before our code ran, so nothing
+  // was changed and a retry is safe). A second 401, or no token at all, means signed out.
+  for (const renew of [false, true]) {
+    const token = await getToken(renew)
+    if (!token) {
+      onSignedOut()
+      throw new ApiError(401, 'UNAUTHENTICATED')
+    }
+    try {
+      res = await fetch(`${config.apiUrl}${path}`, {
+        method,
+        headers: {
+          authorization: `Bearer ${token}`,
+          ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+        },
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      })
+    } catch {
+      throw new ApiError(0, 'NETWORK')
+    }
+    json = null
+    try {
+      json = await res.json()
+    } catch {
+      // an empty or non-JSON body
+    }
+    if (res.status !== 401) break
   }
-  if (res.status === 401) {
+  if (!res || res.status === 401) {
     onSignedOut()
     throw new ApiError(401, 'UNAUTHENTICATED')
   }
   if (!res.ok) {
     const code = typeof json === 'object' && json !== null ? (json as Record<string, unknown>)['error'] : undefined
-    throw new ApiError(res.status, typeof code === 'string' ? code : 'UNKNOWN')
+    throw new ApiError(res.status, typeof code === 'string' ? code : 'UNKNOWN', code === 'DRAW_IMPOSSIBLE' ? readBlockedIds(json) : [])
   }
   return json as T
 }
 
+const group = (groupId: string) => `/groups/${encodeURIComponent(groupId)}`
+
 export function createApi(config: AppConfig): Api {
-  const getToken: Token = () => session.token(config)
+  const getToken: Token = (renew) => session.token(config, renew)
   const call = <T>(method: string, path: string, body?: unknown) =>
     request<T>(config, getToken, () => session.end(), method, path, body)
   return {
     join: (req) => call<JoinResponse>('POST', '/join', req),
+    createGroup: (req) => call<CreateGroupResponse>('POST', '/groups', req),
+    getGroup: (id) => call<GroupStatus>('GET', group(id)),
+    createInvite: (id) => call<CreateInviteResponse>('POST', `${group(id)}/invite`),
+    getWishlist: (id) => call<WishlistResponse>('GET', `${group(id)}/me/wishlist`),
+    setWishlist: (id, req) => call<WishlistResponse>('PUT', `${group(id)}/me/wishlist`, req),
+    removeMember: (id, memberId, req) =>
+      call<RemoveMemberResponse>('POST', `${group(id)}/members/${encodeURIComponent(memberId)}/remove`, req),
     reveal: async (groupId, req) => {
       const answer = readReveal(await call<unknown>('POST', revealPath(groupId), req))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
+    integrity: async (groupId) => {
+      const answer = readIntegrity(await call<unknown>('GET', integrityPath(groupId)))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
+    draw: async (groupId, req) => {
+      const answer = readDraw(await call<unknown>('POST', drawPath(groupId), req))
       if (!answer) throw new ApiError(0, 'UNKNOWN')
       return answer
     },

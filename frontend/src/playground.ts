@@ -57,7 +57,7 @@ export interface PlayState {
 
 /** Twenty made-up festive names: enough for the largest group (`LIMITS.members.max`). */
 export const FAKE_NAMES = [
-  'Holly', 'Nick', 'Noel', 'Ivy', 'Rudy', 'Carol', 'Frost', 'Jingle', 'Tinsel', 'Berry',
+  'Mia', 'Theo', 'Ivy', 'Ruby', 'Leo', 'Holly', 'Frost', 'Jingle', 'Tinsel', 'Berry',
   'Cocoa', 'Ginger', 'Pudding', 'Snowy', 'Comet', 'Cupid', 'Blitzen', 'Dasher', 'Prancer', 'Vixen',
 ] as const
 

@@ -2,39 +2,39 @@ import { navigate } from '../router.ts'
 
 /** The first page after sign-in: what you can do, and a way back into the group this device remembers. */
 export function Home({ notice, hasGroup }: { notice?: string | null; hasGroup: boolean }) {
+  const ways = [
+    ...(hasGroup
+      ? [{ icon: '/art/nav/groups.png', title: 'Open my group', text: 'See who is in, add your wishlist and check the draw.', path: '/group' }]
+      : []),
+    { icon: '/art/nav/start.png', title: 'Start a group', text: 'Set a budget and a date, then invite your people.', path: '/create' },
+    { icon: '/art/nav/join.png', title: 'I have an invite', text: 'Enter the code or open the link the host sent you.', path: '/join' },
+  ]
   return (
-    <>
-      <p className="kicker">Welcome back</p>
-      <h1 className="page-title">
-        Draw names.
-        <br />
-        Keep the secret.
-      </h1>
-      <p className="lead">Everyone gets only their own match. No one in the app can see who has whom, not even the host.</p>
+    <div className="home">
+      <p className="home-kicker">Welcome back</p>
+      <h1 className="scene-title">Ready when you are</h1>
+      <p className="scene-lead">Everyone gets only their own match. No one in the app can see who has whom, not even the host.</p>
       {notice && (
         <p className="message" role="status">
           {notice}
         </p>
       )}
-      <div className="choices">
-        {hasGroup && (
-          <button type="button" className="choice" onClick={() => navigate('/group')}>
-            <span className="choice-icon" aria-hidden="true">🎄</span>
-            <span className="choice-title">Open my group</span>
-            <span className="choice-text">See who is in, add your wishlist and check the draw.</span>
+      <div className="ways">
+        {ways.map((w, i) => (
+          <button key={w.title} type="button" className="way" style={{ animationDelay: `${0.15 + i * 0.1}s` }} onClick={() => navigate(w.path)}>
+            <span className="way-icon" aria-hidden="true">
+              <img src={w.icon} alt="" />
+            </span>
+            <span className="way-words">
+              <span className="way-title">{w.title}</span>
+              <span className="way-text">{w.text}</span>
+            </span>
+            <span className="way-arrow" aria-hidden="true">
+              →
+            </span>
           </button>
-        )}
-        <button type="button" className="choice" onClick={() => navigate('/create')}>
-          <span className="choice-icon" aria-hidden="true">🎁</span>
-          <span className="choice-title">Start a group</span>
-          <span className="choice-text">Set a budget and a date, then invite your people.</span>
-        </button>
-        <button type="button" className="choice" onClick={() => navigate('/join')}>
-          <span className="choice-icon" aria-hidden="true">💌</span>
-          <span className="choice-title">I have an invite</span>
-          <span className="choice-text">Enter the code or open the link the host sent you.</span>
-        </button>
+        ))}
       </div>
-    </>
+    </div>
   )
 }

@@ -48,7 +48,7 @@ function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' |
     case 'reveal':
       return { src: ART.balcony }
     default:
-      return { src: ART.sleighMoon, position: 'center 40%' }
+      return { src: ART.sleighMoon, position: 'center 30%' }
   }
 }
 

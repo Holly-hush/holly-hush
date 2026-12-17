@@ -18,56 +18,86 @@ const NAV: NavItem[] = [
   { label: 'Join a group', icon: '/art/nav/join.png', path: '/join', names: ['join'] },
 ]
 
-/** Two strings of lights drooping from the sides to the snowflake. They twinkle in turn. */
+/** A string of warm lights along the top of the arch, sagging between bulbs. They twinkle in turn. */
 function Lights() {
-  const hues = ['#ffd36b', '#ff8a9a', '#a8e8ff', '#ffe9a8']
-  const side = (dir: 1 | -1) =>
-    Array.from({ length: 5 }, (_, i) => {
-      const t = (i + 0.6) / 5.4 // 0 at the snowflake, 1 at the side
-      const x = 120 + dir * (t * 92)
-      const y = 14 + Math.sin(t * Math.PI * 0.5) * 66 + Math.sin(t * Math.PI) * 10
-      return { x, y, hue: hues[(i + (dir === 1 ? 0 : 2)) % 4]!, delay: -((i * 2 + (dir === 1 ? 0 : 1)) % 7) * 0.33 }
-    })
-  const bulbs = [...side(-1), ...side(1)]
+  const r = 103
+  const angles = [168, 152, 136, 120, 104, 76, 60, 44, 28, 12]
+  const pts = angles.map((deg) => {
+    const t = (deg * Math.PI) / 180
+    return { x: 114 + r * Math.cos(t), y: 114 - r * Math.sin(t) }
+  })
+  const left = pts.slice(0, 5)
+  const right = pts.slice(5)
+  const string = (run: { x: number; y: number }[], end: { x: number; y: number }) => {
+    const all = [...run, end]
+    return all
+      .slice(1)
+      .map((p, i) => {
+        const q = all[i]!
+        return `M${q.x.toFixed(1)} ${q.y.toFixed(1)} Q${((q.x + p.x) / 2).toFixed(1)} ${((q.y + p.y) / 2 + 7).toFixed(1)} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`
+      })
+      .join(' ')
+  }
+  const top = { x: 114, y: 14 }
   return (
-    <svg className="side-lights" viewBox="0 0 240 100" aria-hidden="true" focusable="false">
-      <path d="M120 12 Q60 30 28 84" fill="none" stroke="#e8c36a" strokeOpacity=".75" strokeWidth="1.2" />
-      <path d="M120 12 Q180 30 212 84" fill="none" stroke="#e8c36a" strokeOpacity=".75" strokeWidth="1.2" />
-      {bulbs.map((b, i) => (
-        <circle key={i} className="bulb" cx={b.x} cy={b.y} r="3" fill={b.hue} style={{ animationDelay: `${b.delay}s`, color: b.hue }} />
+    <svg className="sb-lights" viewBox="0 0 228 120" aria-hidden="true" focusable="false">
+      <path d={`${string(left, top)} ${string([...right].reverse(), top)}`} fill="none" stroke="#c99a52" strokeOpacity=".8" strokeWidth="1" />
+      {pts.map((p, i) => (
+        <g key={i} className="sb-bulb" style={{ animationDelay: `${-((i * 7) % 10) * 0.31}s` }}>
+          <circle cx={p.x} cy={p.y + 2.5} r="7" fill="#ffc163" opacity=".4" />
+          <circle cx={p.x} cy={p.y + 2.5} r="3.2" fill="#fff4d6" />
+        </g>
       ))}
     </svg>
   )
 }
+
+/** The side panel from the design: the logo, then the arch of pages with lights and a snowflake on top. */
 export function Sidebar({ route, showReveal = false }: { route: Route; showReveal?: boolean }) {
   return (
-    <nav className="sidebar" aria-label="Main">
-      <span className="flake" aria-hidden="true"><img src="/art/nav/flake.png" alt="" /></span>
-      <Lights />
-      <ul>
-        {NAV.map((item) => {
-          const active = item.names.includes(route.name)
-          return (
-            <li key={item.label}>
-              <button type="button" className={active ? 'nav on' : 'nav'} aria-current={active ? 'page' : undefined} onClick={() => navigate(item.path)}>
-                <span className="nav-icon" aria-hidden="true"><img src={item.icon} alt="" /></span>
-                <span className="nav-label">{item.label}</span>
-                {active && <span className="nav-spark" aria-hidden="true">✦</span>}
-              </button>
-              {item.label === 'My groups' && showReveal && (
-                <button type="button" className={route.name === 'reveal' ? 'nav sub on' : 'nav sub'} onClick={() => navigate('/reveal')}>
-                  <span className="nav-icon" aria-hidden="true">🎅</span>
-                  <span className="nav-label">Reveal my match</span>
+    <aside className="sb">
+      <button type="button" className="sb-logo" onClick={() => navigate('')} aria-label="Holly Hush, home">
+        <img src="/art/logo.png" alt="" />
+      </button>
+      <div className="sb-rule" aria-hidden="true" />
+      <nav className="sb-arch" aria-label="Main">
+        <img className="sb-flake" src="/art/nav/flake.png" alt="" />
+        <Lights />
+        <ul>
+          {NAV.map((item) => {
+            const active = item.names.includes(route.name)
+            return (
+              <li key={item.label}>
+                <button type="button" className={active ? 'sb-item on' : 'sb-item'} aria-current={active ? 'page' : undefined} onClick={() => navigate(item.path)}>
+                  <span className="sb-icon" aria-hidden="true">
+                    <img src={item.icon} alt="" />
+                  </span>
+                  <span className="sb-label">{item.label}</span>
+                  {active && <span className="sb-spark" aria-hidden="true">✦</span>}
                 </button>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-    </nav>
+                {item.label === 'My groups' && showReveal && (
+                  <div className="sb-sub">
+                    <button
+                      type="button"
+                      className={route.name === 'reveal' ? 'sb-item small on' : 'sb-item small'}
+                      aria-current={route.name === 'reveal' ? 'page' : undefined}
+                      onClick={() => navigate('/reveal')}
+                    >
+                      <span className="sb-icon" aria-hidden="true">
+                        <img src="/art/nav/start.png" alt="" />
+                      </span>
+                      <span className="sb-label">Reveal my match</span>
+                    </button>
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </nav>
+    </aside>
   )
 }
-
 /** The picture on the right of a page. It cross-fades when the page changes and drifts slowly while you read. */
 export function Art({ src, position = 'center' }: { src: string; position?: string }) {
   return (
@@ -112,7 +142,7 @@ export function TopBar({ onSignOut }: { onSignOut: () => void }) {
   )
 }
 
-/** Header, fixed sidebar, art and a scrolling page. The sidebar and header never scroll. */
+/** The side panel, the page's scene on the right, and a scrolling page. The side panel never scrolls. */
 export function Shell({
   route,
   art,
@@ -129,9 +159,11 @@ export function Shell({
   children: ReactNode
 }) {
   return (
-    <div className="shell-app">
-      <TopBar onSignOut={onSignOut} />
+    <div className="shell-app scene-shell">
       <Sidebar route={route} showReveal={showReveal} />
+      <div className="float-account">
+        <AccountMenu onSignOut={onSignOut} />
+      </div>
       <div className="stage">
         <Art src={art} position={artPosition} />
         <main key={route.name} className="page">

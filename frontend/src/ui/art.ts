@@ -7,7 +7,7 @@
  */
 export const ART = {
   santa: '/art/santa.webp',
-  sleighMoon: '/art/scene-sleigh-moon.webp',
+  sleighMoon: '/art/home-sleigh.webp',
   santaTree: '/art/scene-santa-tree.webp',
   market: '/art/market.webp',
   bells: '/art/bells.webp',

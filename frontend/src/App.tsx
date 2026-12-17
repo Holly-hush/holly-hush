@@ -50,7 +50,7 @@ function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' |
     case 'join':
       return { src: ART.train, ratio: 0.796, fx: 'smoke' }
     case 'playground':
-      return playScene === 'draw' ? { src: ART.drawScene, ratio: 0.722 } : { src: ART.playScene, ratio: 0.676 }
+      return playScene === 'draw' ? { src: ART.drawScene, ratio: 0.9 } : { src: ART.playScene, ratio: 0.676 }
     case 'dashboard':
       return { src: ART.hallTree, ratio: 0.774 }
     case 'exclusions':

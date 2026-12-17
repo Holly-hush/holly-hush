@@ -1,5 +1,6 @@
 import { LIMITS } from '@holly-hush/shared'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { choices, describeProblem, labelsFor, nameOf, pairKey } from '../exclusions.ts'
 import {
   PRESETS,
@@ -20,7 +21,7 @@ import {
   type PlayState,
   type PresetName,
 } from '../playground.ts'
-import { Modal } from '../ui/Shell.tsx'
+import { HollyBranch, HollyFlourish } from '../ui/Ornaments.tsx'
 
 const STAGES: { phase: Phase; label: string }[] = [
   { phase: 'OPEN', label: 'Set up' },
@@ -30,21 +31,6 @@ const STAGES: { phase: Phase; label: string }[] = [
 
 /** Short wording for the four checks, in the order checkRows gives them. */
 const CHECK_TEXT = ['Everyone gives once', 'Everyone receives once', 'Nobody drew themselves', 'No blocked pair matched']
-
-function Sprig({ side }: { side: 'left' | 'right' }) {
-  return (
-    <svg className={`td-sprig ${side}`} viewBox="0 0 120 70" aria-hidden="true" focusable="false">
-      <g fill="#2f6a3a" stroke="#d8aa56" strokeWidth="0.8">
-        <path d="M6 36c20-8 42-10 66-4-18 4-40 8-66 4z" />
-        <path d="M14 22c18-2 36 2 54 12-20-2-40-4-54-12z" />
-        <path d="M14 50c18 2 36-2 54-12-20 2-40 4-54 12z" />
-      </g>
-      <circle cx="78" cy="30" r="5" fill="#c4162f" />
-      <circle cx="86" cy="38" r="5" fill="#c4162f" />
-      <circle cx="74" cy="42" r="4" fill="#c4162f" />
-    </svg>
-  )
-}
 
 /**
  * Try a draw: a no-sign-in demo that runs the real draw and repair code in the browser with made-up people. It calls no
@@ -64,9 +50,34 @@ export function TryDraw({ onBack }: { onBack: () => void }) {
   const notice = state.notice && state.notice.kind !== 'drawn' ? state.notice : null
   const bad = notice !== null && notice.kind !== 'repaired'
 
+  const links = (
+    <p className="td-presets">
+      {open ? (
+        (Object.keys(PRESETS) as PresetName[]).map((name) => (
+          <span key={name}>
+            <button type="button" onClick={() => reset(name)}>
+              {name === 'couples' ? 'Couples' : 'Stuck example'}
+            </button>
+          </span>
+        ))
+      ) : (
+        <span>
+          <button type="button" onClick={() => reset('couples')}>
+            Start again
+          </button>
+        </span>
+      )}
+      <span>
+        <button type="button" onClick={onBack}>
+          Back to Playground
+        </button>
+      </span>
+    </p>
+  )
+
   return (
     <div className="td">
-      <h1 className="td-title">{open ? 'Try a draw' : state.phase === 'DRAWN' ? 'Drawn' : 'Locked'}</h1>
+      <h1 className="td-title">Try a draw</h1>
       <p className="td-lead">Made-up people. Nothing is saved or sent anywhere.</p>
 
       <ol className="td-steps" aria-label="Stages of a group">
@@ -83,6 +94,7 @@ export function TryDraw({ onBack }: { onBack: () => void }) {
       {open ? (
         <>
           <section className="td-card td-people">
+            <HollyBranch side="right" id="tp" />
             <h2>People ({state.people.length})</h2>
             <ul>
               {state.people.map((p) => (
@@ -154,42 +166,32 @@ export function TryDraw({ onBack }: { onBack: () => void }) {
           </section>
 
           {notice && (
-            <p key={state.shake + notice.kind} className={`td-alert${bad ? '' : ' good'}`} role="alert">
-              <span aria-hidden="true">{bad ? '⚠' : '✓'}</span>
-              {describeNotice(notice, state.people)}
-            </p>
+            <div key={state.shake + notice.kind} className="td-alert" role="alert">
+              <span className="td-alert-icon" aria-hidden="true">
+                ⚠
+              </span>
+              <div>
+                <p>{describeNotice(notice, state.people)}</p>
+              </div>
+            </div>
           )}
 
           <div className="td-drawrow">
-            <Sprig side="left" />
+            <HollyBranch side="left" id="dl" />
             <button type="button" className="td-draw" onClick={() => run(drawNames(state))}>
               Draw the names
             </button>
-            <Sprig side="right" />
+            <HollyBranch side="right" id="dr" />
           </div>
-          <p className="td-presets">
-            {(Object.keys(PRESETS) as PresetName[]).map((name, i) => (
-              <span key={name}>
-                {i > 0 && <i aria-hidden="true">|</i>}
-                <button type="button" onClick={() => reset(name)}>
-                  {name === 'couples' ? 'Couples' : 'Stuck example'}
-                </button>
-              </span>
-            ))}
-            <span>
-              <i aria-hidden="true">|</i>
-              <button type="button" onClick={onBack}>
-                Back to Playground
-              </button>
-            </span>
-          </p>
         </>
       ) : (
         <section className="td-card td-drawn">
+          <h2 className="td-state">{state.phase === 'DRAWN' ? 'Drawn' : 'Locked'}</h2>
+          <HollyFlourish id="tdf" />
           <p className="td-ribbon">
-            <Sprig side="left" />
+            <HollyBranch side="left" id="rl" />
             <span>{state.phase === 'DRAWN' ? 'Names are drawn' : 'Someone has peeked'}</span>
-            <Sprig side="right" />
+            <HollyBranch side="right" id="rr" />
           </p>
           {state.checks && (
             <ul className="td-checks" aria-label="Integrity checks">
@@ -202,20 +204,7 @@ export function TryDraw({ onBack }: { onBack: () => void }) {
               ))}
             </ul>
           )}
-          {state.notice?.kind === 'repaired' && (
-            <div className="td-repaired" role="status">
-              <span className="td-badge">Before the first peek</span>
-              <p>
-                {state.notice.name} left. {state.notice.changed} {state.notice.changed === 1 ? 'person' : 'people'} got a new match, {state.notice.preserved} kept theirs.
-              </p>
-            </div>
-          )}
-          {bad && notice && (
-            <p className="td-alert" role="alert">
-              <span aria-hidden="true">⚠</span>
-              {describeNotice(notice, state.people)}
-            </p>
-          )}
+
           <ul className="td-rows" aria-label="People in the demo group">
             {state.people.map((p) => (
               <li key={p.memberId}>
@@ -229,32 +218,82 @@ export function TryDraw({ onBack }: { onBack: () => void }) {
               </li>
             ))}
           </ul>
-          {state.phase === 'LOCKED' && <p className="td-locked">People can no longer be removed.</p>}
-          <p className="td-presets">
-            <button type="button" onClick={() => reset('couples')}>
-              Start again
-            </button>
-            <span>
-              <i aria-hidden="true">|</i>
-              <button type="button" onClick={onBack}>
-                Back to Playground
-              </button>
-            </span>
-          </p>
+
+          {state.notice?.kind === 'repaired' && (
+            <div className="td-status repaired" role="status">
+              <img src="/art/td-gift.webp" alt="" />
+              <span className="td-badge">Before the first peek</span>
+              <p>
+                {state.notice.name} left. {state.notice.changed} {state.notice.changed === 1 ? 'person' : 'people'} got a new match, {state.notice.preserved} kept theirs.
+              </p>
+            </div>
+          )}
+          {bad && notice && (
+            <div className="td-alert" role="alert">
+              <span className="td-alert-icon" aria-hidden="true">
+                ⚠
+              </span>
+              <div>
+                <p>{describeNotice(notice, state.people)}</p>
+              </div>
+            </div>
+          )}
+          {state.phase === 'LOCKED' ? (
+            <div className="td-status locked">
+              <span className="td-seal" aria-hidden="true">
+                🔒
+              </span>
+              <p>People can no longer be removed.</p>
+            </div>
+          ) : (
+            state.notice?.kind !== 'repaired' && <p className="td-hint">Pick a name to peek at their match. The first peek locks the group.</p>
+          )}
         </section>
       )}
 
-      {view && (
-        <Modal title={`${view.name}’s match is ${view.receiver}`} onClose={() => run(closePeek(state))}>
-          <img className="td-peek-globe" src="/art/toy-globe.webp" alt="" />
-          <p>The first peek locks the group.</p>
-          <div className="actions">
-            <button type="button" autoFocus onClick={() => run(closePeek(state))}>
-              Close
-            </button>
-          </div>
-        </Modal>
-      )}
+      {links}
+      {view && <PeekSheet name={view.name} receiver={view.receiver} onClose={() => run(closePeek(state))} />}
     </div>
+  )
+}
+
+/** One person's own match, shown like opening a gift. It exists only while it is on screen. */
+function PeekSheet({ name, receiver, onClose }: { name: string; receiver: string; onClose: () => void }) {
+  // Drawn inside the scene, so it shares the page's size units, and above the page, so the page's animation cannot trap it.
+  const host = document.querySelector('.scene-shell')
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+  if (!host) return null
+  return createPortal(
+    <div className="td-scrim" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="td-peekcard" role="dialog" aria-modal="true" aria-label={`${name}’s match`}>
+        <h2>Peek</h2>
+        <HollyFlourish id="pk" />
+        <div className="td-gem">
+          <img src="/art/toy-globe.webp" alt="" />
+          <span className="td-spark s1" aria-hidden="true">
+            ✦
+          </span>
+          <span className="td-spark s2" aria-hidden="true">
+            ✦
+          </span>
+          <span className="td-spark s3" aria-hidden="true">
+            ✦
+          </span>
+          <HollyBranch side="left" id="pl" />
+          <HollyBranch side="right" id="pr" />
+        </div>
+        <p className="td-whose">{name}’s match is</p>
+        <p className="td-who">{receiver}</p>
+        <p className="td-note">The first peek locks the group.</p>
+        <button type="button" className="td-close" autoFocus onClick={onClose}>
+          Close
+        </button>
+      </div>
+    </div>,
+    host,
   )
 }

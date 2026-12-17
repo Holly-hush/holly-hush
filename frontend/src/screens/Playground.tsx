@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { HollyBranch, HollyFlourish } from '../ui/Ornaments.tsx'
 import { TryDraw } from './TryDraw.tsx'
 
 type Toy = 'hub' | 'globe' | 'tree' | 'gift' | 'draw'
@@ -28,30 +29,25 @@ export function Playground({ onScene }: { onScene?: (scene: PlayScene) => void }
   )
 }
 
-function Flourish() {
-  return (
-    <svg className="pg-flourish" viewBox="0 0 230 34" aria-hidden="true" focusable="false">
-      <path d="M2 24c26-2 48-14 74-14 14 0 22 8 39 8s25-8 39-8c26 0 48 12 74 14" fill="none" stroke="#d8aa56" strokeWidth="2" strokeLinecap="round" />
-      <path d="M115 16c-10-9-22-8-26-1 8 6 20 6 26 1zm0 0c10-9 22-8 26-1-8 6-20 6-26 1z" fill="#3f6b3a" stroke="#d8aa56" strokeWidth="1" />
-      <circle cx="109" cy="22" r="4" fill="#c4162f" />
-      <circle cx="116" cy="24" r="4" fill="#c4162f" />
-      <circle cx="122" cy="21" r="4" fill="#c4162f" />
-    </svg>
-  )
-}
-
 function Hub({ onPick }: { onPick: (toy: Toy) => void }) {
   return (
     <div className="pg pg-hub">
       <h1 className="pg-title">Playground</h1>
-      <p className="pg-lead">Pick a Christmas activity.</p>
+      <p className="pg-lead">Try the real draw, then play.</p>
       <div className="pg-grid">
+        <button type="button" className="pg-card pg-card-draw" onClick={() => onPick('draw')}>
+          <img src="/art/play-drum.webp" alt="" />
+          <HollyBranch side="left" id="hd" />
+          <span className="pg-card-text">
+            <span className="pg-card-kicker">Start here</span>
+            <span className="pg-card-name">Try a draw</span>
+            <HollyFlourish id="hdf" />
+            <span className="pg-card-sub">Add made-up people, block pairs, draw the names and peek.</span>
+          </span>
+        </button>
         <button type="button" className="pg-card pg-card-globe" onClick={() => onPick('globe')}>
           <img src="/art/play-globe.webp" alt="" />
-          <span className="pg-card-text">
-            <span className="pg-card-name">Shake a snow globe</span>
-            <Flourish />
-          </span>
+          <span className="pg-card-name small">Shake a snow globe</span>
         </button>
         <button type="button" className="pg-card pg-card-tree" onClick={() => onPick('tree')}>
           <img src="/art/play-tree.webp" alt="" />
@@ -62,11 +58,6 @@ function Hub({ onPick }: { onPick: (toy: Toy) => void }) {
           <span className="pg-card-name small">Wrap a gift</span>
         </button>
       </div>
-      <p className="pg-more">
-        <button type="button" onClick={() => onPick('draw')}>
-          Try a draw <span aria-hidden="true">→</span>
-        </button>
-      </p>
     </div>
   )
 }
@@ -75,7 +66,7 @@ function ToyHead({ title }: { title: string }) {
   return (
     <>
       <h1 className="pg-toy-title">{title}</h1>
-      <Flourish />
+      <HollyFlourish id="th" />
     </>
   )
 }

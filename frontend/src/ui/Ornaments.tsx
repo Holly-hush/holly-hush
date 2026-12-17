@@ -115,3 +115,75 @@ export function HollySprig() {
     </svg>
   )
 }
+
+const LEAF = 'M0 0C4-7 9-6 12-11C14-5 19-6 23-9C23-3 28-3 33-5C30-1 35 2 40 4C33 6 32 10 28 12C25 9 20 11 17 14C15 10 9 11 6 9C3 7 2 3 0 0Z'
+
+function Berries({ at, id }: { at: [number, number, number][]; id: string }) {
+  return (
+    <>
+      {at.map(([x, y, r], i) => (
+        <g key={i}>
+          <circle cx={x} cy={y} r={r} fill={`url(#${id}-berry)`} stroke="#5a0610" strokeWidth=".4" />
+          <circle cx={x - r * 0.35} cy={y - r * 0.38} r={r * 0.28} fill="#fff" opacity=".75" />
+        </g>
+      ))}
+    </>
+  )
+}
+
+function HollyDefs({ id }: { id: string }) {
+  return (
+    <defs>
+      <radialGradient id={`${id}-berry`} cx="35%" cy="30%" r="70%">
+        <stop offset="0" stopColor="#ff8f8f" />
+        <stop offset=".45" stopColor="#d3121f" />
+        <stop offset="1" stopColor="#6d0710" />
+      </radialGradient>
+      <linearGradient id={`${id}-leaf`} x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#3c8a4a" />
+        <stop offset="1" stopColor="#123a22" />
+      </linearGradient>
+    </defs>
+  )
+}
+
+/** A gold swash with a holly sprig and a berry cluster in the middle: it sits under a heading. */
+export function HollyFlourish({ id = 'hf' }: { id?: string }) {
+  return (
+    <svg className="orn-flourish" viewBox="0 0 260 44" aria-hidden="true" focusable="false">
+      <HollyDefs id={id} />
+      <g fill="none" stroke="#d8aa56" strokeWidth="1.8" strokeLinecap="round">
+        <path d="M4 30C34 30 58 14 92 14c12 0 20 6 30 12" />
+        <path d="M256 30C226 30 202 14 168 14c-12 0-20 6-30 12" />
+        <path d="M30 31c8-4 16-6 26-6" opacity=".6" />
+        <path d="M230 31c-8-4-16-6-26-6" opacity=".6" />
+      </g>
+      <g stroke="#d8aa56" strokeWidth=".7" fill={`url(#${id}-leaf)`}>
+        <path d={LEAF} transform="translate(130 24) rotate(-155) scale(.95)" />
+        <path d={LEAF} transform="translate(130 24) rotate(-25) scale(.95)" />
+        <path d={LEAF} transform="translate(130 24) rotate(-98) scale(.7)" />
+      </g>
+      <Berries id={id} at={[[125, 25, 4.6], [133, 26, 4.8], [129, 19, 4.4]]} />
+    </svg>
+  )
+}
+
+/** A bunch of holly leaves and berries with pine needles, to dress the end of a ribbon or the corner of a card. */
+export function HollyBranch({ side = 'left', id = 'hb' }: { side?: 'left' | 'right'; id?: string }) {
+  return (
+    <svg className={`orn-branch ${side}`} viewBox="0 0 130 70" aria-hidden="true" focusable="false">
+      <HollyDefs id={id} />
+      <g fill="none" strokeLinecap="round">
+        <path d={needles(4, 44, 40, 30, 96, 28, 14, 13)} stroke="#6f9a55" strokeWidth="1.4" />
+        <path d={needles(6, 52, 44, 60, 100, 56, 13, 12)} stroke="#5f8c4c" strokeWidth="1.3" />
+        <path d={needles(10, 38, 36, 12, 84, 6, 11, 11)} stroke="#8fb06a" strokeWidth="1.2" />
+      </g>
+      <g stroke="#d8aa56" strokeWidth=".7" fill={`url(#${id}-leaf)`}>
+        <path d={LEAF} transform="translate(86 38) rotate(-28) scale(1.05)" />
+        <path d={LEAF} transform="translate(86 38) rotate(38) scale(1.05)" />
+        <path d={LEAF} transform="translate(86 38) rotate(-85) scale(.8)" />
+      </g>
+      <Berries id={id} at={[[84, 38, 5.4], [93, 41, 5.6], [87, 46, 5], [90, 33, 4.6]]} />
+    </svg>
+  )
+}

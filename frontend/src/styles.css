@@ -1099,7 +1099,7 @@ small {
   justify-content: space-between;
   padding: 6px clamp(20px, 2.6vw, 40px);
   background: #08112b;
-  border-bottom: 1px solid #d9bf84;
+  border-bottom: 1px solid rgba(217, 191, 132, 0.35);
 }
 .start-mark {
   display: block;
@@ -1113,13 +1113,16 @@ small {
   font-weight: 500;
   color: var(--cream);
   background: transparent;
-  border: 1.5px solid #d9bf84;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
-  box-shadow: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   cursor: pointer;
 }
 .start-signin-btn:hover {
-  background: rgba(217, 191, 132, 0.14);
+  background: rgba(255, 255, 255, 0.13);
 }
 .start-hero {
   position: relative;
@@ -1137,8 +1140,8 @@ small {
   height: auto;
   pointer-events: none;
 }
-.start .pine-top { -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent); top: 0; width: min(28vw, 62vh); }
-.start .pine-bottom { -webkit-mask-image: linear-gradient(to top, #000 62%, transparent); mask-image: linear-gradient(to top, #000 62%, transparent); bottom: 0; top: auto; width: min(20vw, 36vh); }
+.start .pine-top { -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent); top: 0; width: min(25vw, 52vh); }
+.start .pine-bottom { -webkit-mask-image: linear-gradient(to top, #000 62%, transparent); mask-image: linear-gradient(to top, #000 62%, transparent); bottom: 0; top: auto; width: min(17vw, 28vh); }
 .start-ready {
   margin: 0;
   font-family: var(--display);
@@ -1213,23 +1216,29 @@ small {
 }
 .start-lead {
   margin: 0;
-  max-width: 30ch;
-  font-size: clamp(18px, 3vh, 26px);
-  line-height: 1.35;
-  color: #fff3dc;
+  max-width: 34ch;
+  font-family: 'Nunito Sans', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: clamp(16px, 2.7vh, 23px);
+  line-height: 1.45;
+  color: #f4ecdc;
 }
 .start-actions {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 16px;
-  margin-top: 4px;
+  display: grid;
+  gap: clamp(10px, 2vh, 18px);
+  width: min(100%, 460px);
+  margin-top: clamp(2px, 1vh, 10px);
 }
 .hero-btn {
   white-space: nowrap;
-  padding: clamp(10px, 1.8vh, 16px) clamp(24px, 2.6vw, 38px);
-  font-family: var(--display);
-  font-size: clamp(18px, 2.9vh, 24px);
-  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(46px, 7.4vh, 64px);
+  padding: 0 28px;
+  font-family: 'Nunito Sans', system-ui, sans-serif;
+  font-size: clamp(17px, 2.7vh, 23px);
+  font-weight: 600;
   color: #fff8ea;
   border-radius: 999px;
   cursor: pointer;
@@ -1239,28 +1248,31 @@ small {
   transform: translateY(-2px);
 }
 .hero-btn.red {
-  background: linear-gradient(180deg, #d81e45, #8e0f2a);
-  border: 1.5px solid #e9c46a;
-  box-shadow: 0 8px 24px rgba(200, 20, 60, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  background: linear-gradient(180deg, #e32a50 0%, #b01334 55%, #8a0e28 100%);
+  border: 1px solid rgba(255, 190, 200, 0.35);
+  box-shadow: 0 12px 30px rgba(190, 20, 55, 0.5), 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 .hero-btn.outline {
-  background: rgba(6, 13, 36, 0.55);
-  border: 1.5px solid #d9bf84;
-  box-shadow: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 .hero-btn.outline:hover {
-  background: rgba(217, 191, 132, 0.14);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.08));
 }
 .start-facts {
   margin: 0;
+  font-family: 'Nunito Sans', system-ui, sans-serif;
   font-size: clamp(15px, 2.3vh, 20px);
   color: #f1e6cf;
 }
 .start-how {
   padding: 0 0 2px;
-  font-family: var(--display);
+  font-family: 'Nunito Sans', system-ui, sans-serif;
   font-size: clamp(16px, 2.5vh, 21px);
-  font-weight: 500;
+  font-weight: 600;
   color: #f3d9a0;
   background: none;
   border: 0;
@@ -1300,8 +1312,8 @@ small {
   height: auto;
   pointer-events: none;
 }
-.start .pine-top { -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent); top: 0; width: min(28vw, 62vh); }
-.start .pine-bottom { -webkit-mask-image: linear-gradient(to top, #000 62%, transparent); mask-image: linear-gradient(to top, #000 62%, transparent); bottom: 0; top: auto; width: min(20vw, 36vh); }
+.start .pine-top { -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent); mask-image: linear-gradient(to bottom, #000 62%, transparent); top: 0; width: min(25vw, 52vh); }
+.start .pine-bottom { -webkit-mask-image: linear-gradient(to top, #000 62%, transparent); mask-image: linear-gradient(to top, #000 62%, transparent); bottom: 0; top: auto; width: min(17vw, 28vh); }
 .start-ready {
   margin: 0;
   font-family: var(--display);

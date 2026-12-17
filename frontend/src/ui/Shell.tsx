@@ -17,6 +17,7 @@ const NAV: NavItem[] = [
   { label: 'My groups', icon: '/art/nav/groups.png', path: '/groups', names: ['groups', 'group', 'exclusions', 'dashboard'], iw: 102 },
   { label: 'Start a group', icon: '/art/nav/start.png', path: '/create', names: ['create'], iw: 85 },
   { label: 'Join a group', icon: '/art/nav/join.png', path: '/join', names: ['join'], iw: 93 },
+  { label: 'Playground', icon: '/art/nav/play.png', path: '/playground', names: ['playground'], iw: 90 },
 ]
 
 /** A string of warm lights along the top of the arch, sagging between bulbs. They twinkle in turn. */

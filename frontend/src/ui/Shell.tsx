@@ -8,13 +8,15 @@ interface NavItem {
   icon: string
   path: string
   names: Route['name'][]
+  /** Width of the icon slot, so each label starts where the design puts it. */
+  iw: number
 }
 
 const NAV: NavItem[] = [
-  { label: 'Home', icon: '/art/nav/home.png', path: '', names: ['home'] },
-  { label: 'My groups', icon: '/art/nav/groups.png', path: '/groups', names: ['groups', 'group'] },
-  { label: 'Start a group', icon: '/art/nav/start.png', path: '/create', names: ['create'] },
-  { label: 'Join a group', icon: '/art/nav/join.png', path: '/join', names: ['join'] },
+  { label: 'Home', icon: '/art/nav/home.png', path: '', names: ['home'], iw: 103 },
+  { label: 'My groups', icon: '/art/nav/groups.png', path: '/groups', names: ['groups', 'group'], iw: 102 },
+  { label: 'Start a group', icon: '/art/nav/start.png', path: '/create', names: ['create'], iw: 85 },
+  { label: 'Join a group', icon: '/art/nav/join.png', path: '/join', names: ['join'], iw: 93 },
 ]
 
 /** A string of warm lights along the top of the arch, sagging between bulbs. They twinkle in turn. */
@@ -64,7 +66,7 @@ export function Sidebar({ route, showReveal = false }: { route: Route; showRevea
             return (
               <li key={item.label}>
                 <button type="button" className={active ? 'sb-item on' : 'sb-item'} aria-current={active ? 'page' : undefined} onClick={() => navigate(item.path)}>
-                  <span className="sb-icon" aria-hidden="true">
+                  <span className="sb-icon" aria-hidden="true" style={{ width: `calc(var(--u) * ${item.iw})` }}>
                     <img src={item.icon} alt="" />
                   </span>
                   <span className="sb-label">{item.label}</span>

@@ -42,7 +42,7 @@ function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' |
     case 'group':
       return groupState === 'DRAWN' || groupState === 'LOCKED' ? { src: ART.tree, position: '60% center', ratio: 0.62 } : { src: ART.wreath, ratio: 0.56 }
     case 'create':
-      return { src: groupMade ? ART.bells : ART.market }
+      return groupMade ? { src: ART.bells, ratio: 0.689 } : { src: ART.market, ratio: 0.634 }
     case 'join':
       return { src: ART.train }
     case 'reveal':

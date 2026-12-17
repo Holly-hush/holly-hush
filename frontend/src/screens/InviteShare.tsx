@@ -11,16 +11,16 @@ export interface GroupDetails {
 
 /** An invite link with ways to send it. Used after creating a group and when the host makes a new invite. */
 export function InviteShare({ code, details, children }: { code: string; details: GroupDetails; children?: React.ReactNode }) {
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<'link' | 'message' | null>(null)
   const link = inviteLink(window.location.origin, code)
   const message = inviteMessage({ groupName: details.name, budgetInr: details.budgetInr, exchangeDate: details.exchangeDate, link })
 
-  async function copy() {
+  async function copy(what: 'link' | 'message') {
     try {
-      await navigator.clipboard.writeText(link)
-      setCopied(true)
+      await navigator.clipboard.writeText(what === 'link' ? link : message)
+      setCopied(what)
     } catch {
-      setCopied(false)
+      setCopied(null)
     }
   }
 
@@ -34,11 +34,14 @@ export function InviteShare({ code, details, children }: { code: string; details
         <a className="button whatsapp" href={whatsappLink(message)} target="_blank" rel="noopener noreferrer">
           Share on WhatsApp
         </a>
-        <a className="button secondary" href={mailLink(`Secret Santa: ${details.name}`, message)}>
+        <a className="button secondary" href={mailLink(`🎅 Secret Santa: ${details.name}`, message)}>
           Open in my mail app
         </a>
-        <button type="button" className="secondary" onClick={copy}>
-          {copied ? 'Link copied' : 'Copy link'}
+        <button type="button" className="secondary" onClick={() => copy('message')}>
+          {copied === 'message' ? 'Message copied' : 'Copy the invitation'}
+        </button>
+        <button type="button" className="secondary" onClick={() => copy('link')}>
+          {copied === 'link' ? 'Link copied' : 'Copy link only'}
         </button>
       </div>
       {isLocalOrigin(window.location.origin) && (

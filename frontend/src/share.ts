@@ -4,6 +4,8 @@
  * the group's public details (name, budget, date), never any member's name, wishlist or match.
  */
 
+import { LIMITS } from '@holly-hush/shared'
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 export function formatRupees(amount: number): string {
@@ -25,11 +27,25 @@ export interface InviteDetails {
   link: string
 }
 
+/**
+ * The invitation, written to be fun to receive. WhatsApp turns *text* into bold. Only the group's public details go in
+ * (name, budget, date), never a member's name, wishlist or match.
+ */
 export function inviteMessage(d: InviteDetails): string {
   return [
-    `You are invited to a Secret Santa: "${d.groupName}".`,
-    `Budget ${formatRupees(d.budgetInr)}, gifts on ${formatDate(d.exchangeDate)}.`,
-    `Open this link to join (it works for 48 hours): ${d.link}`,
+    '🎅🎄 *You are invited to a Secret Santa!* 🎁',
+    '',
+    `*${d.groupName}* is drawing names, and you are on the list.`,
+    '',
+    `💰 Budget: ${formatRupees(d.budgetInr)}`,
+    `📅 Gifts on: ${formatDate(d.exchangeDate)}`,
+    '',
+    '🤫 Everyone gets only their own match. No one in the app can see who has whom, not even the host.',
+    '',
+    `👉 Open this link to join (it works for ${LIMITS.inviteValidHours} hours):`,
+    d.link,
+    '',
+    'Ho ho hush! ❄️',
   ].join('\n')
 }
 

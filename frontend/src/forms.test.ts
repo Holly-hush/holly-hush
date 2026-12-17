@@ -94,6 +94,9 @@ describe('sharing an invite', () => {
     expect(message).toContain('₹1,500')
     expect(message).toContain('25 December 2026')
     expect(message).toContain('Open this link')
+    expect(message).toContain('48 hours')
+    expect(message).toContain('🎅')
+    expect(message).toContain('*Family Christmas*')
     expect(message).toContain(details.link)
   })
 

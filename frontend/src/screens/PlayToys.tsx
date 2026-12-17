@@ -92,16 +92,26 @@ export function RouletteToy() {
         </span>
         <div className="pg-wheel" style={{ transform: `rotate(${turn}deg)` }} aria-hidden="true">
           {IDEAS.map((x, i) => (
-            <span key={x.key} className={`pg-seg seg-${i}`}>
-              {x.mark}
+            <span key={x.key} className={`pg-seg seg-${i}${pick === i ? ' win' : ''}`}>
+              <img src={x.img} alt="" />
             </span>
           ))}
           <span className="pg-axle" />
         </div>
       </div>
-      <p className="pg-result" role="status">
-        {idea ? idea.label : busy ? 'Spinning…' : 'Spin for an idea.'}
-      </p>
+      <div className={`pg-result${idea ? ' show' : ''}`} role="status">
+        {idea ? (
+          <>
+            <img src={idea.img} alt="" />
+            <div>
+              <strong>{idea.label}</strong>
+              <span>{idea.tip}</span>
+            </div>
+          </>
+        ) : (
+          <em>{busy ? 'Spinning…' : 'Spin for a gift idea.'}</em>
+        )}
+      </div>
       <button type="button" className="pg-red" onClick={spin} disabled={busy}>
         {pick === null ? 'Spin' : 'Spin again'}
       </button>

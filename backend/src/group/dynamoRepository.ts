@@ -183,7 +183,8 @@ export class DynamoGroupRepository implements GroupRepository {
     if (!update.includes('#version') && !condition.includes('#version')) delete names['#version']
 
     try {
-      const out = (await this.client.send(
+      // ReturnValues NONE: nothing comes back, so the Lambda never holds the assignment it just wrote.
+      await this.client.send(
         new UpdateCommand({
           TableName: this.tableName,
           Key: key,
@@ -191,17 +192,16 @@ export class DynamoGroupRepository implements GroupRepository {
           ConditionExpression: condition,
           ExpressionAttributeNames: names,
           ExpressionAttributeValues: values,
-          ReturnValues: 'UPDATED_NEW',
+          ReturnValues: 'NONE',
         }),
-      )) as { Attributes?: { state?: GroupState; version?: number } }
-      // Only the changed attributes come back, so read the two small fields we need.
-      const attrs = out.Attributes ?? {}
-      if (attrs.state !== undefined && attrs.version !== undefined) {
-        return { ok: true, state: attrs.state, version: attrs.version }
+      )
+      // The condition held, so the new state and version are known without reading them back.
+      if (change.kind === 'LATER_REVEAL') {
+        const fresh = await this.get(groupId) // this write does not bump the version
+        return fresh ? { ok: true, state: fresh.state, version: fresh.version } : { ok: false, reason: 'NOT_FOUND' }
       }
-      const fresh = await this.get(groupId)
-      if (!fresh) return { ok: false, reason: 'NOT_FOUND' }
-      return { ok: true, state: fresh.state, version: fresh.version }
+      const state: GroupState = change.kind === 'DRAW' ? 'DRAWN' : change.kind === 'FIRST_REVEAL' ? 'LOCKED' : 'OPEN'
+      return { ok: true, state, version: change.expectedVersion + 1 }
     } catch (err) {
       if (!isConditionFailure(err)) throw err
       // Nothing was written. Say whether the group exists at all.
@@ -211,20 +211,32 @@ export class DynamoGroupRepository implements GroupRepository {
   }
 
   async readRecipient(groupId: string, memberId: string): Promise<RevealedRecipient | null> {
-    // Project exactly ONE pairing: this member's own entry in the assignment map.
-    const out = (await this.client.send(
+    // Step 1: project exactly ONE pairing, this member's own entry in the assignment map.
+    const first = (await this.client.send(
       new GetCommand({
         TableName: this.tableName,
         Key: { pk: pkOf(groupId) },
         ConsistentRead: true,
-        ProjectionExpression: '#state, assignment.#giver, members',
+        ProjectionExpression: '#state, assignment.#giver',
         ExpressionAttributeNames: { '#state': 'state', '#giver': memberId },
       }),
-    )) as { Item?: { state?: GroupState; assignment?: Record<string, string>; members?: Record<string, StoredMemberItem> } }
-    const item = out.Item
-    if (!item || item.state !== 'LOCKED') return null
-    const recipientId = item.assignment?.[memberId]
-    const recipient = recipientId ? item.members?.[recipientId] : undefined
+    )) as { Item?: { state?: GroupState; assignment?: Record<string, string> } }
+    if (!first.Item || first.Item.state !== 'LOCKED') return null
+    const recipientId = first.Item.assignment?.[memberId]
+    if (!recipientId) return null
+
+    // Step 2: only the recipient's name and wishlist, not the whole members map.
+    // A LOCKED group never changes its roster, so the two reads agree.
+    const second = (await this.client.send(
+      new GetCommand({
+        TableName: this.tableName,
+        Key: { pk: pkOf(groupId) },
+        ConsistentRead: true,
+        ProjectionExpression: 'members.#recipient.displayName, members.#recipient.wishlist',
+        ExpressionAttributeNames: { '#recipient': recipientId },
+      }),
+    )) as { Item?: { members?: Record<string, Pick<StoredMemberItem, 'displayName' | 'wishlist'>> } }
+    const recipient = second.Item?.members?.[recipientId]
     if (!recipient) return null
     return { receiverName: recipient.displayName, wishlist: [...recipient.wishlist] }
   }

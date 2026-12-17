@@ -70,26 +70,34 @@ describe('DynamoGroupRepository requests', () => {
     expect(JSON.stringify(core)).not.toMatch(/assignment/)
   })
 
-  it('readRecipient projects exactly one pairing and returns nothing before LOCKED', async () => {
-    const rec = new Recorder(() => ({ Item: { state: 'DRAWN', assignment: { m1: 'm2' }, members: {} } }))
+  it('readRecipient asks for one pairing only, and stops before the second read until LOCKED', async () => {
+    const rec = new Recorder(() => ({ Item: { state: 'DRAWN', assignment: { m1: 'm2' } } }))
     const repo = new DynamoGroupRepository(rec, 'T')
     expect(await repo.readRecipient('g1', 'm1')).toBeNull()
+    expect(rec.sent).toHaveLength(1)
     const input = rec.sent[0]!.input
-    expect(input['ProjectionExpression']).toBe('#state, assignment.#giver, members')
+    expect(input['ProjectionExpression']).toBe('#state, assignment.#giver')
     expect(input['ExpressionAttributeNames']['#giver']).toBe('m1')
     expect(aliasesMatch(input)).toBe(true)
   })
 
-  it('readRecipient returns the recipient name and wishlist when LOCKED', async () => {
-    const item = {
-      state: 'LOCKED',
-      assignment: { m1: 'm2' },
-      members: { m2: { sub: 's', displayName: 'Riya', wishlist: ['mug'], revealed: false, matchUpdated: false, order: 1 } },
-    }
-    const out = await new DynamoGroupRepository(new Recorder(() => ({ Item: item })), 'T').readRecipient('g1', 'm1')
+  it('readRecipient returns the recipient name and wishlist when LOCKED, reading only that member', async () => {
+    let call = 0
+    const rec = new Recorder(() => {
+      call++
+      return call === 1
+        ? { Item: { state: 'LOCKED', assignment: { m1: 'm2' } } }
+        : { Item: { members: { m2: { displayName: 'Riya', wishlist: ['mug'] } } } }
+    })
+    const out = await new DynamoGroupRepository(rec, 'T').readRecipient('g1', 'm1')
     expect(out).toEqual({ receiverName: 'Riya', wishlist: ['mug'] })
+    expect(rec.sent).toHaveLength(2)
+    const second = rec.sent[1]!.input
+    expect(second['ProjectionExpression']).toBe('members.#recipient.displayName, members.#recipient.wishlist')
+    expect(second['ExpressionAttributeNames']['#recipient']).toBe('m2')
+    expect(second['ProjectionExpression']).not.toMatch(/assignment|sub/)
+    expect(aliasesMatch(second)).toBe(true)
   })
-
   const expectations = [
     { change: { kind: 'SET_EXCLUSIONS', expectedVersion: 4, blocks: [] } as const, version: true, state: ':open' },
     { change: { kind: 'DRAW', expectedVersion: 4, assignment: new Map([['m0', 'm1']]) } as const, version: true, state: ':open' },
@@ -99,11 +107,12 @@ describe('DynamoGroupRepository requests', () => {
 
   for (const { change, version, state } of expectations) {
     it(`${change.kind} is one conditional UpdateItem with valid aliases`, async () => {
-      const rec = new Recorder(() => ({ Attributes: { state: 'X', version: 9 } }))
+      const rec = new Recorder((name) => (name === GetCommand.name ? { Item: { state: 'LOCKED', version: 9, members: {}, blocks: [] } } : {}))
       await new DynamoGroupRepository(rec, 'T').commit('g1', change)
-      expect(rec.sent).toHaveLength(1)
+      expect(rec.sent[0]!.name).toBe(UpdateCommand.name)
       const { name, input } = rec.sent[0]!
       expect(name).toBe(UpdateCommand.name)
+      expect(input['ReturnValues']).toBe('NONE')
       expect(input['ConditionExpression']).toContain('attribute_exists(pk)')
       expect(input['ConditionExpression']).toContain(`#state = ${state}`)
       expect(input['ConditionExpression'].includes('#version = :expected')).toBe(version)
@@ -117,7 +126,7 @@ describe('DynamoGroupRepository requests', () => {
   }
 
   it('DRAW writes the assignment but the commit result carries only state and version', async () => {
-    const rec = new Recorder(() => ({ Attributes: { state: 'DRAWN', version: 5 } }))
+    const rec = new Recorder(() => ({}))
     const result = await new DynamoGroupRepository(rec, 'T').commit('g1', {
       kind: 'DRAW',
       expectedVersion: 4,
@@ -125,6 +134,7 @@ describe('DynamoGroupRepository requests', () => {
     })
     expect(result).toEqual({ ok: true, state: 'DRAWN', version: 5 })
     expect(rec.sent[0]!.input['ExpressionAttributeValues'][':assignment']).toEqual({ m0: 'm1' })
+    expect(rec.sent).toHaveLength(1) // no read-back of the group after the write
   })
 
   it('a failed condition writes nothing and reports STALE or NOT_FOUND', async () => {

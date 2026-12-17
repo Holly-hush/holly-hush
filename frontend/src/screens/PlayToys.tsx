@@ -1,0 +1,141 @@
+import { useRef, useState } from 'react'
+import { LIMITS } from '@holly-hush/shared'
+import { HollyFlourish } from '../ui/Ornaments.tsx'
+import { addWish, clampNote, IDEAS, NOTE_MAX, removeWish, spinTo, toggleWish, wishNotice, type Wish } from '../playToys.ts'
+
+function ToyHead({ title, id }: { title: string; id: string }) {
+  return (
+    <>
+      <h1 className="pg-toy-title">{title}</h1>
+      <HollyFlourish id={id} />
+    </>
+  )
+}
+
+/** A wishlist you can try. It lives only on this page. */
+export function WishlistToy() {
+  const [list, setList] = useState<Wish[]>([])
+  const [text, setText] = useState('')
+  const [notice, setNotice] = useState('')
+  const add = () => {
+    const r = addWish(list, text)
+    if (r.ok) {
+      setList(r.list)
+      setText('')
+      setNotice('')
+    } else setNotice(wishNotice(r.reason))
+  }
+  return (
+    <section className="pg-panel pg-paper-panel">
+      <ToyHead title="Build a wishlist" id="tw" />
+      <p className="pg-hint">Up to {LIMITS.wishlistItems.max} ideas. Tick them off as you like.</p>
+      <form
+        className="pg-addrow"
+        onSubmit={(e) => {
+          e.preventDefault()
+          add()
+        }}
+      >
+        <input value={text} maxLength={LIMITS.wishlistItemLength.max} onChange={(e) => setText(e.target.value)} placeholder="A gift idea" aria-label="A gift idea" />
+        <button type="submit" className="pg-red">
+          Add
+        </button>
+      </form>
+      <p className="pg-notice" role="status">
+        {notice}
+      </p>
+      <ul className="pg-wishes">
+        {list.map((w, i) => (
+          <li key={`${w.text}-${i}`} className={w.done ? 'done' : ''}>
+            <button type="button" className="pg-tick" role="checkbox" aria-checked={w.done} aria-label={`Tick ${w.text}`} onClick={() => setList(toggleWish(list, i))}>
+              {w.done ? '✓' : ''}
+            </button>
+            <span>{w.text}</span>
+            <button type="button" className="pg-x" aria-label={`Remove ${w.text}`} onClick={() => setList(removeWish(list, i))}>
+              ×
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** A wheel of gift ideas. */
+export function RouletteToy() {
+  const [turn, setTurn] = useState(0)
+  const [pick, setPick] = useState<number | null>(null)
+  const [busy, setBusy] = useState(false)
+  const timer = useRef<number | undefined>(undefined)
+  const spin = () => {
+    if (busy) return
+    const r = spinTo(Math.random, turn)
+    setBusy(true)
+    setPick(null)
+    setTurn(r.turn)
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(
+      () => {
+        setPick(r.index)
+        setBusy(false)
+      },
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 3200,
+    )
+  }
+  const idea = pick === null ? null : IDEAS[pick]
+  return (
+    <section className="pg-panel pg-roulette-panel">
+      <ToyHead title="Gift idea roulette" id="tr" />
+      <div className="pg-wheelbox">
+        <span className="pg-pointer" aria-hidden="true">
+          ▼
+        </span>
+        <div className="pg-wheel" style={{ transform: `rotate(${turn}deg)` }} aria-hidden="true">
+          {IDEAS.map((x, i) => (
+            <span key={x.key} className={`pg-seg seg-${i}`}>
+              {x.mark}
+            </span>
+          ))}
+          <span className="pg-axle" />
+        </div>
+      </div>
+      <p className="pg-result" role="status">
+        {idea ? idea.label : busy ? 'Spinning…' : 'Spin for an idea.'}
+      </p>
+      <button type="button" className="pg-red" onClick={spin} disabled={busy}>
+        {pick === null ? 'Spin' : 'Spin again'}
+      </button>
+    </section>
+  )
+}
+
+/** A card to write a note on. */
+export function NoteToy() {
+  const [text, setText] = useState('')
+  const [sealed, setSealed] = useState(false)
+  return (
+    <section className="pg-panel pg-paper-panel">
+      <ToyHead title="Write a gift note" id="tn" />
+      <div className={`pg-notecard${sealed ? ' sealed' : ''}`}>
+        {sealed ? (
+          <p className="pg-sealed-text">{text || 'Merry Christmas!'}</p>
+        ) : (
+          <textarea value={text} maxLength={NOTE_MAX} onChange={(e) => setText(clampNote(e.target.value))} placeholder="Dear friend, merry Christmas…" aria-label="Your note" rows={4} />
+        )}
+        <span className="pg-count">
+          {text.length}/{NOTE_MAX}
+        </span>
+      </div>
+      <div className="pg-actions">
+        <button type="button" className="pg-red" onClick={() => setSealed((v) => !v)}>
+          {sealed ? 'Edit note' : 'Seal it'}
+        </button>
+        {text && !sealed && (
+          <button type="button" className="pg-red pg-ghost" onClick={() => setText('')}>
+            Clear
+          </button>
+        )}
+      </div>
+    </section>
+  )
+}

@@ -11,7 +11,7 @@ import { Landing } from './screens/Landing.tsx'
 import { MyGroups } from './screens/MyGroups.tsx'
 import { SignIn } from './screens/SignIn.tsx'
 import { forgetGroupId, rememberedGroupId } from './storage.ts'
-import { Shell } from './ui/Shell.tsx'
+import { Shell, TopBar } from './ui/Shell.tsx'
 import { ART } from './ui/art.ts'
 import { Logo } from './ui/Logo.tsx'
 import { Sky } from './ui/Sky.tsx'
@@ -84,6 +84,15 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   else if (route.name === 'groups') screen = <MyGroups api={api} groupId={groupId} />
   else if (route.name === 'group' && groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} onState={setGroupState} />
   else screen = <Home notice={notice} hasGroup={groupId !== null} />
+
+  if (route.name === 'join') {
+    return (
+      <div className="shell-app bare">
+        <TopBar onSignOut={onSignOut} />
+        {screen}
+      </div>
+    )
+  }
 
   const art = artFor(route, groupMade, groupState)
   return (

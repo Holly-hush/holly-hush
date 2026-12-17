@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { navigate, type Route } from '../router.ts'
 import { Logo } from './Logo.tsx'
@@ -78,6 +78,33 @@ export function Art({ src, position = 'center' }: { src: string; position?: stri
   )
 }
 
+/** The blue header on every signed-in page: the logo, and an account menu. */
+export function TopBar({ onSignOut }: { onSignOut: () => void }) {
+  const go = (path: string) => (e: MouseEvent<HTMLButtonElement>) => {
+    e.currentTarget.closest('details')?.removeAttribute('open')
+    navigate(path)
+  }
+  return (
+    <header className="topbar">
+      <Logo onClick={() => navigate('')} />
+      <details className="account">
+        <summary>
+          <span className="account-face" aria-hidden="true">🦊</span>
+          <span>My account</span>
+          <span className="account-caret" aria-hidden="true">⌄</span>
+        </summary>
+        <div className="account-menu">
+          <button type="button" onClick={go('')}>🏡 Home</button>
+          <button type="button" onClick={go('/groups')}>🎄 My groups</button>
+          <button type="button" onClick={go('/create')}>🎁 Start a group</button>
+          <button type="button" onClick={go('/join')}>💌 Join a group</button>
+          <button type="button" className="out" onClick={onSignOut}>Sign out</button>
+        </div>
+      </details>
+    </header>
+  )
+}
+
 /** Header, fixed sidebar, art and a scrolling page. The sidebar and header never scroll. */
 export function Shell({
   route,
@@ -96,12 +123,7 @@ export function Shell({
 }) {
   return (
     <div className="shell-app">
-      <header className="topbar">
-        <Logo onClick={() => navigate('')} />
-        <button type="button" className="signout" onClick={onSignOut}>
-          Sign out
-        </button>
-      </header>
+      <TopBar onSignOut={onSignOut} />
       <Sidebar route={route} showReveal={showReveal} />
       <div className="stage">
         <Art src={art} position={artPosition} />

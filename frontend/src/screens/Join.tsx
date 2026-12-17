@@ -5,7 +5,6 @@ import type { Api } from '../api/client.ts'
 import { formatInviteInput, isCompleteInvite } from '../invite.ts'
 import { clearInviteFromAddress } from '../router.ts'
 import { rememberGroupId } from '../storage.ts'
-import { Paper } from '../ui/Paper.tsx'
 
 /** Join a group with an invite code. A link with the code in it fills the box in. */
 export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: string; onJoined: (groupId: string) => void }) {
@@ -39,46 +38,44 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
     }
   }
 
+  // The ticket, its title, labels and button face are part of the picture, exactly as designed. The fields and
+  // the button are real controls laid over their drawn places, and they carry their own names for screen readers.
   return (
-    <div className="ticket-wrap">
-      <Paper variant="ticket">
-        <h1 className="paper-title">{typeCode ? 'Join a group' : 'You are invited'}</h1>
-        <div className="paper-rule" aria-hidden="true">
-          <i>❄</i>
-        </div>
-        {!typeCode && <p className="paper-note">Pick the name the others will see, then join. You came here with an invite link.</p>}
+    <div className="joinpage">
+      <div className="join-fit">
+        <img className="join-art" src="/art/join-scene.webp" alt="" />
+        <h1 className="sr-only">{typeCode ? 'Join a group' : 'You are invited'}</h1>
         <form onSubmit={submit} noValidate>
-          {typeCode && (
-            <label>
-              Invite code
-              <input
-                value={code}
-                onChange={(e) => setCode(formatInviteInput(e.target.value))}
-                placeholder="XXXX-XXXX-XXXX"
-                autoCapitalize="characters"
-                autoComplete="off"
-                spellCheck={false}
-                required
-              />
-            </label>
-          )}
-          <label>
-            Your name
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={LIMITS.displayNameLength.max} autoComplete="given-name" required />
-          </label>
-          {error && (
-            <p className="message error" role="alert">
-              {error}
+          <input
+            className="join-field code"
+            aria-label="Invite code"
+            value={code}
+            onChange={(e) => setCode(formatInviteInput(e.target.value))}
+            readOnly={!typeCode}
+            placeholder="XXXX-XXXX-XXXX"
+            autoCapitalize="characters"
+            autoComplete="off"
+            spellCheck={false}
+            required
+          />
+          <input
+            className="join-field name"
+            aria-label="Your name, as the others will see it"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={LIMITS.displayNameLength.max}
+            autoComplete="given-name"
+            autoFocus={!typeCode}
+            required
+          />
+          <button type="submit" className="join-go" disabled={busy} aria-label={busy ? 'Joining' : 'Join group'} />
+          {(error || busy) && (
+            <p className={error ? 'join-msg error' : 'join-msg'} role={error ? 'alert' : 'status'}>
+              {error ?? 'Joining…'}
             </p>
           )}
-          <button type="submit" className="paper-btn" disabled={busy}>
-            <span aria-hidden="true" className="leaf">❧</span>
-            {busy ? 'Joining…' : 'Join group'}
-            <span aria-hidden="true" className="leaf flip">❧</span>
-          </button>
         </form>
-        <p className="paper-brand">North Pole Express</p>
-      </Paper>
+      </div>
     </div>
   )
 }

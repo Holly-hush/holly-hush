@@ -7427,3 +7427,89 @@ button.float-back:hover:not(:disabled) .leaf {
   opacity: 0.9;
 }
 
+
+/* Stress it: drop people out one by one and see counts and checks each time. Counts only, never pairings. */
+.td-stress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  margin: calc(var(--u) * 16) 0 calc(var(--u) * 6);
+}
+.td-stressbtn {
+  min-height: 0;
+  height: calc(var(--u) * 50);
+  padding: 0 calc(var(--u) * 34);
+  font-family: var(--display);
+  font-style: italic;
+  font-size: calc(var(--u) * 28);
+  font-weight: 500;
+  color: #fbf3e2;
+  background: linear-gradient(180deg, #c4162f, #7b0d1f);
+  border: max(1px, calc(var(--u) * 2)) solid rgba(240, 206, 140, 0.9);
+  border-radius: 999px;
+  box-shadow: none;
+}
+.td-stressbtn:disabled {
+  background: rgba(90, 94, 104, 0.6);
+  border-color: rgba(150, 154, 166, 0.7);
+  color: #b9bcc6;
+  opacity: 1;
+}
+.td-stresshelp {
+  margin: 0;
+  text-align: center;
+  font-family: var(--body);
+  font-size: calc(var(--u) * 22);
+  color: #efe3c8;
+}
+.td-stressreport {
+  margin: calc(var(--u) * 12) 0 0;
+  padding: calc(var(--u) * 14) calc(var(--u) * 22);
+  background: rgba(8, 16, 38, 0.7);
+  border: max(1px, calc(var(--u) * 1.5)) solid rgba(240, 206, 140, 0.5);
+  border-radius: calc(var(--u) * 14);
+}
+.td-stressreport h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: calc(var(--u) * 30);
+  color: #fbf3e2;
+}
+.td-stresssum,
+.td-stressstop {
+  margin: calc(var(--u) * 6) 0 0;
+  font-family: var(--body);
+  font-size: calc(var(--u) * 24);
+  color: #fbf0de;
+}
+.td-stresssteps {
+  display: grid;
+  gap: calc(var(--u) * 4);
+  margin: calc(var(--u) * 10) 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: calc(var(--u) * 260);
+  overflow-y: auto;
+}
+.td-stresssteps li {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 12);
+  font-family: var(--body);
+  font-size: calc(var(--u) * 24);
+  color: #fbf3e2;
+}
+.td-stresssteps li > span:first-child {
+  color: #8be8a8;
+}
+.td-stresssteps li.bad > span:first-child {
+  color: #ff8a98;
+}
+.td-stepname {
+  flex: 1;
+}
+.td-stepcount {
+  color: #efe3c8;
+  white-space: nowrap;
+}

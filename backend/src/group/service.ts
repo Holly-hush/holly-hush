@@ -1,10 +1,12 @@
 import {
   LIMITS,
+  checkInvariants,
   cryptoRandomInt,
   draw as solveDraw,
   repair as solveRepair,
   type Block,
   type DrawResponse,
+  type IntegrityResponse,
   type RandomInt,
   type RemoveMemberResponse,
   type RevealResponse,
@@ -185,4 +187,33 @@ export async function removeGroupMember(
   return outcome.repair
     ? { removed: true, repair: { changed: outcome.repair.changed, preserved: outcome.repair.preserved }, version: outcome.version }
     : { removed: true, version: outcome.version }
+}
+/**
+ * Lets any member see that the draw is valid, without seeing who got whom. The stored draw is checked inside the repository
+ * and only four flags and two counts come out. Nothing is written: no version or state changes.
+ */
+export async function checkDraw(deps: Deps, claims: Claims, groupId: string): Promise<IntegrityResponse> {
+  const sub = subFromClaims(claims)
+  const group = await load(deps.repo, groupId)
+  requireMember(group, sub)
+  if (group.state === 'OPEN') throw new ServiceError('WRONG_STATE')
+
+  const answer = await deps.repo.inspectDraw<IntegrityResponse | null>(groupId, (view) => {
+    if (view.state === 'OPEN') return null
+    const report = checkInvariants({ members: view.members, blocked: view.blocked, assignment: view.assignment })
+    return {
+      state: view.state,
+      ok: report.ok,
+      checks: {
+        everyoneGivesOnce: report.everyoneGivesOnce,
+        everyoneReceivesOnce: report.everyoneReceivesOnce,
+        noSelfPair: report.noSelfPair,
+        noBlockedPair: report.noBlockedPair,
+      },
+      memberCount: report.memberCount,
+      assignmentCount: report.assignmentCount,
+    }
+  })
+  if (!answer) throw new Error('drawn group has no assignment')
+  return answer
 }

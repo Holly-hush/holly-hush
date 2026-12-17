@@ -7730,5 +7730,5 @@ button.float-back:hover:not(:disabled) .leaf {
   background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.85) 55%, rgba(255, 255, 255, 0) 100%);
   filter: none;
   box-shadow: 0 0 calc(var(--u) * 6) rgba(255, 255, 255, 0.55);
-  transform: scale(2.4);
+  transform: scale(2.3);
 }

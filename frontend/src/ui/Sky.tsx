@@ -9,13 +9,15 @@ const STARS = Array.from({ length: 70 }, (_, i) => ({
   delay: -((i * 17) % 40) / 10,
 }))
 
-const FLAKES = Array.from({ length: 46 }, (_, i) => ({
-  left: (i * 37 + 11) % 100,
-  size: 3 + ((i * 7) % 5),
-  duration: 11 + ((i * 13) % 13),
-  delay: -((i * 17) % 23),
-  drift: ((i * 11) % 60) - 30,
-  opacity: 0.35 + ((i * 3) % 5) / 10,
+/** Golden-ratio steps spread the flakes evenly across the width and through time, so none line up in a column. */
+const frac = (n: number, k: number) => (n * k) % 1
+const FLAKES = Array.from({ length: 64 }, (_, i) => ({
+  left: frac(i + 1, 0.618034) * 100,
+  size: 3 + Math.round(frac(i + 1, 0.754877) * 3),
+  duration: 14 + frac(i + 1, 0.569840) * 14,
+  delay: -frac(i + 1, 0.324717) * 28,
+  drift: (frac(i + 1, 0.465571) - 0.5) * 90,
+  opacity: 0.5 + frac(i + 1, 0.879385) * 0.45,
 }))
 
 /** Falling snow. Decorative only. */

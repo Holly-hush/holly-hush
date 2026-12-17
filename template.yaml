@@ -112,6 +112,12 @@ Resources:
             ApiId: !Ref Api
             Path: /groups/{groupId}/reveal
             Method: POST
+        RemoveMember:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /groups/{groupId}/members/{memberId}/remove
+            Method: POST
 
 Outputs:
   ApiUrl:

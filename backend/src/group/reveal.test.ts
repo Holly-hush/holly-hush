@@ -123,6 +123,7 @@ describe('revealRecipient', () => {
     const racing: GroupRepository = {
       create: (g) => repo.create(g),
       get: (id) => repo.get(id),
+      removeMember: (id, req) => repo.removeMember(id, req),
       readRecipient: (id, m) => repo.readRecipient(id, m),
       commit: async (id, change: GroupChange): Promise<CommitResult> => {
         if (change.kind === 'FIRST_REVEAL' && !injected) {
@@ -143,6 +144,7 @@ describe('revealRecipient', () => {
     const racing: GroupRepository = {
       create: (g) => repo.create(g),
       get: (id) => repo.get(id),
+      removeMember: (id, req) => repo.removeMember(id, req),
       readRecipient: (id, m) => repo.readRecipient(id, m),
       commit: async (id, change) => {
         if (change.kind === 'FIRST_REVEAL') {

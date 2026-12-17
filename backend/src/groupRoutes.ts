@@ -1,5 +1,5 @@
 import { ServiceError, toErrorResponse } from './errors.ts'
-import { drawGroup, revealRecipient, setExclusions, type Claims, type Deps } from './group/service.ts'
+import { drawGroup, removeGroupMember, revealRecipient, setExclusions, type Claims, type Deps } from './group/service.ts'
 
 /** The parts of an HTTP API (payload 2.0) event these routes read. */
 export interface GroupRouteEvent {
@@ -23,6 +23,7 @@ const GROUP_ID = '[A-Za-z0-9_-]{1,64}'
 const EXCLUSIONS = new RegExp(`^/groups/(${GROUP_ID})/exclusions$`)
 const DRAW = new RegExp(`^/groups/(${GROUP_ID})/draw$`)
 const REVEAL = new RegExp(`^/groups/(${GROUP_ID})/reveal$`)
+const REMOVE = new RegExp(`^/groups/(${GROUP_ID})/members/(${GROUP_ID})/remove$`)
 
 function parseBody(event: GroupRouteEvent): Record<string, unknown> {
   const raw = event.body
@@ -51,7 +52,8 @@ export async function handleGroupRoute(event: GroupRouteEvent, getDeps: () => De
   const exclusions = method === 'PUT' ? EXCLUSIONS.exec(path) : null
   const draw = method === 'POST' ? DRAW.exec(path) : null
   const reveal = method === 'POST' ? REVEAL.exec(path) : null
-  if (!exclusions && !draw && !reveal) return null
+  const remove = method === 'POST' ? REMOVE.exec(path) : null
+  if (!exclusions && !draw && !reveal && !remove) return null
 
   try {
     const body = parseBody(event)
@@ -64,6 +66,12 @@ export async function handleGroupRoute(event: GroupRouteEvent, getDeps: () => De
     }
     if (draw) {
       const out = await drawGroup(getDeps(), claims, draw[1] as string, { expectedVersion: body['expectedVersion'] })
+      return { statusCode: 200, body: out }
+    }
+    if (remove) {
+      const out = await removeGroupMember(getDeps(), claims, remove[1] as string, remove[2] as string, {
+        expectedVersion: body['expectedVersion'],
+      })
       return { statusCode: 200, body: out }
     }
     const out = await revealRecipient(getDeps(), claims, (reveal as RegExpExecArray)[1] as string, {

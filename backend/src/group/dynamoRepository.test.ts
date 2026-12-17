@@ -2,6 +2,7 @@ import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb'
 import { GetCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
 import { describe, expect, it } from 'vitest'
 import { DynamoGroupRepository, type Sender } from './dynamoRepository.ts'
+import { repair } from '@holly-hush/shared'
 import { openGroup } from './testkit.ts'
 
 /**
@@ -158,3 +159,87 @@ describe('DynamoGroupRepository requests', () => {
     await expect(new DynamoGroupRepository(rec, 'T').commit('g1', { kind: 'LATER_REVEAL', memberId: 'm1' })).rejects.toThrow('throttled')
   })
 })
+
+describe('DynamoGroupRepository.removeMember requests', () => {
+  const members = ['m0', 'm1', 'm2', 'm3']
+  const runRepair = (leaver: string) => (assignment: ReadonlyMap<string, string>) =>
+    repair({ assignment, members, blocked: [], leaver })
+  const item = (state: string, extra: Record<string, unknown> = {}) => ({
+    Item: { state, version: 5, blocks: [{ memberAId: 'm1', memberBId: 'm2' }, { memberAId: 'm0', memberBId: 'm3' }], ...extra },
+  })
+
+  it('OPEN: reads without the assignment, then one conditional write that removes the member and their blocks', async () => {
+    const rec = new Recorder((name) => (name === GetCommand.name ? item('OPEN') : {}))
+    const out = await new DynamoGroupRepository(rec, 'T').removeMember('g1', {
+      memberId: 'm1', expectedVersion: 5, state: 'OPEN', repair: () => { throw new Error('must not run in OPEN') },
+    })
+    expect(out).toEqual({ ok: true, version: 6 })
+    expect(rec.sent).toHaveLength(2)
+    expect(rec.sent[0]!.input['ProjectionExpression']).not.toMatch(/assignment/)
+    const update = rec.sent[1]!.input
+    expect(update['UpdateExpression']).toBe('SET blocks = :blocks, #version = :next REMOVE members.#leaver')
+    expect(update['ExpressionAttributeValues'][':blocks']).toEqual([{ memberAId: 'm0', memberBId: 'm3' }])
+    expect(update['ConditionExpression']).toContain('#version = :expected')
+    expect(update['ConditionExpression']).toContain('#state = :state')
+    expect(update['ConditionExpression']).toContain('attribute_exists(members.#leaver)')
+    expect(update['ReturnValues']).toBe('NONE')
+    expect(aliasesMatch(update)).toBe(true)
+  })
+
+  it('DRAWN: repairs inside the one write, flags the affected people, and returns counts only', async () => {
+    const assignment = { m0: 'm1', m1: 'm2', m2: 'm3', m3: 'm0' }
+    const rec = new Recorder((name) => (name === GetCommand.name ? item('DRAWN', { assignment, blocks: [] }) : {}))
+    const out = await new DynamicRepo(rec).run(runRepair('m1'))
+    expect(out).toEqual({ ok: true, version: 6, repair: { changed: 1, preserved: 2 } })
+    expect(Object.keys(out)).not.toContain('assignment')
+    expect(rec.sent[0]!.input['ProjectionExpression']).toContain('assignment')
+    const update = rec.sent[1]!.input
+    expect(update['UpdateExpression']).toContain('assignment = :assignment')
+    expect(update['UpdateExpression']).toContain('members.#a0.matchUpdated = :yes')
+    expect(update['UpdateExpression']).toMatch(/REMOVE members\.#leaver$/)
+    expect(update['ExpressionAttributeValues'][':assignment']).toEqual({ m0: 'm2', m2: 'm3', m3: 'm0' })
+    expect(aliasesMatch(update)).toBe(true)
+  })
+
+  it('a version or state mismatch on the read writes nothing', async () => {
+    const stale = new Recorder(() => item('OPEN'))
+    expect(await new DynamoGroupRepository(stale, 'T').removeMember('g1', { memberId: 'm1', expectedVersion: 4, state: 'OPEN', repair: () => { throw new Error('x') } })).toEqual({ ok: false, reason: 'STALE' })
+    expect(stale.sent).toHaveLength(1)
+    const wrongState = new Recorder(() => item('LOCKED'))
+    expect(await new DynamoGroupRepository(wrongState, 'T').removeMember('g1', { memberId: 'm1', expectedVersion: 5, state: 'DRAWN', repair: () => { throw new Error('x') } })).toEqual({ ok: false, reason: 'STALE' })
+    expect(wrongState.sent).toHaveLength(1)
+  })
+
+  it('a failed condition on the write is STALE; a repair that cannot be done sends no write at all', async () => {
+    const racing = new Recorder((name) => {
+      if (name === UpdateCommand.name) throw conditionFailed()
+      return item('OPEN')
+    })
+    expect(await new DynamoGroupRepository(racing, 'T').removeMember('g1', { memberId: 'm1', expectedVersion: 5, state: 'OPEN', repair: () => { throw new Error('x') } })).toEqual({ ok: false, reason: 'STALE' })
+
+    const blocksAll = [{ memberAId: 'm0', memberBId: 'm2' }, { memberAId: 'm0', memberBId: 'm3' }]
+    const rec = new Recorder(() => item('DRAWN', { assignment: { m0: 'm1', m1: 'm0', m2: 'm3', m3: 'm2' }, blocks: blocksAll }))
+    const out = await new DynamoGroupRepository(rec, 'T').removeMember('g1', {
+      memberId: 'm1', expectedVersion: 5, state: 'DRAWN',
+      repair: (a) => repair({ assignment: a, members, blocked: [['m0', 'm2'], ['m0', 'm3']], leaver: 'm1' }),
+    })
+    expect(out).toEqual({ ok: false, reason: 'REPAIR_IMPOSSIBLE' })
+    expect(rec.sent).toHaveLength(1)
+  })
+
+  it('a missing group is NOT_FOUND', async () => {
+    const rec = new Recorder(() => ({}))
+    expect(await new DynamoGroupRepository(rec, 'T').removeMember('g1', { memberId: 'm1', expectedVersion: 5, state: 'OPEN', repair: () => { throw new Error('x') } })).toEqual({ ok: false, reason: 'NOT_FOUND' })
+  })
+})
+
+/** Small helper so the DRAWN test reads clearly. */
+class DynamicRepo {
+  private readonly repo: DynamoGroupRepository
+  constructor(client: Sender) {
+    this.repo = new DynamoGroupRepository(client, 'T')
+  }
+  run(repairFn: (a: ReadonlyMap<string, string>) => ReturnType<typeof repair>) {
+    return this.repo.removeMember('g1', { memberId: 'm1', expectedVersion: 5, state: 'DRAWN', repair: repairFn })
+  }
+}

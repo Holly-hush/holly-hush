@@ -6,6 +6,8 @@ import type {
   GroupChange,
   GroupCore,
   GroupRepository,
+  RemoveOutcome,
+  RemoveRequest,
   RevealedRecipient,
   StoredMember,
 } from './types.ts'
@@ -208,6 +210,73 @@ export class DynamoGroupRepository implements GroupRepository {
       const exists = await this.get(groupId)
       return { ok: false, reason: exists ? 'STALE' : 'NOT_FOUND' }
     }
+  }
+
+  async removeMember(groupId: string, request: RemoveRequest): Promise<RemoveOutcome> {
+    // Read what the repair needs. The assignment is read ONLY for a DRAWN group, handed to the
+    // repair function, and never returned. The write below is conditional on the same version.
+    const drawn = request.state === 'DRAWN'
+    const read = (await this.client.send(
+      new GetCommand({
+        TableName: this.tableName,
+        Key: { pk: pkOf(groupId) },
+        ConsistentRead: true,
+        ProjectionExpression: drawn ? '#state, #version, blocks, assignment' : '#state, #version, blocks',
+        ExpressionAttributeNames: { '#state': 'state', '#version': 'version' },
+      }),
+    )) as { Item?: { state: GroupState; version: number; blocks: { memberAId: string; memberBId: string }[]; assignment?: Record<string, string> } }
+    const item = read.Item
+    if (!item) return { ok: false, reason: 'NOT_FOUND' }
+    if (item.version !== request.expectedVersion || item.state !== request.state) return { ok: false, reason: 'STALE' }
+
+    const blocks = item.blocks.filter((b) => b.memberAId !== request.memberId && b.memberBId !== request.memberId)
+    const names: Record<string, string> = { '#state': 'state', '#version': 'version', '#leaver': request.memberId }
+    const values: Record<string, unknown> = {
+      ':blocks': blocks,
+      ':expected': request.expectedVersion,
+      ':next': request.expectedVersion + 1,
+      ':state': request.state,
+    }
+    const sets = ['blocks = :blocks', '#version = :next']
+    let counts: { changed: number; preserved: number } | undefined
+
+    if (drawn) {
+      if (!item.assignment) throw new Error('drawn group has no assignment')
+      const result = request.repair(new Map(Object.entries(item.assignment)))
+      if (!result.ok) {
+        if (result.reason === 'TOO_FEW_MEMBERS') return { ok: false, reason: 'TOO_FEW_MEMBERS' }
+        if (result.reason === 'CANNOT_REPAIR') return { ok: false, reason: 'REPAIR_IMPOSSIBLE' }
+        throw new Error('stored draw failed repair validation')
+      }
+      sets.push('assignment = :assignment')
+      values[':assignment'] = Object.fromEntries(result.assignment)
+      values[':yes'] = true
+      result.affectedMemberIds.forEach((id, i) => {
+        names[`#a${i}`] = id
+        sets.push(`members.#a${i}.matchUpdated = :yes`)
+      })
+      counts = { changed: result.changed, preserved: result.preserved }
+    }
+
+    try {
+      await this.client.send(
+        new UpdateCommand({
+          TableName: this.tableName,
+          Key: { pk: pkOf(groupId) },
+          UpdateExpression: `SET ${sets.join(', ')} REMOVE members.#leaver`,
+          ConditionExpression: 'attribute_exists(pk) AND #version = :expected AND #state = :state AND attribute_exists(members.#leaver)',
+          ExpressionAttributeNames: names,
+          ExpressionAttributeValues: values,
+          ReturnValues: 'NONE',
+        }),
+      )
+    } catch (err) {
+      if (!isConditionFailure(err)) throw err
+      return { ok: false, reason: 'STALE' }
+    }
+    return counts
+      ? { ok: true, version: request.expectedVersion + 1, repair: counts }
+      : { ok: true, version: request.expectedVersion + 1 }
   }
 
   async readRecipient(groupId: string, memberId: string): Promise<RevealedRecipient | null> {

@@ -135,6 +135,7 @@ describe('group routes through the handler', () => {
           throw new Error('secret m1 gives to m2')
         },
         commit: async () => ({ ok: false, reason: 'STALE' }),
+        removeMember: async () => ({ ok: false, reason: 'STALE' }),
         readRecipient: async () => null,
       },
     }
@@ -152,5 +153,31 @@ describe('group routes through the handler', () => {
     ])
     expect([a.status, b.status].sort()).toEqual([200, 409])
     expect((await repo.get('g1'))?.version).toBe(5)
+  })
+})
+
+describe('remove route through the handler', () => {
+  it('a drawn group: the host removes a member, only counts come back, and wrong methods are not served', async () => {
+    const { call } = await world(6)
+    await call('POST', '/groups/g1/draw', 'sub-0', { expectedVersion: 4 })
+    const res = await call('POST', '/groups/g1/members/m3/remove', 'sub-0', { expectedVersion: 5 })
+    expect(res.status).toBe(200)
+    expect(Object.keys(res.json).sort()).toEqual(['removed', 'repair', 'version'])
+    expect(res.text).not.toMatch(/m\d|sub-/)
+    expect((await call('GET', '/groups/g1/members/m3/remove', 'sub-0')).status).toBe(404)
+    expect((await call('POST', '/groups/g1/members//remove', 'sub-0', { expectedVersion: 5 })).status).toBe(404)
+    expect((await call('POST', '/groups/g1/members/m4/remove', null, { expectedVersion: 6 })).status).toBe(401)
+  })
+
+  it('maps the removal errors to the contract statuses', async () => {
+    const { call } = await world(5)
+    expect((await call('POST', '/groups/g1/members/m0/remove', 'sub-0', { expectedVersion: 4 })).json['error']).toBe('HOST_CANNOT_LEAVE')
+    expect((await call('POST', '/groups/g1/members/m2/remove', 'sub-3', { expectedVersion: 4 })).status).toBe(403)
+    expect((await call('POST', '/groups/g1/members/zzz/remove', 'sub-0', { expectedVersion: 4 })).status).toBe(404)
+    await call('POST', '/groups/g1/draw', 'sub-0', { expectedVersion: 4 })
+    await call('POST', '/groups/g1/reveal', 'sub-1', { confirmLock: true })
+    const locked = await call('POST', '/groups/g1/members/m2/remove', 'sub-0', { expectedVersion: 5 })
+    expect(locked.status).toBe(409)
+    expect(locked.json['error']).toBe('LOCKED')
   })
 })

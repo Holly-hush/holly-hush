@@ -1,4 +1,4 @@
-import type { Assignment, Block, GroupState } from '@holly-hush/shared'
+import type { Assignment, Block, GroupState, RepairResult } from '@holly-hush/shared'
 
 /**
  * Internal records. None of these is ever returned by a route as is:
@@ -52,6 +52,28 @@ export type CommitResult =
   | { ok: true; state: GroupState; version: number }
   | { ok: false; reason: 'NOT_FOUND' | 'STALE' }
 
+/**
+ * Removes one member in ONE conditional write that also repairs the draw.
+ * `repair` is handed the stored assignment (only when the group is DRAWN) so it
+ * can compute the new one; the map never leaves the repository, and nothing
+ * here returns it. `state` must match, or nothing is written.
+ */
+export interface RemoveRequest {
+  memberId: string
+  expectedVersion: number
+  state: 'OPEN' | 'DRAWN'
+  repair: (assignment: Assignment) => RepairResult
+}
+
+export type RemoveOutcome =
+  | {
+      ok: true
+      version: number
+      /** Counts only. Present only when a repair ran (state DRAWN). */
+      repair?: { changed: number; preserved: number }
+    }
+  | { ok: false; reason: 'NOT_FOUND' | 'STALE' | 'TOO_FEW_MEMBERS' | 'REPAIR_IMPOSSIBLE' }
+
 export interface GroupRepository {
   /** Fails if the group id already exists. */
   create(group: GroupCore): Promise<void>
@@ -59,6 +81,12 @@ export interface GroupRepository {
   get(groupId: string): Promise<GroupCore | null>
   /** One atomic, conditional write. `STALE` means the version or state condition failed and nothing was written. */
   commit(groupId: string, change: GroupChange): Promise<CommitResult>
+  /**
+   * Removes a member and, when DRAWN, repairs the draw, as one conditional write on
+   * `version` and `state`. The member's blocks go with them. Bumps `version` once.
+   * If the repair cannot be done, nothing is written.
+   */
+  removeMember(groupId: string, request: RemoveRequest): Promise<RemoveOutcome>
   /**
    * The recipient of ONE member, and only once the group is LOCKED.
    * There is no way to read more than one pairing.

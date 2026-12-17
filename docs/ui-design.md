@@ -1,6 +1,6 @@
 # Holly Hush: look and feel
 
-Written 2026-12-17. The screens follow `docs/ui-plan.md`; this file is only about how they look. All of it lives in `frontend/src/styles.css`, so changing the look is a one-file change.
+Written 2026-12-17. This file is only about how the screens look. All of it lives in `frontend/src/styles.css`, so changing the look is a one-file change.
 
 ## What we borrowed, and from where
 

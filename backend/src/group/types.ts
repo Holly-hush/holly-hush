@@ -80,6 +80,17 @@ export type RemoveOutcome =
     }
   | { ok: false; reason: 'NOT_FOUND' | 'STALE' | 'TOO_FEW_MEMBERS' | 'REPAIR_IMPOSSIBLE' }
 
+/**
+ * What the integrity check sees: the roster, the blocks and the stored assignment, read together so they agree.
+ * It exists only inside the callback handed to `inspectDraw`. The callback returns flags and counts; the map never leaves.
+ */
+export interface DrawView {
+  state: GroupState
+  members: readonly string[]
+  blocked: readonly (readonly [string, string])[]
+  assignment: Assignment
+}
+
 /** The lookup item that lets `POST /join` find a group from a code alone. Only the hash is stored. */
 export interface InviteRecord {
   inviteHash: string
@@ -115,4 +126,9 @@ export interface GroupRepository {
    * There is no way to read more than one pairing.
    */
   readRecipient(groupId: string, memberId: string): Promise<RevealedRecipient | null>
+  /**
+   * Runs `inspect` on the stored draw (state, roster, blocks and assignment from ONE read) and returns what it returns.
+   * `inspect` must return flags and counts only. Null when the group is missing or has no assignment.
+   */
+  inspectDraw<T>(groupId: string, inspect: (view: DrawView) => T): Promise<T | null>
 }

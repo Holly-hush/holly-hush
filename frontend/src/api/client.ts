@@ -12,7 +12,8 @@ export interface Api {
   join(request: JoinRequest): Promise<JoinResponse>
 }
 
-type Token = () => Promise<string | null>
+/** Gives the id token. With `renew` true it must fetch a fresh one (the old one was just refused). */
+type Token = (renew?: boolean) => Promise<string | null>
 
 export async function request<T>(
   config: AppConfig,
@@ -22,31 +23,37 @@ export async function request<T>(
   path: string,
   body?: unknown,
 ): Promise<T> {
-  const token = await getToken()
-  if (!token) {
-    onSignedOut()
-    throw new ApiError(401, 'UNAUTHENTICATED')
-  }
-  let res: Response
-  try {
-    res = await fetch(`${config.apiUrl}${path}`, {
-      method,
-      headers: {
-        authorization: `Bearer ${token}`,
-        ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
-      },
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-    })
-  } catch {
-    throw new ApiError(0, 'NETWORK')
-  }
+  let res: Response | undefined
   let json: unknown = null
-  try {
-    json = await res.json()
-  } catch {
-    // an empty or non-JSON body
+  // A 401 is retried once with a renewed token (the gateway refused it before our code ran, so nothing
+  // was changed and a retry is safe). A second 401, or no token at all, means signed out.
+  for (const renew of [false, true]) {
+    const token = await getToken(renew)
+    if (!token) {
+      onSignedOut()
+      throw new ApiError(401, 'UNAUTHENTICATED')
+    }
+    try {
+      res = await fetch(`${config.apiUrl}${path}`, {
+        method,
+        headers: {
+          authorization: `Bearer ${token}`,
+          ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+        },
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      })
+    } catch {
+      throw new ApiError(0, 'NETWORK')
+    }
+    json = null
+    try {
+      json = await res.json()
+    } catch {
+      // an empty or non-JSON body
+    }
+    if (res.status !== 401) break
   }
-  if (res.status === 401) {
+  if (!res || res.status === 401) {
     onSignedOut()
     throw new ApiError(401, 'UNAUTHENTICATED')
   }
@@ -58,7 +65,7 @@ export async function request<T>(
 }
 
 export function createApi(config: AppConfig): Api {
-  const getToken: Token = () => session.token(config)
+  const getToken: Token = (renew) => session.token(config, renew)
   const call = <T>(method: string, path: string, body?: unknown) =>
     request<T>(config, getToken, () => session.end(), method, path, body)
   return {

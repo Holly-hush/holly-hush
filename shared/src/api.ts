@@ -116,6 +116,22 @@ export interface RemoveMemberRequest {
   expectedVersion: number
 }
 
+/** The draw's validity checks, as flags. Never a pair or an id. See docs/contract.md, `GET /groups/{groupId}/integrity`. */
+export interface IntegrityChecks {
+  everyoneGivesOnce: boolean
+  everyoneReceivesOnce: boolean
+  noSelfPair: boolean
+  noBlockedPair: boolean
+}
+
+export interface IntegrityResponse {
+  state: 'DRAWN' | 'LOCKED'
+  ok: boolean
+  checks: IntegrityChecks
+  memberCount: number
+  assignmentCount: number
+}
+
 /** Counts only. Never pairings. */
 export interface RepairCounts {
   changed: number

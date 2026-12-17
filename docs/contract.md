@@ -188,6 +188,28 @@ Errors: `NOT_HOST`, `WRONG_STATE`, `VERSION_CONFLICT`, `TOO_FEW_MEMBERS`, `DRAW_
 - The host cannot fetch anyone else's result.
 - The caller's `matchUpdated` flag is cleared at their first reveal.
 
+### `GET /groups/{groupId}/integrity` (member, state DRAWN or LOCKED)
+Lets any member see that the draw is valid without seeing who got whom. The server checks the stored draw with `checkInvariants` and returns **flags and counts only**:
+```jsonc
+// 200
+{
+  "state": "DRAWN",
+  "ok": true,
+  "checks": {
+    "everyoneGivesOnce": true,      // every member is a giver exactly once
+    "everyoneReceivesOnce": true,   // every member is a recipient exactly once
+    "noSelfPair": true,             // nobody drew themselves
+    "noBlockedPair": true           // no blocked pair was matched, in either direction
+  },
+  "memberCount": 5,
+  "assignmentCount": 5
+}
+```
+- It returns no pair, no member id and no name. The checks use the host's block list on the server, but the answer reveals nothing about which pairs are blocked (every flag is `true` for a valid draw).
+- Errors: `NOT_A_MEMBER`, `NOT_FOUND`, `WRONG_STATE` (state `OPEN`: there is no draw yet).
+- It is a read: it does not change `version` or any state, and it works the same in `DRAWN` and `LOCKED`.
+- Logs record the route and the result flags only, never pairs.
+
 ### `POST /groups/{groupId}/members/{memberId}/remove`
 Who may call it: the host removes anyone **except themselves**; a member removes **only themselves**, in state `OPEN` or `DRAWN` (with repair), never in `LOCKED`. A member sends the `version` from their latest group status.
 ```jsonc
@@ -223,7 +245,7 @@ Rules: validate input (no duplicate ids, no empty ids, no unknown ids in blocks,
 | Owner | Routes |
 |---|---|
 | **Participation and cloud side** | `GET /health`, `POST /groups`, `POST /groups/{id}/invite`, `POST /join`, `GET /groups/{id}`, wishlist `PUT` and `GET` |
-| **Draw and recovery side** | `PUT /groups/{id}/exclusions`, `POST /groups/{id}/draw`, `POST /groups/{id}/reveal`, `POST /groups/{id}/members/{memberId}/remove`, and the solver in section 5a |
+| **Draw and recovery side** | `PUT /groups/{id}/exclusions`, `POST /groups/{id}/draw`, `POST /groups/{id}/reveal`, `GET /groups/{id}/integrity`, `POST /groups/{id}/members/{memberId}/remove`, and the solver in section 5a |
 | **Draw and recovery side** (auth helper) | The shared auth helper: reads the verified `sub`, membership and host checks. Written and tested locally with mocked claims |
 | **Participation and cloud side** (authorizer) | The Cognito and JWT authorizer configuration in SAM |
 

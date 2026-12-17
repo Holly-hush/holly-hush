@@ -28,6 +28,7 @@ function Signed({ config }: { config: AppConfig }) {
   const route = useRoute()
   const api = useMemo(() => createApi(config), [config])
   const [groupId, setGroupId] = useState<string | null>(() => rememberedGroupId())
+  const [notice, setNotice] = useState<string | null>(null)
 
   // Signing in from the landing page leaves its address behind; go to the home page.
   useEffect(() => {
@@ -36,18 +37,20 @@ function Signed({ config }: { config: AppConfig }) {
 
   const enter = useCallback((id: string) => {
     setGroupId(id)
+    setNotice(null)
     navigate('')
   }, [])
-  const leaveGroup = useCallback(() => {
+  const leaveGroup = useCallback((why?: string) => {
     forgetGroupId()
     setGroupId(null)
+    setNotice(why ?? null)
   }, [])
 
   let screen
   if (route.name === 'join') screen = <Join api={api} initialCode={route.code} onJoined={enter} />
   else if (route.name === 'create') screen = <Create api={api} onDone={enter} />
   else if (groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} />
-  else screen = <Home />
+  else screen = <Home notice={notice} />
 
   return (
     <>

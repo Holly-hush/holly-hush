@@ -9,7 +9,7 @@ const STEPS = [
 ]
 
 const PROMISES = [
-  { title: 'Nobody sees who has whom', text: 'Not even the host. Your match is yours alone.' },
+  { title: 'Nobody sees who has whom', text: 'No one in the app can see who has whom, not even the host. Your match is yours alone.' },
   { title: 'Someone drops out? We fix it', text: 'Before anyone looks, the draw is repaired with as few changes as possible.' },
   { title: 'Made for phones', text: 'One link, no app to install, and no paper slips to lose.' },
 ]

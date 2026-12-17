@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ApiError, apiMessage } from '../api/errors.ts'
 import type { Api } from '../api/client.ts'
+import { goneNotice, groupView, leaveWarning } from '../groupView.ts'
 import { formatDate, formatRupees } from '../share.ts'
 import { useGroup } from '../useGroup.ts'
 import { navigate } from '../router.ts'
@@ -14,7 +15,7 @@ const STATE_TEXT = {
 } as const
 
 /** The group as a member sees it: details, who is in, my own wishlist, and leaving. */
-export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string; onGone: () => void }) {
+export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string; onGone: (notice?: string) => void }) {
   const { status, error, reload } = useGroup(api, groupId)
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [leaveError, setLeaveError] = useState<string | null>(null)
@@ -23,8 +24,8 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
   // The group is gone for this person (not a member any more, or it does not exist): forget it on this device.
   const gone = error !== null && (error.code === 'NOT_A_MEMBER' || error.code === 'NOT_FOUND')
   useEffect(() => {
-    if (gone) onGone()
-  }, [gone, onGone])
+    if (gone) onGone(goneNotice(error?.code))
+  }, [gone, error, onGone])
 
   if (!status) {
     return (
@@ -42,7 +43,7 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
   }
 
   const info = STATE_TEXT[status.state]
-  const isHost = status.me.role === 'HOST'
+  const view = groupView(status)
 
   async function leave() {
     if (!status) return
@@ -50,7 +51,7 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
     setLeaveError(null)
     try {
       await api.removeMember(groupId, status.me.memberId, { expectedVersion: status.version })
-      onGone()
+      onGone('You left the group.')
     } catch (err) {
       const apiErr = err instanceof ApiError ? err : new ApiError(0, 'UNKNOWN')
       setLeaveError(apiMessage(apiErr))
@@ -78,12 +79,12 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
             Someone left and the draw was adjusted. Your match changed, so check it when you reveal.
           </p>
         )}
-        {isHost && status.state === 'OPEN' && (
+        {view.canInvite && (
           <p className="note">You are the host. Use "Invite friends" below to bring people in. The draw and the exclusions are coming in the next update.</p>
         )}
       </section>
 
-      {isHost && status.state === 'OPEN' && (
+      {view.canInvite && (
         <InvitePanel api={api} groupId={groupId} details={{ name: status.name, budgetInr: status.budgetInr, exchangeDate: status.exchangeDate }} />
       )}
 
@@ -103,17 +104,17 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
         </ul>
       </section>
 
-      <Wishlist api={api} groupId={groupId} editable={status.state === 'OPEN'} onSaved={() => void reload()} />
+      <Wishlist api={api} groupId={groupId} editable={view.canEditWishlist} onSaved={() => void reload()} />
 
       <section className="card">
         <h2>Leave this group</h2>
-        {isHost ? (
+        {view.leave === 'host' ? (
           <p className="muted">The host cannot leave their own group.</p>
-        ) : status.state === 'LOCKED' ? (
+        ) : view.leave === 'locked' ? (
           <p className="muted">Names have been revealed, so nobody can leave now.</p>
         ) : confirmLeave ? (
           <>
-            <p>Leave "{status.name}"? You will need a new invite to come back.</p>
+            <p>{leaveWarning(status.name, status.state)}</p>
             <div className="actions">
               <button type="button" className="danger" onClick={leave} disabled={busy}>
                 {busy ? 'Leaving…' : 'Yes, leave'}
@@ -144,7 +145,7 @@ export function GroupPage({ api, groupId, onGone }: { api: Api; groupId: string;
           Join with an invite
         </button>
         {' · '}
-        <button type="button" className="link" onClick={onGone}>
+        <button type="button" className="link" onClick={() => onGone()}>
           Forget this group on this device
         </button>
       </p>

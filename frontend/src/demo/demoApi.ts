@@ -10,8 +10,8 @@ import { ApiError } from '../api/errors.ts'
 export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asHost: boolean }): Api {
   const names = ['Mia', 'Theo', 'Ivy', 'Ruby']
   let wishlist = ['Forest green scarf', 'Dark chocolate']
-  const version = 4
-  const members = names.map((displayName, i) => ({ memberId: `m${i}`, displayName, hasWishlist: i !== 3 }))
+  let version = 4
+  let members = names.map((displayName, i) => ({ memberId: `m${i}`, displayName, hasWishlist: i !== 3 }))
   const meId = options.asHost ? 'm0' : 'm1'
   const delay = <T>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 250))
   const invite = { inviteCode: 'NOEL3STAR26X', inviteExpiresAt: '2026-12-24T18:00:00Z' }
@@ -38,6 +38,16 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
       wishlist = [...req.items]
       return delay({ items: [...wishlist] })
     },
-    removeMember: () => Promise.reject(new ApiError(409, 'LOCKED')),
+    // Counts only, like the real route. The demo pretends one person needed a new match.
+    removeMember: (_id, memberId) => {
+      if (options.state === 'LOCKED') return Promise.reject(new ApiError(409, 'LOCKED'))
+      members = members.filter((m) => m.memberId !== memberId)
+      version += 1
+      return delay(
+        options.state === 'DRAWN'
+          ? { removed: true as const, version, repair: { changed: 1, preserved: members.length - 1 } }
+          : { removed: true as const, version },
+      )
+    },
   }
 }

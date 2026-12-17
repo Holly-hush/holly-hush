@@ -1,7 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { navigate, type Route } from '../router.ts'
-import { Logo } from './Logo.tsx'
 import { Sparkles } from './Sky.tsx'
 
 interface NavItem {
@@ -52,14 +51,10 @@ function Lights() {
   )
 }
 
-/** The side panel from the design: the logo, then the arch of pages with lights and a snowflake on top. */
+/** The side panel from the design: the arch of pages with lights and a snowflake on top. */
 export function Sidebar({ route, showReveal = false }: { route: Route; showReveal?: boolean }) {
   return (
     <aside className="sb">
-      <button type="button" className="sb-logo" onClick={() => navigate('')} aria-label="Holly Hush, home">
-        <img src="/art/logo.png" alt="" />
-      </button>
-      <div className="sb-rule" aria-hidden="true" />
       <nav className="sb-arch" aria-label="Main">
         <img className="sb-flake" src="/art/nav/flake.png" alt="" />
         <Lights />
@@ -99,9 +94,11 @@ export function Sidebar({ route, showReveal = false }: { route: Route; showRevea
   )
 }
 /** The picture on the right of a page. It cross-fades when the page changes and drifts slowly while you read. */
-export function Art({ src, position = 'center' }: { src: string; position?: string }) {
+export function Art({ src, position = 'center', ratio }: { src: string; position?: string; ratio?: number }) {
+  // With a ratio, the box takes the picture's own shape (width over height), so a tall picture is not zoomed in.
+  const style = ratio ? { width: `min(60vw, calc((100vh - var(--header-h)) * ${ratio}))` } : undefined
   return (
-    <div className="art" aria-hidden="true">
+    <div className="art" aria-hidden="true" style={style}>
       <img key={src} src={src} alt="" style={{ objectPosition: position }} />
       <Sparkles />
     </div>
@@ -132,12 +129,16 @@ export function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
   )
 }
 
-/** The blue header on every signed-in page: the logo, and the account menu. */
+/** The header on every signed-in page, as in the design: the logo, Sign out, and a gold line underneath. */
 export function TopBar({ onSignOut }: { onSignOut: () => void }) {
   return (
-    <header className="topbar">
-      <Logo onClick={() => navigate('')} />
-      <AccountMenu onSignOut={onSignOut} />
+    <header className="hh-top">
+      <button type="button" className="hh-logo" onClick={() => navigate('')} aria-label="Holly Hush, home">
+        <img src="/art/logo.png" alt="" />
+      </button>
+      <button type="button" className="hh-signout" onClick={onSignOut}>
+        Sign out
+      </button>
     </header>
   )
 }
@@ -147,6 +148,7 @@ export function Shell({
   route,
   art,
   artPosition,
+  artRatio,
   showReveal,
   onSignOut,
   children,
@@ -154,18 +156,17 @@ export function Shell({
   route: Route
   art: string
   artPosition?: string
+  artRatio?: number
   showReveal?: boolean
   onSignOut: () => void
   children: ReactNode
 }) {
   return (
     <div className="shell-app scene-shell">
+      <TopBar onSignOut={onSignOut} />
       <Sidebar route={route} showReveal={showReveal} />
-      <div className="float-account">
-        <AccountMenu onSignOut={onSignOut} />
-      </div>
       <div className="stage">
-        <Art src={art} position={artPosition} />
+        <Art src={art} position={artPosition} ratio={artRatio} />
         <main key={route.name} className="page">
           {children}
         </main>

@@ -35,12 +35,12 @@ function Misconfigured({ missing }: { missing: string[] }) {
 }
 
 /** Which picture sits beside each page. */
-function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null): { src: string; position?: string } {
+function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null): { src: string; position?: string; ratio?: number } {
   switch (route.name) {
     case 'groups':
-      return { src: ART.ornaments }
+      return { src: ART.snowmenGift, position: 'center 40%', ratio: 0.8 }
     case 'group':
-      return { src: groupState === 'DRAWN' || groupState === 'LOCKED' ? ART.tree : ART.wreath }
+      return groupState === 'DRAWN' || groupState === 'LOCKED' ? { src: ART.tree, position: '60% center', ratio: 0.62 } : { src: ART.wreath, ratio: 0.56 }
     case 'create':
       return { src: groupMade ? ART.bells : ART.market }
     case 'join':
@@ -98,7 +98,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
 
   const art = artFor(route, groupMade, groupState)
   return (
-    <Shell route={route} art={art.src} artPosition={art.position} showReveal={groupState === 'DRAWN' || groupState === 'LOCKED'} onSignOut={onSignOut}>
+    <Shell route={route} art={art.src} artPosition={art.position} artRatio={art.ratio} showReveal={groupState === 'DRAWN' || groupState === 'LOCKED'} onSignOut={onSignOut}>
       {screen}
     </Shell>
   )

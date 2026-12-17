@@ -1,9 +1,9 @@
 /**
  * The pictures, each used where the design puts it. All files are in public/art.
  * - santa: the start page. santaTree: sign in. sleighMoon: Home.
- * - market: Start a group. bells: Group ready. train: Join a group. ornaments: My groups.
+ * - market: Start a group. bells: Group ready. train: Join a group. snowmenGift: My groups.
  * - wreath: Group page while open. tree: Group page after the draw and the host dashboard.
- * - balcony: Reveal screens. globe: the revealed match. snowmenGift: Exclusions.
+ * - balcony: Reveal screens. globe: the revealed match. ornaments: not used yet.
  */
 export const ART = {
   santa: '/art/santa.webp',

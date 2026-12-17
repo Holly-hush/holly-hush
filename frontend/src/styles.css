@@ -2150,21 +2150,23 @@ button.float-back,
 button.float-back {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 0;
-  padding: 9px 24px 10px 18px;
+  padding: 7px 18px 8px 14px;
   font-family: var(--display);
-  font-size: 18px;
+  font-size: 17px;
   font-style: italic;
   font-weight: 500;
-  color: #fff6e6;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-  border: 2px solid transparent;
+  color: #f6e3b4;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  background: rgba(24, 12, 6, 0.5);
+  border: 1px solid rgba(232, 195, 106, 0.32);
   border-radius: 999px;
-  background-image: linear-gradient(180deg, #b01a30 0%, #800f21 55%, #5e0a18 100%), linear-gradient(160deg, #ffe9a0, #b8862c 50%, #ffe9a0);
-  background-origin: border-box;
-  background-clip: padding-box, border-box;
-  box-shadow: 0 8px 22px rgba(40, 6, 10, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  opacity: 0.9;
+  transition: opacity 0.3s, border-color 0.3s;
 }
 button.float-back .leaf {
   color: #e8c36a;
@@ -2174,17 +2176,19 @@ button.float-back .leaf {
   transform: scaleX(-1);
   transition: transform 0.3s var(--ease);
 }
-button.float-back:hover:not(:disabled) .leaf {
-  transform: scaleX(-1) translateX(4px);
-}
 button.float-back::after {
   display: none;
 }
 button.float-back:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(1.1);
+  transform: none;
+  box-shadow: none;
+  opacity: 1;
+  border-color: rgba(240, 207, 126, 0.7);
+  background: rgba(24, 12, 6, 0.65);
 }
-/* On windows wider than the picture, its mirror image carries the scene on to the right edge. */
+button.float-back:hover:not(:disabled) .leaf {
+  transform: scaleX(-1) translateX(4px);
+}/* On windows wider than the picture, its mirror image carries the scene on to the right edge. */
 .scene-extend {
   position: absolute;
   top: 0;

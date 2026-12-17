@@ -356,7 +356,7 @@ a {
 
 .stage {
   position: fixed;
-  inset: var(--header-h) 0 0 0;
+  inset: var(--header-h) 0 0 var(--side-w);
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
@@ -2643,7 +2643,7 @@ button.float-back:hover:not(:disabled) .leaf {
   transform: none;
 }
 .scene-shell .stage {
-  inset: var(--header-h) 0 0 0;
+  inset: var(--header-h) 0 0 var(--side-w);
 }
 .scene-shell .art {
   top: var(--header-h);

@@ -6675,3 +6675,246 @@ button.float-back:hover:not(:disabled) .leaf {
   width: calc(var(--uw) * 130);
   margin: calc(var(--u) * -6) auto calc(var(--u) * 8);
 }
+
+/* Gift ideas and gift search, opened from the match */
+.rv.gifts {
+  width: calc(var(--uw) * 740);
+}
+.rv button.rv-back-link {
+  min-height: 0;
+  margin: 0 0 calc(var(--u) * 10);
+  padding: 0;
+  font-family: var(--display);
+  font-size: calc(var(--u) * 28);
+  color: #fbf3e2;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.rv button.rv-back-link::after {
+  display: none !important;
+}
+.rv-panel {
+  margin-bottom: calc(var(--u) * 18);
+  padding: calc(var(--u) * 12) calc(var(--uw) * 26) calc(var(--u) * 16);
+  text-align: center;
+  background: linear-gradient(180deg, rgba(20, 34, 68, 0.84), rgba(6, 12, 30, 0.9));
+  border: max(1px, calc(var(--u) * 2)) solid rgba(236, 196, 128, 0.85);
+  border-radius: calc(var(--u) * 26);
+  box-shadow: 0 0 calc(var(--u) * 14) rgba(255, 190, 110, 0.2), 0 calc(var(--u) * 18) calc(var(--u) * 40) rgba(0, 0, 0, 0.4);
+}
+.page .rv-panel-title {
+  margin: 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: calc(var(--u) * 46);
+  line-height: 1.15;
+  color: #fbf0de;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+}
+.rv-panel .orn-flourish {
+  width: calc(var(--uw) * 140);
+  margin: calc(var(--u) * 2) auto calc(var(--u) * 8);
+}
+.rv-panel .rv-ideas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rv-panel .rv-ideas li {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--uw) * 18);
+  height: calc(var(--u) * 78);
+  margin-bottom: calc(var(--u) * 8);
+  padding: 0 calc(var(--uw) * 14) 0 calc(var(--uw) * 10);
+  background: linear-gradient(180deg, rgba(48, 62, 92, 0.72), rgba(14, 22, 44, 0.85));
+  border: max(1px, calc(var(--u) * 1.5)) solid rgba(214, 226, 255, 0.28);
+  border-radius: calc(var(--u) * 16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.rv-panel .rv-ideas img,
+.rv-idea-emoji {
+  flex: none;
+  width: calc(var(--uw) * 96);
+  height: calc(var(--u) * 62);
+  object-fit: contain;
+}
+.rv-idea-emoji {
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--u) * 40);
+}
+.rv-idea-title {
+  flex: 1;
+  text-align: left;
+  font-family: var(--display);
+  font-size: calc(var(--u) * 30);
+  line-height: 1.1;
+  color: #fbf3e2;
+}
+.rv-idea-title small {
+  display: block;
+  font-family: var(--body);
+  font-size: calc(var(--u) * 19);
+  color: #cfc4ae;
+}
+.rv a.rv-shopbtn,
+.rv button.rv-shopbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 0;
+  height: calc(var(--u) * 44);
+  padding: 0 calc(var(--uw) * 22);
+  font-family: var(--display);
+  font-size: calc(var(--u) * 26);
+  font-weight: 500;
+  color: #fff1e0;
+  text-decoration: none;
+  background: linear-gradient(180deg, #b3142c, #6e0c1d);
+  border: max(1px, calc(var(--u) * 2)) solid rgba(240, 206, 140, 0.9);
+  border-radius: 999px;
+  box-shadow: 0 0 calc(var(--u) * 10) rgba(200, 30, 60, 0.35);
+}
+.rv button.rv-shopbtn::after {
+  display: none !important;
+}
+.rv button.rv-shopbtn.big {
+  height: calc(var(--u) * 56);
+  padding: 0 calc(var(--uw) * 70);
+  font-size: calc(var(--u) * 32);
+}
+.rv button.rv-shopbtn:disabled {
+  opacity: 0.55;
+}
+.rv-panel .rv-shop-note {
+  margin: calc(var(--u) * 6) 0 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: calc(var(--u) * 22);
+  color: #e6d9bd;
+}
+.rv-search {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--u) * 12) calc(var(--uw) * 20) calc(var(--u) * 12);
+  text-align: left;
+  background: rgba(8, 16, 38, 0.5);
+  border: max(1px, calc(var(--u) * 1.5)) solid rgba(214, 226, 255, 0.2);
+  border-radius: calc(var(--u) * 18);
+}
+.rv-search label {
+  align-self: flex-start;
+  margin-bottom: calc(var(--u) * 6);
+  font-family: var(--display);
+  font-size: calc(var(--u) * 30);
+  color: #fbf3e2;
+}
+.rv-field {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--uw) * 12);
+  width: 100%;
+  height: calc(var(--u) * 54);
+  margin-bottom: calc(var(--u) * 12);
+  padding: 0 calc(var(--uw) * 16);
+  color: #e8dcc0;
+  background: rgba(10, 20, 44, 0.9);
+  border: max(1px, calc(var(--u) * 2)) solid rgba(214, 226, 255, 0.35);
+  border-radius: 999px;
+}
+.rv-field svg {
+  flex: none;
+  width: calc(var(--u) * 28);
+  height: calc(var(--u) * 28);
+}
+.rv-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: calc(var(--u) * 28);
+  color: #fbf3e2;
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+.rv.gifts {
+  padding-top: calc(var(--u) * 0);
+}
+.rv button.rv-back-link {
+  margin-bottom: calc(var(--u) * 4);
+  font-size: calc(var(--u) * 24);
+}
+.rv-panel {
+  margin-bottom: calc(var(--u) * 12);
+  padding: calc(var(--u) * 8) calc(var(--uw) * 24) calc(var(--u) * 10);
+}
+.page .rv-panel-title {
+  font-size: calc(var(--u) * 40);
+}
+.rv-panel .rv-ideas li {
+  height: calc(var(--u) * 64);
+  margin-bottom: calc(var(--u) * 6);
+}
+.rv-panel .rv-ideas img,
+.rv-idea-emoji {
+  height: calc(var(--u) * 52);
+}
+.rv-idea-title {
+  font-size: calc(var(--u) * 27);
+}
+.rv a.rv-shopbtn,
+.rv button.rv-shopbtn {
+  height: calc(var(--u) * 40);
+  font-size: calc(var(--u) * 24);
+}
+.rv button.rv-shopbtn.big {
+  height: calc(var(--u) * 46);
+  font-size: calc(var(--u) * 28);
+}
+.rv-search {
+  padding: calc(var(--u) * 8) calc(var(--uw) * 18) calc(var(--u) * 8);
+}
+.rv-search label {
+  font-size: calc(var(--u) * 26);
+  margin-bottom: calc(var(--u) * 4);
+}
+.rv-field {
+  height: calc(var(--u) * 46);
+  margin-bottom: calc(var(--u) * 8);
+}
+.rv-field input {
+  min-height: 0;
+  padding: 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-size: calc(var(--u) * 26);
+}
+.rv-panel .rv-shop-note {
+  font-size: calc(var(--u) * 20);
+  margin-top: calc(var(--u) * 4);
+}
+.rv.revealed .rv-row {
+  gap: calc(var(--uw) * 12);
+  flex-wrap: nowrap;
+}
+.rv.revealed .rv-row .rv-btn {
+  flex: none;
+  white-space: nowrap;
+  padding-left: calc(var(--uw) * 26);
+  padding-right: calc(var(--uw) * 26);
+  font-size: calc(var(--u) * 32);
+}
+.rv.revealed .rv-row button.rv-pill {
+  flex: none;
+  white-space: nowrap;
+  padding-left: calc(var(--uw) * 20);
+  padding-right: calc(var(--uw) * 20);
+}

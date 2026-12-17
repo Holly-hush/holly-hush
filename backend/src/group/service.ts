@@ -198,8 +198,8 @@ export async function checkDraw(deps: Deps, claims: Claims, groupId: string): Pr
   requireMember(group, sub)
   if (group.state === 'OPEN') throw new ServiceError('WRONG_STATE')
 
-  const answer = await deps.repo.inspectDraw<IntegrityResponse | null>(groupId, (view) => {
-    if (view.state === 'OPEN') return null
+  const answer = await deps.repo.inspectDraw<IntegrityResponse | 'OPEN' | null>(groupId, (view) => {
+    if (view.state === 'OPEN') return 'OPEN'
     const report = checkInvariants({ members: view.members, blocked: view.blocked, assignment: view.assignment })
     return {
       state: view.state,
@@ -214,6 +214,8 @@ export async function checkDraw(deps: Deps, claims: Claims, groupId: string): Pr
       assignmentCount: report.assignmentCount,
     }
   })
+  // The state can change between the check above and this read: that is a wrong state, not a crash. A drawn group with no stored draw is bad data and stays an internal error.
+  if (answer === 'OPEN') throw new ServiceError('WRONG_STATE')
   if (!answer) throw new Error('drawn group has no assignment')
   return answer
 }

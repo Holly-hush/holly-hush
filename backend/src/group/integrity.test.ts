@@ -35,6 +35,12 @@ describe('checkDraw', () => {
     expect(Object.keys(out).sort()).toEqual(['assignmentCount', 'checks', 'memberCount', 'ok', 'state'])
   })
 
+  it('answers WRONG_STATE, not a crash, when the draw disappears between the state check and the read', async () => {
+    const { repo, deps } = await drawn()
+    vi.spyOn(repo, 'inspectDraw').mockImplementation(async (_id, inspect) => inspect({ state: 'OPEN', members: [], blocked: [], assignment: {} } as never) as never)
+    expect((await code(checkDraw(deps, claimsFor('sub-2'), 'g1'))).code).toBe('WRONG_STATE')
+  })
+
   it('works the same for the host, a member and after the group is locked, and never writes', async () => {
     const { repo, deps } = await drawn()
     const before = await repo.get('g1')

@@ -205,10 +205,10 @@ Lets any member see that the draw is valid without seeing who got whom. The serv
   "assignmentCount": 5
 }
 ```
-- It returns no pair, no member id and no name. The checks use the host's block list on the server, but the answer reveals nothing about which pairs are blocked (every flag is `true` for a valid draw).
+- It returns no pair, no member id and no name. The checks use the host's block list on the server, and the answer never says which pairs are blocked. For a valid draw every flag is `true`. A `false` flag means the stored draw is broken (a bug, not a normal state), and `noBlockedPair: false` would tell any member that a blocked pair exists. That is accepted for a broken draw, because the app should then say so rather than hide it.
 - Errors: `NOT_A_MEMBER`, `NOT_FOUND`, `WRONG_STATE` (state `OPEN`: there is no draw yet).
 - It is a read: it does not change `version` or any state, and it works the same in `DRAWN` and `LOCKED`.
-- Logs record the route and the result flags only, never pairs.
+- Logging, if added, records the route and the result flags only, never pairs. The route logs nothing of its own today.
 
 ### `POST /groups/{groupId}/members/{memberId}/remove`
 Who may call it: the host removes anyone **except themselves**; a member removes **only themselves**, in state `OPEN` or `DRAWN` (with repair), never in `LOCKED`. A member sends the `version` from their latest group status.

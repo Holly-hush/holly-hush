@@ -7955,3 +7955,13 @@ button.float-back:hover:not(:disabled) .leaf {
   .glints .flake { animation: none; }
   .glints .flake { display: none; }
 }
+.glints .globe-snow {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.glints .globe-snow .flake {
+  width: 1%;
+  min-width: 2px;
+  opacity: 0.9;
+}

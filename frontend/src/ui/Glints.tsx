@@ -1,46 +1,104 @@
 import type { CSSProperties } from 'react'
 
-/** The snowmen picture, 614 wide by 868 high. Positions below are in pixels of that picture and become shares of it. */
-export const SNOWMEN = { src: '/art/snowmen-pair.webp', w: 614, h: 868 }
+type Kind = 'bulb' | 'win' | 'lantern' | 'body' | 'spark'
+/** One light or glint: where it sits in the picture (pixels of the picture), and optionally its width as a share of the picture. */
+type Item = { k: Kind; x: number; y: number; s?: number }
+type Scene = { w: number; h: number; items: Item[]; snow?: { x: number; y: number; w: number; h: number; round?: boolean } | 'all' }
 
-const pct = (x: number, y: number): CSSProperties => ({ left: `${(x / SNOWMEN.w) * 100}%`, top: `${(y / SNOWMEN.h) * 100}%` })
+const bulbs = (pts: [number, number][], s?: number): Item[] => pts.map(([x, y]) => ({ k: 'bulb', x, y, s }))
+const wins = (pts: [number, number][], s?: number): Item[] => pts.map(([x, y]) => ({ k: 'win', x, y, s }))
+const sparks = (pts: [number, number][], s?: number): Item[] => pts.map(([x, y]) => ({ k: 'spark', x, y, s }))
 
-const BULBS: [number, number][] = [[183, 90], [239, 127], [323, 139], [413, 100], [497, 143], [561, 173]]
-const WINDOWS: [number, number][] = [[240, 267], [262, 268], [312, 263], [337, 263], [403, 232], [313, 238]]
-/** Twinkles on the snow and the snowmen's glowing bodies. */
-const SPARKS: [number, number][] = [
-  [120, 690], [210, 720], [300, 700], [380, 735], [470, 700], [540, 760], [160, 800], [260, 790], [350, 810], [440, 780],
-  [200, 560], [270, 600], [400, 590], [470, 640], [150, 640], [330, 660],
-]
+/** The pictures that come alive, by file. Positions were read off each picture. */
+export const SCENES: Record<string, Scene> = {
+  '/art/snowmen-pair.webp': {
+    w: 614,
+    h: 868,
+    snow: 'all',
+    items: [
+      { k: 'body', x: 190, y: 610 },
+      { k: 'body', x: 450, y: 590 },
+      { k: 'lantern', x: 46, y: 668 },
+      ...bulbs([[183, 90], [239, 127], [323, 139], [413, 100], [497, 143], [561, 173]]),
+      ...wins([[240, 267], [262, 268], [312, 263], [337, 263], [403, 232], [313, 238]]),
+      ...sparks([[120, 690], [210, 720], [300, 700], [380, 735], [470, 700], [540, 760], [160, 800], [260, 790], [350, 810], [440, 780], [200, 560], [270, 600], [400, 590], [470, 640], [150, 640], [330, 660]]),
+    ],
+  },
+  '/art/market.webp': {
+    w: 1100,
+    h: 1736,
+    snow: 'all',
+    items: [
+      { k: 'body', x: 365, y: 720, s: 50 },
+      { k: 'body', x: 265, y: 195, s: 46 },
+      { k: 'lantern', x: 630, y: 1130, s: 24 },
+      { k: 'lantern', x: 812, y: 1150, s: 26 },
+      { k: 'lantern', x: 212, y: 830, s: 16 },
+      { k: 'body', x: 920, y: 860, s: 46 },
+      ...wins([[150, 560], [240, 660], [75, 765], [180, 680], [95, 765], [60, 1020], [250, 1000], [530, 815]], 5),
+      ...bulbs([[330, 600], [405, 560], [300, 800], [425, 850], [370, 960], [345, 690], [450, 700]], 7),
+      ...sparks([[905, 760], [960, 870], [1030, 790], [840, 770], [1010, 860], [900, 960], [420, 270], [160, 100], [60, 390], [330, 480], [470, 1260], [150, 1420], [250, 1560]], 4),
+    ],
+  },
+  '/art/globe.webp': {
+    w: 1400,
+    h: 1736,
+    snow: { x: 110, y: 120, w: 1030, h: 960, round: true },
+    items: [
+      { k: 'lantern', x: 65, y: 1040, s: 22 },
+      { k: 'body', x: 760, y: 770, s: 36 },
+      ...wins([[420, 720], [590, 680], [485, 685], [620, 685], [450, 745]], 4),
+      ...bulbs([[890, 540], [1010, 680], [255, 700], [400, 560]], 7),
+      ...sparks([[745, 382], [655, 438], [765, 477], [520, 500], [350, 610], [810, 430], [600, 225], [790, 260], [900, 300], [500, 330], [450, 450], [700, 330], [870, 480], [300, 470], [560, 560], [930, 420], [640, 270], [980, 620], [200, 800]], 3),
+    ],
+  },
+}
 
-/** Lights and glints laid over the snowmen picture. Decorative only, and still for anyone who prefers less motion. */
-export function SnowmenGlints() {
+const pct = (x: number, y: number, sc: Scene): CSSProperties => ({ left: `${(x / sc.w) * 100}%`, top: `${(y / sc.h) * 100}%` })
+
+function Flakes({ count }: { count: number }) {
   return (
-    <div className="glints" aria-hidden="true">
-      <span className="glow body" style={{ ...pct(190, 610), animationDelay: '0s' }} />
-      <span className="glow body" style={{ ...pct(450, 590), animationDelay: '-2.2s' }} />
-      <span className="glow lantern" style={pct(46, 668)} />
-      {BULBS.map(([x, y], i) => (
-        <span key={`b${i}`} className="glow bulb" style={{ ...pct(x, y), animationDelay: `${-i * 0.9}s`, animationDuration: `${3.2 + (i % 3) * 0.7}s` }} />
-      ))}
-      {WINDOWS.map(([x, y], i) => (
-        <span key={`w${i}`} className="glow win" style={{ ...pct(x, y), animationDelay: `${-i * 1.3}s` }} />
-      ))}
-      {SPARKS.map(([x, y], i) => (
-        <i key={`s${i}`} className="spark" style={{ ...pct(x, y), animationDelay: `${-((i * 7) % 11) * 0.45}s`, animationDuration: `${2.6 + (i % 4) * 0.6}s` }} />
-      ))}
-      {Array.from({ length: 22 }, (_, i) => (
+    <>
+      {Array.from({ length: count }, (_, i) => (
         <b
-          key={`f${i}`}
+          key={i}
           className="flake"
           style={{
-            left: `${((i + 1) * 0.618034 % 1) * 100}%`,
-            animationDuration: `${12 + (((i + 1) * 0.569840) % 1) * 12}s`,
+            left: `${(((i + 1) * 0.618034) % 1) * 100}%`,
+            animationDuration: `${12 + (((i + 1) * 0.56984) % 1) * 12}s`,
             animationDelay: `${-(((i + 1) * 0.324717) % 1) * 24}s`,
             ['--drift' as string]: `${((((i + 1) * 0.465571) % 1) - 0.5) * 60}px`,
           }}
         />
       ))}
+    </>
+  )
+}
+
+/** Lights and glints laid over a picture. Decorative only, and still for anyone who prefers less motion. */
+export function SceneGlints({ src }: { src: string }) {
+  const sc = SCENES[src]
+  if (!sc) return null
+  return (
+    <div className="glints" aria-hidden="true">
+      {sc.items.map((it, i) => (
+        <span
+          key={i}
+          className={it.k === 'spark' ? 'spark' : `glow ${it.k}`}
+          style={{
+            ...pct(it.x, it.y, sc),
+            ...(it.s ? { width: `${it.s}%` } : null),
+            animationDelay: `${-((i * 7) % 11) * (it.k === 'spark' ? 0.45 : 0.55)}s`,
+            animationDuration: it.k === 'spark' ? `${2.6 + (i % 4) * 0.6}s` : it.k === 'bulb' || it.k === 'win' ? `${3.2 + (i % 3) * 0.7}s` : undefined,
+          }}
+        />
+      ))}
+      {sc.snow === 'all' && <Flakes count={22} />}
+      {sc.snow && sc.snow !== 'all' && (
+        <div className="globe-snow" style={{ left: `${(sc.snow.x / sc.w) * 100}%`, top: `${(sc.snow.y / sc.h) * 100}%`, width: `${(sc.snow.w / sc.w) * 100}%`, height: `${(sc.snow.h / sc.h) * 100}%` }}>
+          <Flakes count={30} />
+        </div>
+      )}
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { navigate, type Route } from '../router.ts'
-import { SnowmenGlints, SNOWMEN } from './Glints.tsx'
+import { SceneGlints, SCENES } from './Glints.tsx'
 import { Snowfall, Sparkles } from './Sky.tsx'
 
 interface NavItem {
@@ -142,12 +142,14 @@ const HORSE = { bg: '/art/play-scene-bg.webp', fg: '/art/play-horse.webp', aspec
 export function Art({ src, position = 'center', ratio, fx, rock = false }: { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean }) {
   // With a ratio, the box takes the picture's own shape (width over height), so a tall picture is not zoomed in.
   const style = ratio ? { width: `min(68vw, calc((100vh - var(--header-h)) * ${ratio} * 1.16))` } : undefined
-  if (src === SNOWMEN.src) {
+  const scene = SCENES[src]
+  if (scene) {
+    const aspect = scene.w / scene.h
     return (
       <div className="art" aria-hidden="true" style={style}>
-        <div className="art-frame" style={{ aspectRatio: String(SNOWMEN.w / SNOWMEN.h), width: `max(100%, calc((100vh - var(--header-h)) * ${SNOWMEN.w / SNOWMEN.h}))` }}>
+        <div className="art-frame" style={{ aspectRatio: String(aspect), width: `max(100%, calc((100vh - var(--header-h)) * ${aspect}))` }}>
           <img className="art-bg" src={src} alt="" />
-          <SnowmenGlints />
+          <SceneGlints src={src} />
         </div>
       </div>
     )

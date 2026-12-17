@@ -8,6 +8,7 @@ import { GroupPage } from './screens/GroupPage.tsx'
 import { Home } from './screens/Home.tsx'
 import { Join } from './screens/Join.tsx'
 import { Landing } from './screens/Landing.tsx'
+import { MyGroups } from './screens/MyGroups.tsx'
 import { SignIn } from './screens/SignIn.tsx'
 import { forgetGroupId, rememberedGroupId } from './storage.ts'
 import { Shell } from './ui/Shell.tsx'
@@ -90,6 +91,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   let screen
   if (route.name === 'join') screen = <Join api={api} initialCode={route.code} onJoined={enter} />
   else if (route.name === 'create') screen = <Create api={api} onDone={enter} onMade={setGroupMade} />
+  else if (route.name === 'groups') screen = <MyGroups api={api} groupId={groupId} />
   else if (route.name === 'group' && groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} />
   else screen = <Home notice={notice} hasGroup={groupId !== null} />
 

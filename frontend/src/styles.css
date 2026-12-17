@@ -3416,6 +3416,195 @@ button.float-back:hover:not(:disabled) .leaf {
   box-shadow: 0 0 calc(var(--u) * 10) rgba(255, 205, 120, 0.35);
 }
 
+/* My groups, as in the design */
+.mg-title {
+  margin: calc(var(--u) * 6) 0 calc(var(--u) * 34);
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: calc(var(--u) * 84);
+  line-height: 1.1;
+  color: #fbf0de;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.6);
+}
+.mg-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--uw) * 30);
+  width: calc(var(--uw) * 738);
+  padding: calc(var(--u) * 4) calc(var(--uw) * 34) calc(var(--u) * 4) calc(var(--uw) * 4);
+  background: linear-gradient(180deg, rgba(14, 26, 58, 0.88), rgba(6, 12, 30, 0.92));
+  border: max(1px, calc(var(--u) * 2)) solid rgba(226, 182, 110, 0.9);
+  border-radius: calc(var(--u) * 24);
+  box-shadow: 0 0 calc(var(--u) * 16) rgba(255, 190, 110, 0.22), 0 calc(var(--u) * 18) calc(var(--u) * 40) rgba(0, 0, 0, 0.4);
+}
+.mg-bauble {
+  flex: none;
+  width: calc(var(--uw) * 222);
+  height: auto;
+  -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 52%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 72% 72% at 50% 52%, #000 55%, transparent 100%);
+}
+.mg-body {
+  min-width: 0;
+}
+.mg-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--uw) * 16);
+  margin: 0 0 calc(var(--u) * 22);
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: calc(var(--u) * 40);
+  line-height: 1.1;
+  color: #fbf3e2;
+}
+.mg-badge {
+  padding: calc(var(--u) * 3) calc(var(--uw) * 20) calc(var(--u) * 4);
+  font-family: var(--display);
+  font-size: calc(var(--u) * 24);
+  line-height: 1.2;
+  border-radius: 999px;
+  color: #eaf2ff;
+  background: linear-gradient(180deg, #2a55b8, #14307a);
+  border: max(1px, calc(var(--u) * 1.5)) solid rgba(160, 190, 255, 0.7);
+}
+.mg-badge.drawn,
+.mg-badge.host {
+  color: #3b2410;
+  background: linear-gradient(180deg, #ffe7a3, #d9a947);
+  border-color: rgba(255, 231, 163, 0.6);
+}
+.mg-badge.locked {
+  color: #fff1e0;
+  background: linear-gradient(180deg, #b3142c, #6e0c1d);
+  border-color: rgba(240, 206, 140, 0.8);
+}
+.mg-meta {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--uw) * 22);
+  margin: 0 0 calc(var(--u) * 26);
+  font-family: var(--display);
+  font-size: calc(var(--u) * 27);
+  color: #fbf3e2;
+}
+.mg-meta > span:not(.mg-sep) {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--uw) * 10);
+}
+.mg-meta svg {
+  width: calc(var(--u) * 36);
+  height: calc(var(--u) * 36);
+}
+.mg-sep {
+  width: max(1px, calc(var(--u) * 1.5));
+  height: calc(var(--u) * 28);
+  background: rgba(240, 206, 140, 0.55);
+}
+.mg-card button.mg-open {
+  min-height: 0;
+  height: calc(var(--u) * 62);
+  padding: 0 calc(var(--uw) * 38);
+  font-family: var(--display);
+  font-size: calc(var(--u) * 34);
+  font-weight: 500;
+  color: #fff1e0;
+  background: linear-gradient(180deg, #c4163a, #7a0d22);
+  border: max(1px, calc(var(--u) * 2)) solid rgba(240, 206, 140, 0.9);
+  border-radius: 999px;
+  box-shadow: 0 0 calc(var(--u) * 14) rgba(220, 40, 70, 0.4);
+}
+.mg-card button.mg-open::after {
+  display: none !important;
+}
+.mg-note {
+  width: calc(var(--uw) * 738);
+  margin: calc(var(--u) * 26) 0 calc(var(--u) * 30);
+  font-family: var(--display);
+  font-size: calc(var(--u) * 21);
+  color: #e6d9bd;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+}
+.mg-actions {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--uw) * 34);
+}
+.mg-actions button {
+  min-height: 0;
+  font-family: var(--display);
+  font-size: calc(var(--u) * 28);
+  box-shadow: none;
+}
+.mg-actions button::after {
+  display: none !important;
+}
+.mg-actions button.mg-start {
+  height: calc(var(--u) * 54);
+  padding: 0 calc(var(--uw) * 30);
+  color: #fbf3e2;
+  background: rgba(8, 16, 38, 0.7);
+  border: max(1px, calc(var(--u) * 2)) solid rgba(240, 206, 140, 0.9);
+  border-radius: 999px;
+}
+.mg-actions button.mg-invite {
+  padding: 0;
+  color: #fbf3e2;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: calc(var(--u) * 4);
+}
+.mg-title {
+  font-size: calc(var(--u) * 76);
+  margin-bottom: calc(var(--u) * 36);
+}
+.mg-card {
+  gap: calc(var(--uw) * 22);
+  padding-right: calc(var(--uw) * 28);
+}
+.mg-bauble {
+  -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 52%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 58% 62% at 50% 52%, #000 60%, transparent 100%);
+}
+.mg-name {
+  flex-wrap: nowrap;
+  gap: calc(var(--uw) * 14);
+  font-size: calc(var(--u) * 34);
+  white-space: nowrap;
+}
+.mg-badge {
+  font-size: calc(var(--u) * 21);
+  padding: calc(var(--u) * 2) calc(var(--uw) * 18) calc(var(--u) * 3);
+}
+.mg-meta {
+  gap: calc(var(--uw) * 18);
+  font-size: calc(var(--u) * 24);
+  white-space: nowrap;
+}
+.mg-meta svg {
+  width: calc(var(--u) * 32);
+  height: calc(var(--u) * 32);
+}
+.mg-card button.mg-open {
+  height: calc(var(--u) * 56);
+  font-size: calc(var(--u) * 30);
+}
+.mg-note {
+  font-size: calc(var(--u) * 19);
+  white-space: nowrap;
+}
+.mg-actions button {
+  font-size: calc(var(--u) * 26);
+}
+.mg-actions button.mg-invite {
+  font-size: calc(var(--u) * 28);
+}
+
 /* The picture reaches closer to the content: a shorter fade, so the gap is filled */
 .scene-shell .art {
   -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, 0.28) 8%, rgba(0, 0, 0, 0.7) 20%, #000 32%);

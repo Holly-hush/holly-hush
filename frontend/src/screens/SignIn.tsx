@@ -9,7 +9,7 @@ type Mode = 'signin' | 'signup' | 'confirm'
 const errorCode = (err: unknown): string => (err instanceof CognitoError ? err.code : 'Unknown')
 
 /** Sign in, create an account, and confirm the emailed code. The password is held in memory only. */
-export function SignIn({ config }: { config: AppConfig }) {
+export function SignIn({ config, invited = false }: { config: AppConfig; invited?: boolean }) {
   const [mode, setMode] = useState<Mode>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -85,6 +85,7 @@ export function SignIn({ config }: { config: AppConfig }) {
       <h1>Holly Hush</h1>
       <p className="tagline">Secret Santa, Sorted.</p>
       <h2>{title}</h2>
+      {invited && <p className="note">You have been invited to a Secret Santa. Sign in or create an account, and you can join with one tap.</p>}
       <form onSubmit={submit} noValidate>
         <label>
           Email

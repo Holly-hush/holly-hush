@@ -66,6 +66,8 @@ function App() {
   })
   const signedIn = useSyncExternalStore(session.subscribe, session.isSignedIn)
   const restoring = useSyncExternalStore(session.subscribe, session.isRestoring)
+  const route = useRoute()
+  const invitedByLink = route.name === 'join' && route.code !== ''
 
   const config = 'config' in setup ? setup.config : null
   useEffect(() => {
@@ -74,7 +76,7 @@ function App() {
 
   if (!config) return <Misconfigured missing={'missing' in setup ? setup.missing : []} />
   if (restoring) return <main className="card"><p>One moment…</p></main>
-  return signedIn ? <Signed config={config} /> : <SignIn config={config} />
+  return signedIn ? <Signed config={config} /> : <SignIn config={config} invited={invitedByLink} />
 }
 
 export default App

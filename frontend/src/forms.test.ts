@@ -59,7 +59,7 @@ describe('wishlist form', () => {
 })
 
 describe('sharing an invite', () => {
-  const details = { groupName: 'Family Christmas', budgetInr: 1500, exchangeDate: '2026-12-25', code: 'K7M2-9QXA-4TLE', link: 'https://x.test/#/join?code=K7M2-9QXA-4TLE' }
+  const details = { groupName: 'Family Christmas', budgetInr: 1500, exchangeDate: '2026-12-25', link: 'https://x.test/#/join?code=K7M2-9QXA-4TLE' }
 
   it('formats rupees and dates', () => {
     expect(formatRupees(1500)).toBe('₹1,500')
@@ -68,12 +68,12 @@ describe('sharing an invite', () => {
     expect(formatDate('nonsense')).toBe('nonsense')
   })
 
-  it('writes a message with the public details and the code, and nothing about people', () => {
+  it('writes a message with the public details and the link, and nothing about people', () => {
     const message = inviteMessage(details)
     expect(message).toContain('Family Christmas')
     expect(message).toContain('₹1,500')
     expect(message).toContain('25 December 2026')
-    expect(message).toContain('K7M2-9QXA-4TLE')
+    expect(message).toContain('Open this link')
     expect(message).toContain(details.link)
   })
 

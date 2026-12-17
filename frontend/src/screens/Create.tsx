@@ -103,28 +103,26 @@ export function Create({ api, onDone }: { api: Api; onDone: (groupId: string) =>
 }
 
 function Invite({ made, onDone }: { made: Made; onDone: () => void }) {
-  const [copied, setCopied] = useState<'code' | 'link' | null>(null)
-  const code = made.group.inviteCode
-  const link = inviteLink(window.location.origin, code)
-  const message = inviteMessage({ groupName: made.details.name, budgetInr: made.details.budgetInr, exchangeDate: made.details.exchangeDate, code, link })
+  const [copied, setCopied] = useState(false)
+  const link = inviteLink(window.location.origin, made.group.inviteCode)
+  const message = inviteMessage({ groupName: made.details.name, budgetInr: made.details.budgetInr, exchangeDate: made.details.exchangeDate, link })
 
-  async function copy(what: 'code' | 'link') {
+  async function copy() {
     try {
-      await navigator.clipboard.writeText(what === 'code' ? code : link)
-      setCopied(what)
+      await navigator.clipboard.writeText(link)
+      setCopied(true)
     } catch {
-      setCopied(null)
+      setCopied(false)
     }
   }
 
   return (
     <section className="card">
       <h2>Your group is ready</h2>
-      <p>Send this invite to the people you want in. It works for {LIMITS.inviteValidHours} hours.</p>
-      <p className="code" aria-label="Invite code">
-        {code}
+      <p>Send this link to the people you want in. When they open it and sign in, they can join with one tap. It works for {LIMITS.inviteValidHours} hours.</p>
+      <p className="link-box" aria-label="Invite link">
+        {link}
       </p>
-      <p className="message">This code is shown only once. Send it now. You can make a new one later from the group page.</p>
       <div className="actions">
         <a className="button whatsapp" href={whatsappLink(message)} target="_blank" rel="noopener noreferrer">
           Share on WhatsApp
@@ -132,15 +130,13 @@ function Invite({ made, onDone }: { made: Made; onDone: () => void }) {
         <a className="button secondary" href={mailLink(`Secret Santa: ${made.details.name}`, message)}>
           Open in my mail app
         </a>
-        <button type="button" className="secondary" onClick={() => copy('link')}>
-          {copied === 'link' ? 'Link copied' : 'Copy link'}
-        </button>
-        <button type="button" className="secondary" onClick={() => copy('code')}>
-          {copied === 'code' ? 'Code copied' : 'Copy code'}
+        <button type="button" className="secondary" onClick={copy}>
+          {copied ? 'Link copied' : 'Copy link'}
         </button>
       </div>
+      <p className="message">The link is shown only once. Send it now. You can make a new one later from the group page.</p>
       {isLocalOrigin(window.location.origin) && (
-        <p className="note">This link opens on this computer only, because the app is not hosted yet. Until then, share the code.</p>
+        <p className="note">This link opens on this computer only, because the app is not hosted yet. To try it, open it in a private window.</p>
       )}
       <button type="button" onClick={onDone}>
         Go to my group

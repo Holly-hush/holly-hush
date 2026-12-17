@@ -12,6 +12,8 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
   const [name, setName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // Coming from an invite link, the code is already filled in, so only the name is asked for.
+  const [typeCode, setTypeCode] = useState(!isCompleteInvite(initialCode))
 
   useEffect(() => {
     if (initialCode) clearInviteFromAddress()
@@ -30,6 +32,7 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
       onJoined(joined.groupId)
     } catch (err) {
       setError(apiMessage(err instanceof ApiError ? err : { status: 0, code: 'UNKNOWN' }))
+      if (err instanceof ApiError && err.code === 'INVITE_INVALID') setTypeCode(true)
     } finally {
       setBusy(false)
     }
@@ -37,8 +40,10 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
 
   return (
     <section className="card">
-      <h2>Join a group</h2>
+      <h2>{typeCode ? 'Join a group' : "You are invited"}</h2>
+      {!typeCode && <p>Pick the name the others will see, then join. You came here with an invite link.</p>}
       <form onSubmit={submit} noValidate>
+        {typeCode && (
         <label>
           Invite code
           <input
@@ -50,8 +55,9 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
             spellCheck={false}
             required
           />
-          <small>Ask the host for the invite code: 12 letters and numbers.</small>
+          <small>Ask the host for the invite link or code (12 letters and numbers).</small>
         </label>
+        )}
         <label>
           Your name
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={LIMITS.displayNameLength.max} autoComplete="given-name" required />

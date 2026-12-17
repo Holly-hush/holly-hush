@@ -1,6 +1,6 @@
 /**
  * Helpers for sharing an invite. Nothing here sends anything: each one builds a link that opens the person's own
- * WhatsApp or mail app with the message filled in, and they choose who gets it. The message holds the invite code and
+ * WhatsApp or mail app with the message filled in, and they choose who gets it. The message holds the invite link and
  * the group's public details (name, budget, date), never any member's name, wishlist or match.
  */
 
@@ -22,7 +22,6 @@ export interface InviteDetails {
   groupName: string
   budgetInr: number
   exchangeDate: string
-  code: string
   link: string
 }
 
@@ -30,8 +29,7 @@ export function inviteMessage(d: InviteDetails): string {
   return [
     `You are invited to a Secret Santa: "${d.groupName}".`,
     `Budget ${formatRupees(d.budgetInr)}, gifts on ${formatDate(d.exchangeDate)}.`,
-    `Join here: ${d.link}`,
-    `Or use the invite code ${d.code} (valid for 48 hours).`,
+    `Open this link to join (it works for 48 hours): ${d.link}`,
   ].join('\n')
 }
 

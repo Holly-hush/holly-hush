@@ -417,3 +417,15 @@ button.chip.on {
     font-size: 2.4rem;
   }
 }
+
+/* Invite link */
+.link-box {
+  padding: 0.8rem;
+  border-radius: var(--radius);
+  background: var(--lilac);
+  border: 2px dashed #8a63ff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

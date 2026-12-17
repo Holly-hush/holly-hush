@@ -4,7 +4,6 @@ import { navigate } from '../router.ts'
 import { CognitoError, confirmSignUp, passwordProblem, resendCode, signIn, signUp } from '../auth/cognito.ts'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
-import { Logo } from '../ui/Logo.tsx'
 import { Paper } from '../ui/Paper.tsx'
 
 type Mode = 'signin' | 'signup' | 'confirm'
@@ -85,15 +84,15 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
 
   return (
     <div className="authpage">
-      <header className="auth-head">
-        <Logo onClick={() => navigate('')} />
-        {!invited && (
-          <button type="button" className="auth-back" onClick={() => navigate('')}>
-            Back to the start
-          </button>
-        )}
-      </header>
-      <div className="auth-stage scene-gifts">
+      {!invited && (
+        <button type="button" className="float-back" onClick={() => navigate('')}>
+          ← Back to the start
+        </button>
+      )}
+      <div className="scene-fit signin-fit">
+        <img className="scene-art" src="/art/signin-scene.webp" alt="" />
+        <div className="lamp-glow" aria-hidden="true" />
+        <div className="lamp-pool" aria-hidden="true" />
         <Paper variant="letter">
           <p className="paper-tag">A little Secret Santa magic.</p>
           <h1 className="paper-title">{title}</h1>

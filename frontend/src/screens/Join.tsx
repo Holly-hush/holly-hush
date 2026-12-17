@@ -44,6 +44,9 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
     <div className="joinpage">
       <div className="join-fit">
         <img className="join-art" src="/art/join-scene.webp" alt="" />
+        <div className="glow lantern-a" aria-hidden="true" />
+        <div className="glow lantern-b" aria-hidden="true" />
+        <div className="glow lantern-c" aria-hidden="true" />
         <h1 className="sr-only">{typeCode ? 'Join a group' : 'You are invited'}</h1>
         <form onSubmit={submit} noValidate>
           <input

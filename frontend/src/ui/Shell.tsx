@@ -78,15 +78,13 @@ export function Art({ src, position = 'center' }: { src: string; position?: stri
   )
 }
 
-/** The blue header on every signed-in page: the logo, and an account menu. */
-export function TopBar({ onSignOut }: { onSignOut: () => void }) {
+/** The account menu: a face, and the pages plus Sign out. */
+export function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
   const go = (path: string) => (e: MouseEvent<HTMLButtonElement>) => {
     e.currentTarget.closest('details')?.removeAttribute('open')
     navigate(path)
   }
   return (
-    <header className="topbar">
-      <Logo onClick={() => navigate('')} />
       <details className="account">
         <summary>
           <span className="account-face" aria-hidden="true">🦊</span>
@@ -101,6 +99,15 @@ export function TopBar({ onSignOut }: { onSignOut: () => void }) {
           <button type="button" className="out" onClick={onSignOut}>Sign out</button>
         </div>
       </details>
+  )
+}
+
+/** The blue header on every signed-in page: the logo, and the account menu. */
+export function TopBar({ onSignOut }: { onSignOut: () => void }) {
+  return (
+    <header className="topbar">
+      <Logo onClick={() => navigate('')} />
+      <AccountMenu onSignOut={onSignOut} />
     </header>
   )
 }

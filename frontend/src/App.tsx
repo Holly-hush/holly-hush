@@ -11,7 +11,7 @@ import { Landing } from './screens/Landing.tsx'
 import { MyGroups } from './screens/MyGroups.tsx'
 import { SignIn } from './screens/SignIn.tsx'
 import { forgetGroupId, rememberedGroupId } from './storage.ts'
-import { Shell, TopBar } from './ui/Shell.tsx'
+import { AccountMenu, Shell } from './ui/Shell.tsx'
 import { ART } from './ui/art.ts'
 import { Logo } from './ui/Logo.tsx'
 import { Sky } from './ui/Sky.tsx'
@@ -88,7 +88,9 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   if (route.name === 'join') {
     return (
       <div className="shell-app bare">
-        <TopBar onSignOut={onSignOut} />
+        <div className="float-account">
+          <AccountMenu onSignOut={onSignOut} />
+        </div>
         {screen}
       </div>
     )

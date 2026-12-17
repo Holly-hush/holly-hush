@@ -7282,3 +7282,101 @@ button.float-back:hover:not(:disabled) .leaf {
 .page h1.ig-title {
   font-style: italic;
 }
+
+/* Check the draw: breathing room */
+.scene-shell .page:has(.ig) {
+  padding-top: calc(var(--u) * 44);
+  padding-bottom: calc(var(--u) * 60);
+}
+.ig button.ig-back {
+  margin-bottom: calc(var(--u) * 18);
+}
+.ig-head {
+  gap: calc(var(--uw) * 28);
+}
+.ig-lead {
+  margin: calc(var(--u) * 14) 0 calc(var(--u) * 30);
+}
+.ig-card {
+  margin-bottom: calc(var(--u) * 34);
+  padding: calc(var(--u) * 30) calc(var(--uw) * 44) calc(var(--u) * 34);
+}
+.ig-card .orn-branch {
+  top: calc(var(--u) * 22);
+  right: calc(var(--uw) * 30);
+}
+.ig-card .orn-flourish {
+  margin: calc(var(--u) * 6) auto calc(var(--u) * 22);
+}
+.ig-ribbon {
+  margin-bottom: calc(var(--u) * 26);
+}
+.ig-ribbon span {
+  padding: calc(var(--u) * 7) calc(var(--uw) * 48);
+}
+.ig-checks {
+  gap: calc(var(--u) * 16);
+  margin-bottom: calc(var(--u) * 28);
+}
+.ig-counts {
+  gap: calc(var(--uw) * 20);
+  margin-bottom: calc(var(--u) * 22);
+}
+.ig-counts span {
+  padding: calc(var(--u) * 7) calc(var(--uw) * 26);
+}
+.ig-privacy {
+  margin-top: calc(var(--u) * 6);
+  line-height: 1.45;
+}
+.ig-row {
+  gap: calc(var(--uw) * 22);
+}
+.scene-shell .page:has(.ig) {
+  padding-top: calc(var(--u) * 30);
+}
+.ig button.ig-back {
+  margin-bottom: calc(var(--u) * 8);
+}
+.ig-lead {
+  margin: calc(var(--u) * 8) 0 calc(var(--u) * 20);
+}
+.ig-card {
+  margin-bottom: calc(var(--u) * 24);
+  padding: calc(var(--u) * 20) calc(var(--uw) * 44) calc(var(--u) * 22);
+}
+.ig-card .orn-flourish {
+  margin-bottom: calc(var(--u) * 14);
+}
+.ig-ribbon {
+  margin-bottom: calc(var(--u) * 16);
+}
+.ig-checks {
+  gap: calc(var(--u) * 10);
+  margin-bottom: calc(var(--u) * 18);
+}
+.ig-counts {
+  margin-bottom: calc(var(--u) * 14);
+}
+.page h1.ig-title {
+  font-size: calc(var(--u) * 62);
+}
+.ig-lead {
+  font-size: calc(var(--u) * 27);
+  margin-bottom: calc(var(--u) * 16);
+}
+.ig-card {
+  margin-bottom: calc(var(--u) * 20);
+  padding-top: calc(var(--u) * 16);
+  padding-bottom: calc(var(--u) * 18);
+}
+.ig-checks {
+  gap: calc(var(--u) * 8);
+  margin-bottom: calc(var(--u) * 14);
+}
+.ig-privacy {
+  line-height: 1.35;
+}
+.scene-shell .page:has(.ig) {
+  padding-bottom: calc(var(--u) * 40);
+}

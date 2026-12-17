@@ -6185,3 +6185,102 @@ button.float-back:hover:not(:disabled) .leaf {
   font-size: calc(var(--u) * 20);
   margin-top: calc(var(--u) * 4);
 }
+
+/* Clean holly sprigs, peek picture and repaired heading */
+.orn-branch {
+  width: calc(var(--uw) * 40);
+}
+.td-ribbon .orn-branch {
+  width: calc(var(--uw) * 54);
+  margin: 0 calc(var(--uw) * -10);
+}
+.td-drawrow .orn-branch {
+  width: calc(var(--uw) * 46);
+}
+.td-people .orn-branch {
+  width: calc(var(--uw) * 40);
+}
+.pg-card-draw .orn-branch {
+  width: calc(var(--uw) * 40);
+}
+.td-gem {
+  height: calc(var(--u) * 190);
+}
+.td-gem img {
+  height: 100%;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 62%, transparent 98%);
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 62%, transparent 98%);
+}
+.td-status.repaired h3 {
+  margin: 0;
+  text-align: center;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: calc(var(--u) * 40);
+  color: #fff1e0;
+}
+.td-status.repaired .orn-flourish {
+  width: calc(var(--uw) * 150);
+  margin: calc(var(--u) * 2) auto calc(var(--u) * 8);
+}
+.td-status.repaired .td-badge {
+  margin-left: 0;
+}
+.td-status.repaired p {
+  padding-left: 0;
+}
+.td-gem img {
+  -webkit-mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 52% at 50% 50%, #000 55%, transparent 100%);
+}
+.td-drawn:has(.td-status.repaired) .td-rows li {
+  height: calc(var(--u) * 46);
+}
+.td-drawn:has(.td-status.repaired) .td-checks {
+  margin-bottom: calc(var(--u) * 8);
+}
+.td-status.repaired {
+  margin-top: calc(var(--u) * 8);
+  padding-top: calc(var(--u) * 6);
+  padding-bottom: calc(var(--u) * 12);
+}
+.td-status.repaired h3 {
+  font-size: calc(var(--u) * 32);
+}
+.td-status.repaired .orn-flourish {
+  width: calc(var(--uw) * 120);
+  margin-bottom: calc(var(--u) * 4);
+}
+.td-status.repaired .td-badge {
+  font-size: calc(var(--u) * 21);
+  padding: calc(var(--u) * 1) calc(var(--uw) * 20);
+}
+.td-status.repaired p {
+  margin-top: calc(var(--u) * 6);
+  font-size: calc(var(--u) * 24);
+}
+.td-status img {
+  width: calc(var(--uw) * 120);
+}
+.td-gem {
+  height: calc(var(--u) * 235);
+}
+.td-status.repaired p {
+  padding-left: calc(var(--uw) * 90);
+  padding-right: calc(var(--uw) * 20);
+}
+.td-drawn:has(.td-status.repaired) h2.td-state {
+  font-size: calc(var(--u) * 40) !important;
+}
+.td-drawn:has(.td-status.repaired) .td-ribbon {
+  margin-bottom: 0;
+}
+.td-drawn:has(.td-status.repaired) .td-checks {
+  gap: 0 calc(var(--u) * 20);
+  margin-bottom: calc(var(--u) * 4);
+}
+.td-drawn:has(.td-status.repaired) {
+  margin-top: calc(var(--u) * 24);
+  margin-bottom: calc(var(--u) * 6);
+}

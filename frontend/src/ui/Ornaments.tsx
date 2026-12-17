@@ -171,13 +171,8 @@ export function HollyFlourish({ id = 'hf' }: { id?: string }) {
 /** A bunch of holly leaves and berries with pine needles, to dress the end of a ribbon or the corner of a card. */
 export function HollyBranch({ side = 'left', id = 'hb' }: { side?: 'left' | 'right'; id?: string }) {
   return (
-    <svg className={`orn-branch ${side}`} viewBox="0 0 130 70" aria-hidden="true" focusable="false">
+    <svg className={`orn-branch ${side}`} viewBox="56 14 62 52" aria-hidden="true" focusable="false">
       <HollyDefs id={id} />
-      <g fill="none" strokeLinecap="round">
-        <path d={needles(4, 44, 40, 30, 96, 28, 14, 13)} stroke="#6f9a55" strokeWidth="1.4" />
-        <path d={needles(6, 52, 44, 60, 100, 56, 13, 12)} stroke="#5f8c4c" strokeWidth="1.3" />
-        <path d={needles(10, 38, 36, 12, 84, 6, 11, 11)} stroke="#8fb06a" strokeWidth="1.2" />
-      </g>
       <g stroke="#d8aa56" strokeWidth=".7" fill={`url(#${id}-leaf)`}>
         <path d={LEAF} transform="translate(86 38) rotate(-28) scale(1.05)" />
         <path d={LEAF} transform="translate(86 38) rotate(38) scale(1.05)" />

@@ -221,6 +221,8 @@ export function TryDraw({ onBack }: { onBack: () => void }) {
 
           {state.notice?.kind === 'repaired' && (
             <div className="td-status repaired" role="status">
+              <h3>Repaired</h3>
+              <HollyFlourish id="rp" />
               <img src="/art/td-gift.webp" alt="" />
               <span className="td-badge">Before the first peek</span>
               <p>
@@ -273,7 +275,7 @@ function PeekSheet({ name, receiver, onClose }: { name: string; receiver: string
         <h2>Peek</h2>
         <HollyFlourish id="pk" />
         <div className="td-gem">
-          <img src="/art/toy-globe.webp" alt="" />
+          <img src="/art/td-globe.webp" alt="" />
           <span className="td-spark s1" aria-hidden="true">
             ✦
           </span>
@@ -283,8 +285,6 @@ function PeekSheet({ name, receiver, onClose }: { name: string; receiver: string
           <span className="td-spark s3" aria-hidden="true">
             ✦
           </span>
-          <HollyBranch side="left" id="pl" />
-          <HollyBranch side="right" id="pr" />
         </div>
         <p className="td-whose">{name}’s match is</p>
         <p className="td-who">{receiver}</p>

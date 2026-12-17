@@ -40,7 +40,7 @@ function Misconfigured({ missing }: { missing: string[] }) {
 }
 
 /** Which picture sits beside each page. */
-function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null, revealScene: RevealScene, playScene: PlayScene): { src: string; position?: string; ratio?: number; fx?: 'smoke' } {
+function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null, revealScene: RevealScene, playScene: PlayScene): { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean } {
   switch (route.name) {
     case 'groups':
       return { src: ART.snowmenPair, ratio: 0.67 }
@@ -51,7 +51,7 @@ function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' |
     case 'join':
       return { src: ART.train, ratio: 0.796, fx: 'smoke' }
     case 'playground':
-      return playScene === 'draw' ? { src: ART.drawScene, ratio: 0.9 } : { src: ART.playScene, ratio: 0.676 }
+      return playScene === 'draw' ? { src: ART.drawScene, ratio: 0.9 } : { src: ART.playScene, ratio: 0.676, rock: true }
     case 'dashboard':
       return { src: ART.hallTree, ratio: 0.774 }
     case 'exclusions':
@@ -109,7 +109,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
 
   const art = artFor(route, groupMade, groupState, revealScene, playScene)
   return (
-    <Shell route={route} art={art.src} artPosition={art.position} artRatio={art.ratio} artFx={art.fx} groupState={groupState} isHost={groupHost} onSignOut={onSignOut}>
+    <Shell route={route} art={art.src} artPosition={art.position} artRatio={art.ratio} artFx={art.fx} artRock={art.rock} groupState={groupState} isHost={groupHost} onSignOut={onSignOut}>
       {screen}
     </Shell>
   )

@@ -135,9 +135,27 @@ function Smoke() {
 }
 
 /** The picture on the right of a page. It cross-fades when the page changes and drifts slowly while you read. */
-export function Art({ src, position = 'center', ratio, fx }: { src: string; position?: string; ratio?: number; fx?: 'smoke' }) {
+/** The rocking horse picture: the room without the horse, and the horse alone, which rocks on its own curve. Shares are of the picture. */
+const HORSE = { bg: '/art/play-scene-bg.webp', fg: '/art/play-horse.webp', aspect: 1174 / 1736, left: 18.4, top: 30.7, width: 76.6, height: 45.9, pivotX: 51.6, pivotY: 97.9 }
+
+export function Art({ src, position = 'center', ratio, fx, rock = false }: { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean }) {
   // With a ratio, the box takes the picture's own shape (width over height), so a tall picture is not zoomed in.
   const style = ratio ? { width: `min(68vw, calc((100vh - var(--header-h)) * ${ratio} * 1.16))` } : undefined
+  if (rock) {
+    return (
+      <div className="art" aria-hidden="true" style={style}>
+        <div className="art-frame" style={{ aspectRatio: String(HORSE.aspect) }}>
+          <img className="art-bg" src={HORSE.bg} alt="" />
+          <img
+            className="art-horse"
+            src={HORSE.fg}
+            alt=""
+            style={{ left: `${HORSE.left}%`, top: `${HORSE.top}%`, width: `${HORSE.width}%`, height: `${HORSE.height}%`, transformOrigin: `${HORSE.pivotX}% ${HORSE.pivotY}%` }}
+          />
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="art" aria-hidden="true" style={style}>
       <img key={src} src={src} alt="" style={{ objectPosition: position }} />
@@ -192,6 +210,7 @@ export function Shell({
   artPosition,
   artRatio,
   artFx,
+  artRock = false,
   groupState = null,
   isHost = false,
   onSignOut,
@@ -202,6 +221,7 @@ export function Shell({
   artPosition?: string
   artRatio?: number
   artFx?: 'smoke'
+  artRock?: boolean
   groupState?: 'OPEN' | 'DRAWN' | 'LOCKED' | null
   isHost?: boolean
   onSignOut: () => void
@@ -213,7 +233,7 @@ export function Shell({
       {route.name === 'home' && <Snowfall />}
       <Sidebar route={route} subs={subItems(groupState, isHost || route.name === 'dashboard' || route.name === 'exclusions')} />
       <div className="stage">
-        <Art src={art} position={artPosition} ratio={artRatio} fx={artFx} />
+        <Art src={art} position={artPosition} ratio={artRatio} fx={artFx} rock={artRock} />
         <main key={route.name} className="page">
           {children}
         </main>

@@ -7831,3 +7831,35 @@ button.float-back:hover:not(:disabled) .leaf {
   top: 41.2cqw;
   font-size: 1.95cqw;
 }
+
+/* The rocking horse: the room stays still, the horse rocks on its curve */
+.art-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, calc((100vh - var(--header-h)) * 0.6762));
+  transform: translate(-50%, -50%);
+}
+.art .art-frame img {
+  position: absolute;
+  max-width: none;
+  object-fit: fill;
+  animation: none;
+  filter: saturate(1.04) contrast(1.04);
+}
+.art .art-frame img.art-bg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.art .art-frame img.art-horse {
+  animation: horseRock 4.8s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes horseRock {
+  0%, 100% { transform: rotate(-1.1deg) translateX(-0.25%); }
+  50% { transform: rotate(1.1deg) translateX(0.25%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art .art-frame img.art-horse { animation: none; }
+}

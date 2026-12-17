@@ -1,5 +1,14 @@
 import type { Assignment } from '@holly-hush/shared'
-import type { CommitResult, GroupChange, GroupCore, GroupRepository, RevealedRecipient, StoredMember } from './types.ts'
+import type {
+  CommitResult,
+  GroupChange,
+  GroupCore,
+  GroupRepository,
+  RemoveOutcome,
+  RemoveRequest,
+  RevealedRecipient,
+  StoredMember,
+} from './types.ts'
 
 interface Row {
   core: GroupCore
@@ -76,6 +85,38 @@ export class InMemoryGroupRepository implements GroupRepository {
       }
     }
     return { ok: true, state: row.core.state, version: row.core.version }
+  }
+
+  async removeMember(groupId: string, request: RemoveRequest): Promise<RemoveOutcome> {
+    await Promise.resolve()
+    const row = this.rows.get(groupId)
+    if (!row) return { ok: false, reason: 'NOT_FOUND' }
+    const core = row.core
+    if (core.version !== request.expectedVersion || core.state !== request.state) return { ok: false, reason: 'STALE' }
+    if (!core.members.some((m) => m.memberId === request.memberId)) return { ok: false, reason: 'STALE' }
+
+    let members = core.members.filter((m) => m.memberId !== request.memberId)
+    const blocks = core.blocks.filter((b) => b.memberAId !== request.memberId && b.memberBId !== request.memberId)
+    let assignment = row.assignment
+    let counts: { changed: number; preserved: number } | undefined
+
+    if (request.state === 'DRAWN') {
+      if (!row.assignment) throw new Error('drawn group has no assignment')
+      const result = request.repair(new Map(row.assignment))
+      if (!result.ok) {
+        if (result.reason === 'TOO_FEW_MEMBERS') return { ok: false, reason: 'TOO_FEW_MEMBERS' }
+        if (result.reason === 'CANNOT_REPAIR') return { ok: false, reason: 'REPAIR_IMPOSSIBLE' }
+        throw new Error('stored draw failed repair validation')
+      }
+      const affected = new Set(result.affectedMemberIds)
+      members = members.map((m) => (affected.has(m.memberId) ? { ...m, matchUpdated: true } : m))
+      assignment = new Map(result.assignment)
+      counts = { changed: result.changed, preserved: result.preserved }
+    }
+
+    row.core = { ...core, members, blocks, version: core.version + 1 }
+    row.assignment = assignment
+    return counts ? { ok: true, version: core.version + 1, repair: counts } : { ok: true, version: core.version + 1 }
   }
 
   async readRecipient(groupId: string, memberId: string): Promise<RevealedRecipient | null> {

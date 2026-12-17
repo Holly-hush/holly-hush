@@ -2,9 +2,11 @@ import {
   LIMITS,
   cryptoRandomInt,
   draw as solveDraw,
+  repair as solveRepair,
   type Block,
   type DrawResponse,
   type RandomInt,
+  type RemoveMemberResponse,
   type RevealResponse,
   type SetExclusionsResponse,
 } from '@holly-hush/shared'
@@ -134,4 +136,50 @@ export async function revealRecipient(
     return { receiverName: recipient.receiverName, wishlist: [...recipient.wishlist], state: 'LOCKED' }
   }
   throw new ServiceError('VERSION_CONFLICT')
+}
+
+/**
+ * Removes one member. The host removes anyone except themselves; a member removes only
+ * themselves; never once the group is LOCKED. In DRAWN the draw is repaired in the same
+ * single conditional write, and only counts are returned.
+ */
+export async function removeGroupMember(
+  deps: Deps,
+  claims: Claims,
+  groupId: string,
+  memberId: string,
+  request: { expectedVersion: unknown },
+): Promise<RemoveMemberResponse> {
+  const sub = subFromClaims(claims)
+  const group = await load(deps.repo, groupId)
+  const me = requireMember(group, sub)
+  if (!group.members.some((m) => m.memberId === memberId)) throw new ServiceError('NOT_FOUND')
+
+  const isHost = me.memberId === group.hostMemberId
+  if (memberId === group.hostMemberId) throw new ServiceError('HOST_CANNOT_LEAVE')
+  // A member may only remove themselves.
+  if (!isHost && memberId !== me.memberId) throw new ServiceError('NOT_HOST')
+
+  if (group.state === 'LOCKED') throw new ServiceError('LOCKED')
+  const expectedVersion = requireVersion(request.expectedVersion)
+  if (group.version !== expectedVersion) throw new ServiceError('VERSION_CONFLICT')
+  if (group.members.length - 1 < LIMITS.members.min) throw new ServiceError('TOO_FEW_MEMBERS')
+
+  const members = group.members.map((m) => m.memberId)
+  const blocked = group.blocks.map((b) => [b.memberAId, b.memberBId] as const)
+  const outcome = await deps.repo.removeMember(groupId, {
+    memberId,
+    expectedVersion,
+    state: group.state,
+    repair: (assignment) =>
+      solveRepair({ assignment, members, blocked, leaver: memberId, randomInt: deps.randomInt ?? cryptoRandomInt }),
+  })
+  if (!outcome.ok) {
+    if (outcome.reason === 'TOO_FEW_MEMBERS') throw new ServiceError('TOO_FEW_MEMBERS')
+    if (outcome.reason === 'REPAIR_IMPOSSIBLE') throw new ServiceError('REPAIR_IMPOSSIBLE')
+    throw new ServiceError(outcome.reason === 'NOT_FOUND' ? 'NOT_FOUND' : 'VERSION_CONFLICT')
+  }
+  return outcome.repair
+    ? { removed: true, repair: { changed: outcome.repair.changed, preserved: outcome.repair.preserved }, version: outcome.version }
+    : { removed: true, version: outcome.version }
 }

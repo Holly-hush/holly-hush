@@ -91,11 +91,16 @@ try {
 }
 check('the bundle exports a handler', typeof mod.handler === 'function')
 
+// Lambda calls handler(event, context); the context must never be mistaken for anything else.
+const lambdaContext = { functionName: 'smoke', awsRequestId: 'smoke-request', getRemainingTimeInMillis: () => 1000 }
 const call = (method, route, claims, body) =>
-  mod.handler({
-    body: body === undefined ? undefined : JSON.stringify(body),
-    requestContext: { http: { method, path: route }, ...(claims ? { authorizer: { jwt: { claims } } } : {}) },
-  })
+  mod.handler(
+    {
+      body: body === undefined ? undefined : JSON.stringify(body),
+      requestContext: { http: { method, path: route }, ...(claims ? { authorizer: { jwt: { claims } } } : {}) },
+    },
+    lambdaContext,
+  )
 const claims = { sub: 'smoke-sub' }
 
 const health = await call('GET', '/health')

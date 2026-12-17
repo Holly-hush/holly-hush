@@ -1,24 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { NotImplementedError, checkInvariants, draw, repair } from './index.ts'
+import { NotImplementedError, repair } from './index.ts'
 
-// The solver bodies are written in M2 and M6. Until then they must fail loudly,
-// so nothing can ship a fake draw by accident.
-describe('solver signatures (stubs until M2 and M6)', () => {
-  const members = ['a', 'b', 'c']
-
-  it('draw throws NotImplementedError', () => {
-    expect(() => draw({ members, blocked: [] })).toThrow(NotImplementedError)
-  })
-
-  it('repair throws NotImplementedError', () => {
+// `draw` and `checkInvariants` have their own test files. `repair` is written in
+// M6. Until then it must fail loudly, so nothing can ship a fake repair.
+describe('repair (stub until M6)', () => {
+  it('throws NotImplementedError', () => {
     expect(() =>
-      repair({ assignment: new Map(), members, blocked: [], leaver: 'a' }),
+      repair({ assignment: new Map(), members: ['a', 'b', 'c'], blocked: [], leaver: 'a' }),
     ).toThrow(NotImplementedError)
-  })
-
-  it('checkInvariants throws NotImplementedError', () => {
-    expect(() => checkInvariants({ members, blocked: [], assignment: new Map() })).toThrow(
-      NotImplementedError,
-    )
   })
 })

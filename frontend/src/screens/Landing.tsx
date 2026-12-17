@@ -1,4 +1,5 @@
 import { navigate } from '../router.ts'
+import { SceneGlints } from '../ui/Glints.tsx'
 
 /** Outline gift box, as on the design's button. */
 function GiftIcon() {
@@ -37,6 +38,7 @@ export function Landing() {
     <div className="start">
       <div className="start-frame">
         <img className="start-scene" src="/art/start-scene.webp" alt="" />
+        <SceneGlints src="/art/start-scene.webp" />
         <main className="start-copy">
           <div className="start-ornament" aria-hidden="true">
             <span />

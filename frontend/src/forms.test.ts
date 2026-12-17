@@ -98,6 +98,7 @@ describe('sharing an invite', () => {
 describe('routes', () => {
   it('finds the create page, and still treats anything unknown as home', () => {
     expect(parseHash('#/create')).toEqual({ name: 'create' })
+    expect(parseHash('#/signin')).toEqual({ name: 'signin' })
     expect(parseHash('#/whatever')).toEqual({ name: 'home' })
     expect(parseHash('')).toEqual({ name: 'home' })
   })

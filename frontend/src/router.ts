@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { formatInviteInput } from './invite.ts'
 
 /** The app's pages. They live in the part of the address after `#`, so no server is involved. */
-export type Route = { name: 'home' } | { name: 'create' } | { name: 'join'; code: string }
+export type Route = { name: 'home' } | { name: 'create' } | { name: 'signin' } | { name: 'join'; code: string }
 
 /** Pure so it can be tested. An unknown address is the home page. */
 export function parseHash(hash: string): Route {
@@ -12,6 +12,7 @@ export function parseHash(hash: string): Route {
     return { name: 'join', code: formatInviteInput(code) }
   }
   if (path === '/create') return { name: 'create' }
+  if (path === '/signin') return { name: 'signin' }
   return { name: 'home' }
 }
 

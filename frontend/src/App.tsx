@@ -3,10 +3,12 @@ import { createApi } from './api/client.ts'
 import { session } from './auth/session.ts'
 import { config as loadAppConfig, ConfigError, type AppConfig } from './config.ts'
 import { navigate, useRoute } from './router.ts'
+import { Snow } from './components/Snow.tsx'
 import { Create } from './screens/Create.tsx'
 import { GroupPage } from './screens/GroupPage.tsx'
 import { Home } from './screens/Home.tsx'
 import { Join } from './screens/Join.tsx'
+import { Landing } from './screens/Landing.tsx'
 import { SignIn } from './screens/SignIn.tsx'
 import { forgetGroupId, rememberedGroupId } from './storage.ts'
 
@@ -25,6 +27,11 @@ function Signed({ config }: { config: AppConfig }) {
   const route = useRoute()
   const api = useMemo(() => createApi(config), [config])
   const [groupId, setGroupId] = useState<string | null>(() => rememberedGroupId())
+
+  // Signing in from the landing page leaves its address behind; go to the home page.
+  useEffect(() => {
+    if (route.name === 'signin') navigate('')
+  }, [route.name])
 
   const enter = useCallback((id: string) => {
     setGroupId(id)
@@ -74,9 +81,19 @@ function App() {
     if (config) void session.restore(config)
   }, [config])
 
-  if (!config) return <Misconfigured missing={'missing' in setup ? setup.missing : []} />
-  if (restoring) return <main className="card"><p>One moment…</p></main>
-  return signedIn ? <Signed config={config} /> : <SignIn config={config} invited={invitedByLink} />
+  let screen
+  if (!config) screen = <Misconfigured missing={'missing' in setup ? setup.missing : []} />
+  else if (restoring) screen = <main className="card"><p>One moment…</p></main>
+  else if (signedIn) screen = <Signed config={config} />
+  else if (invitedByLink || route.name === 'signin') screen = <SignIn config={config} invited={invitedByLink} />
+  else screen = <Landing />
+
+  return (
+    <>
+      <Snow />
+      <div className="app">{screen}</div>
+    </>
+  )
 }
 
 export default App

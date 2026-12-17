@@ -1,24 +1,28 @@
 /*
- * Look and feel: soft blush-to-lavender background, deep plum ink, big friendly headings with a highlighter mark,
- * rounded cards, pill buttons and chips. Plain CSS, system fonts only (no web fonts, no images), mobile first.
- * Colours were picked for contrast: white on --berry is 5.6:1, --ink on --card is 14:1.
+ * Look and feel: a winter night. Deep navy sky, glassy cards, a berry-red main button, gold highlighter marks, and
+ * snow that falls behind everything. Plain CSS, system fonts only, no images, mobile first. Motion is switched off
+ * for anyone who asks their device for reduced motion (see the end of this file).
+ * Contrast: white on --berry is 5.1:1, --ink on --card is 13:1, --muted on --card is 7:1.
  */
 :root {
-  --bg-top: #fff1f4;
-  --bg-bottom: #f1ebff;
-  --ink: #261a3a;
-  --muted: #62567a;
-  --card: #ffffff;
-  --berry: #c21e56;
-  --berry-dark: #9d1646;
-  --holly: #1f6b4a;
-  --holly-soft: #e3f3ea;
-  --lilac: #ece4ff;
-  --gold: #ffe27a;
-  --danger: #a3262a;
-  --line: #e1d8f0;
+  --sky-top: #070b24;
+  --sky-mid: #101a46;
+  --sky-bottom: #1b2760;
+  --ink: #f5f2ff;
+  --muted: #b9b5da;
+  --card: #141d4a;
+  --card-line: #33427e;
+  --field: #0c1438;
+  --berry: #d52a60;
+  --berry-dark: #a81a47;
+  --leaf: #8be3b6;
+  --lilac: #28357a;
+  --gold: #ffd95e;
+  --danger-bg: #4a1630;
+  --danger: #ffb4c6;
+  --ok-bg: #12394a;
   --radius: 1.1rem;
-  color-scheme: light;
+  color-scheme: dark;
   font-family: ui-rounded, 'Nunito', 'Segoe UI Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -29,9 +33,14 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom)) fixed;
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 55%, var(--sky-bottom)) fixed;
   color: var(--ink);
   line-height: 1.5;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
 }
 
 main {
@@ -51,6 +60,7 @@ main {
 
 .brand {
   background: none;
+  border: 0;
   color: var(--ink);
   padding: 0;
   font-size: 1.15rem;
@@ -71,14 +81,55 @@ main {
   white-space: nowrap;
 }
 
+/* Snow */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.snow span {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: #fff;
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snowfall {
+  from {
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 0), 105vh, 0);
+  }
+}
+
 /* Cards */
 .card {
-  background: var(--card);
-  border: 2px solid var(--line);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  border: 2px solid var(--card-line);
   border-radius: var(--radius);
   padding: 1.25rem;
   margin-top: 1rem;
-  box-shadow: 0 3px 0 var(--line);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(6px);
+  animation: rise 0.45s ease both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 h1 {
@@ -95,6 +146,11 @@ h2 {
   font-weight: 800;
 }
 
+h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1.05rem;
+}
+
 p {
   margin: 0 0 0.75rem;
 }
@@ -105,10 +161,203 @@ p {
 }
 
 .mark {
-  background: linear-gradient(transparent 58%, var(--gold) 58%);
+  color: var(--gold);
+  background: linear-gradient(transparent 70%, rgba(255, 217, 94, 0.25) 70%);
   padding: 0 0.1em;
 }
 
+/* Landing page */
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+  position: relative;
+  z-index: 2;
+}
+
+.brand-name {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.brand-name::before {
+  content: '🎁 ';
+}
+
+button.ghost {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: var(--ink);
+}
+
+.sky {
+  position: relative;
+  overflow: hidden;
+  min-height: 34rem;
+  margin-top: -4rem;
+  padding-top: 4rem;
+}
+
+.sky-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 4.5rem 1.25rem 11rem;
+  text-align: center;
+}
+
+.sky-copy h1 {
+  font-size: 2.6rem;
+}
+
+.sky-copy p {
+  color: var(--muted);
+  font-size: 1.1rem;
+  margin: 1rem 0 1.4rem;
+}
+
+.sky-copy .fine {
+  font-size: 0.95rem;
+  margin: 0.9rem 0 0.4rem;
+}
+
+button.big {
+  font-size: 1.1rem;
+  padding: 0.95rem 2rem;
+  box-shadow: 0 6px 20px rgba(213, 42, 96, 0.45);
+}
+
+.moon {
+  position: absolute;
+  top: 5.5rem;
+  right: 8%;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fffbe6, #f3e6a8 70%);
+  box-shadow: 0 0 40px 12px rgba(255, 244, 190, 0.35);
+  animation: glow 6s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+  from {
+    box-shadow: 0 0 30px 8px rgba(255, 244, 190, 0.25);
+  }
+  to {
+    box-shadow: 0 0 55px 18px rgba(255, 244, 190, 0.45);
+  }
+}
+
+.sleigh {
+  position: absolute;
+  top: 7rem;
+  left: 0;
+  width: 9rem;
+  z-index: 1;
+  animation: fly 26s linear infinite, bob 3s ease-in-out infinite alternate;
+}
+
+@keyframes fly {
+  from {
+    transform: translateX(-12rem);
+  }
+  to {
+    transform: translateX(110vw);
+  }
+}
+
+@keyframes bob {
+  from {
+    margin-top: 0;
+  }
+  to {
+    margin-top: 0.8rem;
+  }
+}
+
+.pines {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 9rem;
+  z-index: 1;
+}
+
+.band {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 1rem;
+  position: relative;
+  z-index: 2;
+}
+
+.band h2 {
+  text-align: center;
+  font-size: 1.7rem;
+  margin-bottom: 1.5rem;
+}
+
+.steps,
+.promises {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.steps li,
+.promises li {
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  border: 2px solid var(--card-line);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+}
+
+.steps p,
+.promises p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.step-no {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  background: var(--berry);
+  font-weight: 800;
+}
+
+.site-footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 2rem 1rem 2.5rem;
+  position: relative;
+  z-index: 2;
+}
+
+@media (min-width: 40rem) {
+  .steps {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .promises {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .sky-copy h1 {
+    font-size: 3.4rem;
+  }
+}
+
+/* Signed-in home choices */
 .hero {
   padding: 1.5rem 0.25rem 0.5rem;
 }
@@ -119,7 +368,6 @@ p {
   font-size: 1.05rem;
 }
 
-/* Home choices */
 .choices {
   display: grid;
   gap: 0.9rem;
@@ -132,15 +380,14 @@ button.choice {
   text-align: left;
   padding: 1.1rem 1.25rem;
   border-radius: var(--radius);
-  border: 2px solid var(--berry-dark);
-  box-shadow: 0 3px 0 var(--berry-dark);
+  box-shadow: 0 6px 20px rgba(213, 42, 96, 0.35);
 }
 
 button.choice.secondary {
-  background: var(--card);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
   color: var(--ink);
-  border-color: var(--line);
-  box-shadow: 0 3px 0 var(--line);
+  border-color: var(--card-line);
+  box-shadow: none;
 }
 
 .choice-title {
@@ -150,7 +397,7 @@ button.choice.secondary {
 
 .choice-text {
   font-weight: 500;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 /* Forms */
@@ -175,17 +422,26 @@ label small {
 input {
   font: inherit;
   padding: 0.7rem 0.85rem;
-  border: 2px solid var(--line);
+  border: 2px solid var(--card-line);
   border-radius: 0.8rem;
-  background: #fff;
+  background: var(--field);
   color: var(--ink);
   min-width: 0;
+}
+
+input::placeholder {
+  color: #8c88b4;
+}
+
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: 0 0 0 40px var(--field) inset;
 }
 
 input:focus-visible,
 button:focus-visible,
 a.button:focus-visible {
-  outline: 3px solid #8a63ff;
+  outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
 
@@ -217,23 +473,30 @@ a.button {
   text-align: center;
   text-decoration: none;
   display: inline-block;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+button:hover:not(:disabled),
+a.button:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
 }
 
 button.secondary,
 a.button.secondary {
-  background: var(--card);
+  background: transparent;
   color: var(--ink);
-  border-color: var(--line);
+  border-color: var(--card-line);
 }
 
 a.button.whatsapp {
-  background: #167a43;
-  border-color: #0f5a31;
+  background: #1a8a4c;
+  border-color: #12683a;
 }
 
 button.danger {
-  background: var(--danger);
-  border-color: #7d1a1d;
+  background: #b4233a;
+  border-color: #84182a;
 }
 
 button:disabled {
@@ -244,7 +507,7 @@ button:disabled {
 button.link {
   background: none;
   border: 0;
-  color: var(--holly);
+  color: var(--leaf);
   padding: 0;
   font-weight: 700;
   text-decoration: underline;
@@ -266,15 +529,15 @@ button.link {
 }
 
 button.chip {
-  background: var(--card);
+  background: transparent;
   color: var(--ink);
-  border: 2px solid var(--line);
+  border: 2px solid var(--card-line);
   padding: 0.4rem 0.95rem;
 }
 
 button.chip.on {
   background: var(--lilac);
-  border-color: #8a63ff;
+  border-color: var(--gold);
 }
 
 /* Messages */
@@ -282,19 +545,19 @@ button.chip.on {
   margin: 0;
   padding: 0.65rem 0.85rem;
   border-radius: 0.8rem;
-  background: var(--holly-soft);
+  background: var(--ok-bg);
 }
 
 .message.error {
-  background: #fbe9e9;
+  background: var(--danger-bg);
   color: var(--danger);
 }
 
 .note {
   padding: 0.6rem 0.85rem;
   border-radius: 0.8rem;
-  background: #fff7d6;
-  color: #5a4600;
+  background: rgba(255, 217, 94, 0.14);
+  color: #ffe9a0;
 }
 
 .switch {
@@ -306,16 +569,19 @@ button.chip.on {
   text-align: center;
 }
 
-/* Invite code */
-.code {
-  font-size: 1.8rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-align: center;
+.fine {
+  color: var(--muted);
+}
+
+/* Invite link */
+.link-box {
   padding: 0.8rem;
   border-radius: var(--radius);
   background: var(--lilac);
-  border: 2px dashed #8a63ff;
+  border: 2px dashed var(--gold);
+  font-weight: 700;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
   user-select: all;
 }
 
@@ -333,18 +599,18 @@ button.chip.on {
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 800;
-  background: var(--holly-soft);
-  color: var(--holly);
+  background: var(--ok-bg);
+  color: var(--leaf);
 }
 
 .badge.drawn {
   background: var(--lilac);
-  color: #4b2fb0;
+  color: #c9bbff;
 }
 
 .badge.locked {
-  background: #fff1c2;
-  color: #6b4d00;
+  background: rgba(255, 217, 94, 0.18);
+  color: var(--gold);
 }
 
 .facts {
@@ -378,7 +644,7 @@ button.chip.on {
   display: grid;
   place-items: center;
   background: var(--lilac);
-  color: #4b2fb0;
+  color: var(--gold);
   font-weight: 800;
 }
 
@@ -402,7 +668,7 @@ button.chip.on {
 }
 
 .tick.yes {
-  color: var(--holly);
+  color: var(--leaf);
   font-weight: 700;
 }
 
@@ -412,20 +678,18 @@ button.chip.on {
   background: var(--lilac);
 }
 
-@media (min-width: 40rem) {
-  h1 {
-    font-size: 2.4rem;
+/* Reduced motion: no snow, no flying sleigh, no fades */
+@media (prefers-reduced-motion: reduce) {
+  .snow,
+  .sleigh {
+    display: none;
   }
-}
-
-/* Invite link */
-.link-box {
-  padding: 0.8rem;
-  border-radius: var(--radius);
-  background: var(--lilac);
-  border: 2px dashed #8a63ff;
-  font-weight: 700;
-  font-size: 0.9rem;
-  overflow-wrap: anywhere;
-  user-select: all;
+  .card,
+  .moon {
+    animation: none;
+  }
+  button,
+  a.button {
+    transition: none;
+  }
 }

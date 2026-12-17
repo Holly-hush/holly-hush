@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { cognitoMessage } from '../api/errors.ts'
+import { navigate } from '../router.ts'
 import { CognitoError, confirmSignUp, passwordProblem, resendCode, signIn, signUp } from '../auth/cognito.ts'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
@@ -140,6 +141,13 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
           </>
         )}
       </p>
+      {!invited && (
+        <p className="switch">
+          <button type="button" className="link" onClick={() => navigate('')}>
+            ← Back to the start
+          </button>
+        </p>
+      )}
     </main>
   )
 }

@@ -7732,3 +7732,12 @@ button.float-back:hover:not(:disabled) .leaf {
   box-shadow: 0 0 calc(var(--u) * 6) rgba(255, 255, 255, 0.55);
   transform: scale(2.3);
 }
+
+/* The sign-in letter, a little shorter */
+.paper.letter {
+  aspect-ratio: 720 / 740;
+}
+.paper.letter .paper-body {
+  padding-top: 14.5%;
+  padding-bottom: 5%;
+}

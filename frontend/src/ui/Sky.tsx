@@ -18,6 +18,30 @@ const FLAKES = Array.from({ length: 46 }, (_, i) => ({
   opacity: 0.35 + ((i * 3) % 5) / 10,
 }))
 
+/** Falling snow. Decorative only. */
+export function Snowfall() {
+  return (
+    <div className="snowfall" aria-hidden="true">
+      {FLAKES.map((f, i) => (
+        <span
+          key={i}
+          style={
+            {
+              left: `${f.left}%`,
+              width: f.size,
+              height: f.size,
+              opacity: f.opacity,
+              animationDuration: `${f.duration}s`,
+              animationDelay: `${f.delay}s`,
+              '--drift': `${f.drift}px`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  )
+}
+
 /** The night behind every page: a deep sky, twinkling stars, a slow aurora and falling snow. Decorative only. */
 export function Sky() {
   return (
@@ -31,24 +55,7 @@ export function Sky() {
         />
       ))}
       <span className="shooting" />
-      <div className="snowfall">
-        {FLAKES.map((f, i) => (
-          <span
-            key={i}
-            style={
-              {
-                left: `${f.left}%`,
-                width: f.size,
-                height: f.size,
-                opacity: f.opacity,
-                animationDuration: `${f.duration}s`,
-                animationDelay: `${f.delay}s`,
-                '--drift': `${f.drift}px`,
-              } as CSSProperties
-            }
-          />
-        ))}
-      </div>
+      <Snowfall />
     </div>
   )
 }

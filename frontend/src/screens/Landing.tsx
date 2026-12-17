@@ -1,108 +1,73 @@
 import { navigate } from '../router.ts'
-import { Logo } from '../ui/Logo.tsx'
-import { ART } from '../ui/art.ts'
-import { Sparkles } from '../ui/Sky.tsx'
-import { useReveal } from '../ui/useReveal.ts'
+import { Snowfall, Sparkles } from '../ui/Sky.tsx'
 
-const STEPS = [
-  { icon: '🎄', title: 'Make a group', text: 'Name it, set a budget and pick the gift day. You are the host, and a player too.' },
-  { icon: '🔗', title: 'Send one link', text: 'Share it on WhatsApp or by mail. Friends open it, sign in and join with one tap.' },
-  { icon: '🎁', title: 'Add wishlists', text: 'Everyone adds up to five ideas. Only the person who draws you will ever see them.' },
-  { icon: '🎅', title: 'Draw and reveal', text: 'The host runs the draw. Each person looks at their own match, and nobody else can.' },
-]
-
-const PROMISES = [
-  { title: 'Nobody sees who has whom', text: 'No one in the app can see who has whom, not even the host. Your match is yours alone.' },
-  { title: 'Someone drops out? We fix it', text: 'Before anyone looks, the draw is repaired with as few changes as possible.' },
-  { title: 'Made for your phone', text: 'One link, no app to install, and no paper slips to lose.' },
-]
-
-/** The page a signed-out visitor sees first: what the app does, how it works, and a way in. */
-export function Landing() {
-  const ref = useReveal<HTMLDivElement>()
-  const toHow = () => document.getElementById('how')?.scrollIntoView({ behavior: 'smooth' })
+/** Outline gift box, drawn to match the design's button icon. */
+function GiftIcon() {
   return (
-    <div className="public" ref={ref}>
-      <header className="site-header">
-        <Logo />
-        <button type="button" className="ghost secondary" onClick={() => navigate('/signin')}>
-          Sign in
+    <svg className="start-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="4" y="12" width="24" height="16" rx="1.5" />
+        <rect x="2.5" y="8.5" width="27" height="4.5" rx="1" />
+        <path d="M16 8.5V28" />
+        <path d="M16 8.5C13 8.5 9.5 7 10.5 4.5 12 2 16 6 16 8.5Z" />
+        <path d="M16 8.5C19 8.5 22.5 7 21.5 4.5 20 2 16 6 16 8.5Z" />
+      </g>
+    </svg>
+  )
+}
+
+/** Outline envelope, drawn to match the design's button icon. */
+function MailIcon() {
+  return (
+    <svg className="start-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="7" width="26" height="18" rx="2.5" />
+        <path d="M4 9.5 16 18.5 28 9.5" />
+      </g>
+    </svg>
+  )
+}
+
+/**
+ * The start page: the logo, one line, and two ways in. Creating or joining needs an account, so both buttons
+ * go to sign in first and carry on to the right page afterwards.
+ */
+export function Landing() {
+  return (
+    <div className="start">
+      <img className="pine pine-top" src="/art/pine-top.webp" alt="" />
+      <img className="pine pine-bottom" src="/art/pine-bottom.webp" alt="" />
+      <div className="start-santa" aria-hidden="true">
+        <img src="/art/santa.webp" alt="" />
+        <Sparkles count={24} />
+      </div>
+      <Snowfall />
+
+      <main className="start-copy">
+        <div className="start-ornament" aria-hidden="true">
+          <span />
+          <i>✦</i>
+          <span />
+        </div>
+        <h1 className="start-logo">
+          <img src="/art/logo-start.png" alt="Holly Hush" />
+        </h1>
+        <p className="start-tag">A little Secret Santa magic.</p>
+        <button type="button" className="start-btn red" onClick={() => navigate('/signin?next=/create')}>
+          <GiftIcon />
+          Create a group
         </button>
-      </header>
-
-      <section className="hero">
-        <div>
-          <p className="kicker">Secret Santa, sorted</p>
-          <h1>
-            Draw names.
-            <span className="mark">Keep the secret.</span>
-          </h1>
-          <p className="lead">Set a budget, send one link, and let everyone find out who they are gifting. Only you can see your own match.</p>
-          <div className="hero-actions">
-            <button type="button" className="big" onClick={() => navigate('/signin')}>
-              🎅 Start a Secret Santa
-            </button>
-            <button type="button" className="link" onClick={toHow}>
-              How it works ↓
-            </button>
-          </div>
-          <p className="fine">Free · No paper slips · Works on your phone</p>
-        </div>
-        <figure className="frame">
-          <div className="inner">
-            <img src={ART.sleigh} alt="Santa's sleigh flying over a snowy village, a glowing trail rising from an open gift" />
-            <Sparkles count={22} />
-          </div>
-        </figure>
-      </section>
-
-      <section id="how" className="band">
-        <h2>How it works</h2>
-        <ol className="steps">
-          {STEPS.map((s, i) => (
-            <li key={s.title} className="rise">
-              <span className="step-no">{i + 1}</span>
-              <span className="step-emoji" aria-hidden="true">{s.icon}</span>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="band">
-        <div className="fair">
-          <figure className="frame square rise">
-            <div className="inner">
-              <img src={ART.santa} alt="Santa with a finger to his lips, a sack of gifts over his shoulder" />
-            </div>
-          </figure>
-          <div>
-            <h2 style={{ textAlign: 'left' }}>Why it feels fair</h2>
-            <ul className="promises">
-              {PROMISES.map((p) => (
-                <li key={p.title} className="rise">
-                  <h3>{p.title}</h3>
-                  <p>{p.text}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <div className="cta rise">
-          <div>
-            <h2>Ready when you are</h2>
-            <p className="lead">Make a group in a minute and send one link. Your friends do the rest.</p>
-            <button type="button" className="big" onClick={() => navigate('/signin')}>
-              🎁 Start a Secret Santa
-            </button>
-          </div>
-          <img src={ART.train} alt="" />
-        </div>
-      </section>
-
-      <footer className="site-footer">Holly Hush · Winter Hacks 2026</footer>
+        <button type="button" className="start-btn green" onClick={() => navigate('/signin?next=/join')}>
+          <MailIcon />
+          Join a group
+        </button>
+        <p className="start-signin">
+          Already have an account?{' '}
+          <button type="button" className="link" onClick={() => navigate('/signin')}>
+            Sign in
+          </button>
+        </p>
+      </main>
     </div>
   )
 }

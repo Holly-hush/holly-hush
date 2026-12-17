@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { formatInviteInput } from './invite.ts'
 
+/** Where to go once signed in. Only these two are allowed, so an address cannot send someone elsewhere. */
+export type SignInNext = '' | '/create' | '/join'
+
 /** The app's pages. They live in the part of the address after `#`, so no server is involved. */
 export type Route =
   | { name: 'home' }
@@ -8,7 +11,7 @@ export type Route =
   | { name: 'group' }
   | { name: 'reveal' }
   | { name: 'create' }
-  | { name: 'signin' }
+  | { name: 'signin'; next: SignInNext }
   | { name: 'join'; code: string }
 
 /** Pure so it can be tested. An unknown address is the home page. */
@@ -19,7 +22,10 @@ export function parseHash(hash: string): Route {
     return { name: 'join', code: formatInviteInput(code) }
   }
   if (path === '/create') return { name: 'create' }
-  if (path === '/signin') return { name: 'signin' }
+  if (path === '/signin') {
+    const next = new URLSearchParams(query).get('next')
+    return { name: 'signin', next: next === '/create' || next === '/join' ? next : '' }
+  }
   if (path === '/groups') return { name: 'groups' }
   if (path === '/group') return { name: 'group' }
   if (path === '/reveal') return { name: 'reveal' }

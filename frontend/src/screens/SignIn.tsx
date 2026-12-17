@@ -156,7 +156,7 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
       </section>
       <figure className="frame">
         <div className="inner">
-          <img src={ART.snowmenForest} alt="Two snowmen in knitted hats and scarves, each holding a small gift" />
+          <img src={ART.santaTree} alt="Santa bending down to leave a gift under a glowing Christmas tree" />
           <Sparkles count={14} />
         </div>
       </figure>

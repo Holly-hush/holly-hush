@@ -13,6 +13,7 @@ import { SignIn } from './screens/SignIn.tsx'
 import { forgetGroupId, rememberedGroupId } from './storage.ts'
 import { Shell } from './ui/Shell.tsx'
 import { ART } from './ui/art.ts'
+import { DevPreview } from './ui/DevPreview.tsx'
 import { Logo } from './ui/Logo.tsx'
 import { Sky } from './ui/Sky.tsx'
 
@@ -35,14 +36,12 @@ function Misconfigured({ missing }: { missing: string[] }) {
 }
 
 /** Which picture sits beside each page. */
-function artFor(route: Route, groupMade: boolean): { src: string; position?: string } {
+function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null): { src: string; position?: string } {
   switch (route.name) {
-    case 'home':
-      return { src: ART.sleigh }
     case 'groups':
       return { src: ART.ornaments }
     case 'group':
-      return { src: ART.wreath }
+      return { src: groupState === 'DRAWN' || groupState === 'LOCKED' ? ART.tree : ART.wreath }
     case 'create':
       return { src: groupMade ? ART.bells : ART.market }
     case 'join':
@@ -50,7 +49,7 @@ function artFor(route: Route, groupMade: boolean): { src: string; position?: str
     case 'reveal':
       return { src: ART.balcony }
     default:
-      return { src: ART.sleigh }
+      return { src: ART.sleighMoon, position: 'center 40%' }
   }
 }
 
@@ -61,10 +60,11 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   const [groupMade, setGroupMade] = useState(false)
   const [groupState, setGroupState] = useState<'OPEN' | 'DRAWN' | 'LOCKED' | null>(null)
 
-  // Signing in from the landing page leaves its address behind; go to the home page.
+  // Signing in from the start page leaves its address behind; go on to where the person was heading (or home).
+  const afterSignIn = route.name === 'signin' ? route.next : null
   useEffect(() => {
-    if (route.name === 'signin') navigate('')
-  }, [route.name])
+    if (afterSignIn !== null) navigate(afterSignIn)
+  }, [afterSignIn])
 
   const enter = useCallback((id: string) => {
     setGroupId(id)
@@ -86,7 +86,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   else if (route.name === 'group' && groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} onState={setGroupState} />
   else screen = <Home notice={notice} hasGroup={groupId !== null} />
 
-  const art = artFor(route, groupMade)
+  const art = artFor(route, groupMade, groupState)
   return (
     <Shell route={route} art={art.src} artPosition={art.position} showReveal={groupState === 'DRAWN' || groupState === 'LOCKED'} onSignOut={onSignOut}>
       {screen}
@@ -142,6 +142,7 @@ function App() {
     <>
       <Sky />
       {screen}
+      {import.meta.env.DEV && <DevPreview />}
     </>
   )
 }

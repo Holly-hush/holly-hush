@@ -93,6 +93,25 @@ Resources:
             ApiId: !Ref Api
             Path: /health
             Method: GET
+        # Draw side routes (exclusions, draw, reveal). Other routes are added by their owners.
+        SetExclusions:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /groups/{groupId}/exclusions
+            Method: PUT
+        Draw:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /groups/{groupId}/draw
+            Method: POST
+        Reveal:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /groups/{groupId}/reveal
+            Method: POST
 
 Outputs:
   ApiUrl:

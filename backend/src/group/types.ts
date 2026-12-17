@@ -1,0 +1,67 @@
+import type { Assignment, Block, GroupState } from '@holly-hush/shared'
+
+/**
+ * Internal records. None of these is ever returned by a route as is:
+ * routes build explicit response objects. `sub` stays inside the backend.
+ */
+export interface StoredMember {
+  memberId: string
+  /** Verified Cognito `sub`. Never returned in any response. */
+  sub: string
+  displayName: string
+  wishlist: readonly string[]
+  /** True once this person has revealed their own result. */
+  revealed: boolean
+  /** True if a repair changed this person's recipient and they have not revealed since. */
+  matchUpdated: boolean
+}
+
+/**
+ * Everything about a group EXCEPT the assignment map. Every read from the
+ * repository returns this type, so no read can hand back the pairings.
+ */
+export interface GroupCore {
+  groupId: string
+  name: string
+  budgetInr: number
+  exchangeDate: string
+  state: GroupState
+  version: number
+  hostMemberId: string
+  members: readonly StoredMember[]
+  blocks: readonly Block[]
+}
+
+/** Which person revealed, and nothing else. */
+export interface RevealedRecipient {
+  receiverName: string
+  wishlist: readonly string[]
+}
+
+/**
+ * Each change is one conditional write. A DynamoDB implementation maps each
+ * to a single UpdateItem with a condition on `version` and `state`.
+ */
+export type GroupChange =
+  | { kind: 'SET_EXCLUSIONS'; expectedVersion: number; blocks: readonly Block[] }
+  | { kind: 'DRAW'; expectedVersion: number; assignment: Assignment }
+  | { kind: 'FIRST_REVEAL'; expectedVersion: number; memberId: string }
+  | { kind: 'LATER_REVEAL'; memberId: string }
+
+export type CommitResult =
+  | { ok: true; state: GroupState; version: number }
+  | { ok: false; reason: 'NOT_FOUND' | 'STALE' }
+
+export interface GroupRepository {
+  /** Fails if the group id already exists. */
+  create(group: GroupCore): Promise<void>
+  /** Never includes the assignment. */
+  get(groupId: string): Promise<GroupCore | null>
+  /** One atomic, conditional write. `STALE` means the version or state condition failed and nothing was written. */
+  commit(groupId: string, change: GroupChange): Promise<CommitResult>
+  /**
+   * The recipient of ONE member, and only once the group is LOCKED.
+   * There is no way to read more than one pairing.
+   */
+  readRecipient(groupId: string, memberId: string): Promise<RevealedRecipient | null>
+}

@@ -11,9 +11,12 @@
     "build": "esbuild src/handler.ts --bundle --platform=node --target=node24 --format=esm --out-extension:.js=.mjs --outdir=dist"
   },
   "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1192.0",
+    "@aws-sdk/lib-dynamodb": "^3.1192.0",
     "@holly-hush/shared": "*"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.2"
   }
 }

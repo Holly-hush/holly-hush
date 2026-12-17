@@ -1,9 +1,12 @@
 import type { HealthResponse } from '@holly-hush/shared'
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb'
+import { DynamoDBDocumentClient } from '@aws-sdk/lib-dynamodb'
+import { DynamoGroupRepository } from './group/dynamoRepository.ts'
+import type { Deps } from './group/service.ts'
+import { handleGroupRoute, type GroupRouteEvent } from './groupRoutes.ts'
 
 /** The parts of an API Gateway HTTP API (payload format 2.0) event the router reads. */
-export interface HttpApiEvent {
-  requestContext: { http: { method: string; path: string } }
-}
+export type HttpApiEvent = GroupRouteEvent
 
 export interface HttpApiResult {
   statusCode: number
@@ -19,11 +22,26 @@ function json(statusCode: number, body: unknown): HttpApiResult {
  * Single router Lambda. The JWT authorizer on the API rejects unsigned requests
  * before this runs, so every request here has a verified token.
  */
-export async function handler(event: HttpApiEvent): Promise<HttpApiResult> {
+export async function handler(event: HttpApiEvent, deps?: Deps): Promise<HttpApiResult> {
   const { method, path } = event.requestContext.http
   if (method === 'GET' && path === '/health') {
     const body: HealthResponse = { ok: true }
     return json(200, body)
   }
+  // Draw side: exclusions, draw, reveal (see groupRoutes.ts). Participation routes are added here by their owner.
+  const grouped = await handleGroupRoute(event, () => deps ?? defaultDeps())
+  if (grouped) return json(grouped.statusCode, grouped.body)
   return json(404, { error: 'NOT_FOUND', message: 'Route not found' })
+}
+
+let cached: Deps | undefined
+
+/** Built on first use, so /health and the tests never need a table. */
+function defaultDeps(): Deps {
+  if (!cached) {
+    const tableName = process.env['TABLE_NAME']
+    if (!tableName) throw new Error('TABLE_NAME is not set')
+    cached = { repo: new DynamoGroupRepository(DynamoDBDocumentClient.from(new DynamoDBClient({})), tableName) }
+  }
+  return cached
 }

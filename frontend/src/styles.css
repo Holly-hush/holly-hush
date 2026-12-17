@@ -9,7 +9,7 @@
     radial-gradient(55% 45% at 14% 88%, rgba(28, 57, 187, 0.14), transparent 70%),
     radial-gradient(45% 40% at 42% 28%, rgba(28, 57, 187, 0.08), transparent 70%),
     radial-gradient(60% 55% at 72% 70%, rgba(30, 60, 170, 0.1), transparent 70%),
-    var(--navy-clouds) 0 0 / 1200px 1200px,
+    var(--navy-clouds) center / 100% 100% no-repeat,
     linear-gradient(180deg, #07142f 0%, #050e27 55%, #030a1d 100%);
   --glass: rgba(10, 20, 50, 0.82);
   --glass-strong: rgba(8, 16, 40, 0.88);
@@ -3046,4 +3046,334 @@ button.float-back:hover:not(:disabled) .leaf {
 }
 .gp-groupcard + .muted {
   margin-top: 18px;
+}
+
+/* ============================================================
+   Inside pages scale with the window. One unit, --u, is 1px of the 1672x940 design,
+   so every size below is written as u(N) = N pixels of the mockup. Nothing is fixed in pixels.
+   ============================================================ */
+.scene-shell {
+  --u: max(0.5px, min(calc(100vw / 1672), calc(100vh / 940)));
+  --header-h: calc(var(--u) * 70);
+  --side-w: calc(var(--u) * 300);
+}
+.hh-top {
+  padding: 0 calc(var(--u) * 27) 0 calc(var(--u) * 40);
+}
+.hh-top::after {
+  height: max(1.5px, calc(var(--u) * 2));
+}
+.hh-logo img {
+  height: calc(var(--u) * 54);
+}
+.hh-top button.hh-signout {
+  min-height: 0;
+  height: calc(var(--u) * 42);
+  padding: 0 calc(var(--u) * 26);
+  font-size: calc(var(--u) * 22);
+  border-width: max(1px, calc(var(--u) * 1.5));
+  border-radius: calc(var(--u) * 9);
+}
+.scene-shell .page {
+  max-width: calc(var(--u) * 853);
+  padding: calc(var(--u) * 36) 0 calc(var(--u) * 60) calc(var(--u) * 20);
+}
+
+/* Side panel */
+.sb {
+  align-items: flex-start;
+  padding-bottom: 0;
+  overflow: visible;
+}
+.sb-arch {
+  width: calc(var(--u) * 258);
+  margin: calc(var(--u) * 63) 0 0 calc(var(--u) * 25);
+  padding: calc(var(--u) * 88) calc(var(--u) * 8) calc(var(--u) * 62);
+  border-radius: calc(var(--u) * 129) calc(var(--u) * 129) calc(var(--u) * 56) calc(var(--u) * 56);
+  border-width: max(1px, calc(var(--u) * 1.5));
+}
+.sb-lights {
+  width: calc(100% + 3px);
+}
+.sb-flake {
+  top: calc(var(--u) * -25);
+  width: calc(var(--u) * 31);
+}
+.sb-arch ul {
+  gap: calc(var(--u) * 17);
+}
+.sb button.sb-item {
+  min-height: 0;
+  height: calc(var(--u) * 73);
+  gap: calc(var(--u) * 6);
+  padding: 0 calc(var(--u) * 10) 0 calc(var(--u) * 6);
+  font-size: calc(var(--u) * 27);
+}
+.sb-icon {
+  width: calc(var(--u) * 96);
+  height: calc(var(--u) * 66);
+}
+.sb-spark {
+  right: calc(var(--u) * 14);
+  top: calc(var(--u) * -8);
+  font-size: calc(var(--u) * 18);
+}
+.sb-sub {
+  padding: calc(var(--u) * 8) calc(var(--u) * 4) 0 calc(var(--u) * 44);
+}
+.sb-sub::before {
+  left: calc(var(--u) * 44);
+  top: calc(var(--u) * -12);
+  width: calc(var(--u) * 16);
+  height: calc(var(--u) * 40);
+}
+.sb button.sb-item.small,
+.sb button.sb-item.small.on {
+  height: calc(var(--u) * 46);
+  min-height: 0;
+  padding: 0 calc(var(--u) * 10) 0 calc(var(--u) * 4);
+  gap: calc(var(--u) * 4);
+  font-size: calc(var(--u) * 18);
+}
+.sb-item.small .sb-icon {
+  width: calc(var(--u) * 46);
+  height: calc(var(--u) * 40);
+}
+
+/* Group page */
+.gp {
+  max-width: calc(var(--u) * 833);
+}
+.gp-crumbs .crumb {
+  font-size: calc(var(--u) * 25);
+  gap: calc(var(--u) * 8);
+}
+.gp-head {
+  margin: calc(var(--u) * 14) 0 0;
+  gap: calc(var(--u) * 8) calc(var(--u) * 22);
+}
+.page h1.gp-title {
+  font-size: calc(var(--u) * 72);
+}
+.gp-badge {
+  padding: calc(var(--u) * 3) calc(var(--u) * 20) calc(var(--u) * 4);
+  font-size: calc(var(--u) * 26);
+}
+.gp-meta {
+  margin: calc(var(--u) * 10) 0 0;
+  gap: calc(var(--u) * 20);
+  font-size: calc(var(--u) * 28);
+}
+.gp-meta > span:not(.gp-sep) {
+  gap: calc(var(--u) * 12);
+}
+.orn-icon {
+  width: calc(var(--u) * 36);
+  height: calc(var(--u) * 34);
+}
+.gp-sep {
+  height: calc(var(--u) * 34);
+}
+.gp-banner {
+  min-height: calc(var(--u) * 70);
+  margin: calc(var(--u) * 28) 0;
+  padding: calc(var(--u) * 8) calc(var(--u) * 110);
+  gap: calc(var(--u) * 16);
+  font-size: calc(var(--u) * 33);
+  border-radius: calc(var(--u) * 14);
+}
+.gp-banner-icon {
+  font-size: calc(var(--u) * 30);
+}
+.orn-check {
+  width: calc(var(--u) * 40);
+  height: calc(var(--u) * 40);
+}
+.orn-frost {
+  width: calc(var(--u) * 112);
+}
+.gp-note {
+  margin: calc(var(--u) * -14) 0 calc(var(--u) * 20);
+  font-size: calc(var(--u) * 20);
+}
+.gp-cards {
+  gap: calc(var(--u) * 18);
+}
+.gp-more {
+  margin-top: calc(var(--u) * 18);
+}
+.gp-card,
+.gp-cards > .card,
+.gp > .card {
+  padding: calc(var(--u) * 16) calc(var(--u) * 26) calc(var(--u) * 22);
+  border-radius: calc(var(--u) * 24);
+}
+.gp > .card {
+  margin-top: calc(var(--u) * 18);
+}
+.gp-card h2,
+.gp-cards > .card h2,
+.gp > .card h2 {
+  margin: 0 0 calc(var(--u) * 10);
+  font-size: calc(var(--u) * 36);
+}
+.orn-holly {
+  top: calc(var(--u) * -8);
+  right: calc(var(--u) * -8);
+  width: calc(var(--u) * 112);
+}
+.gp-members li {
+  gap: calc(var(--u) * 16);
+  padding: calc(var(--u) * 9) 0;
+}
+.gp-bauble {
+  width: calc(var(--u) * 56);
+}
+.gp-name {
+  font-size: calc(var(--u) * 28);
+}
+.gp-name small {
+  font-size: calc(var(--u) * 17);
+}
+.gp-host {
+  padding: calc(var(--u) * 2) calc(var(--u) * 20) calc(var(--u) * 3);
+  font-size: calc(var(--u) * 21);
+}
+.gp-members button.gp-remove {
+  min-height: 0;
+  height: calc(var(--u) * 38);
+  padding: 0 calc(var(--u) * 20) calc(var(--u) * 2);
+  font-size: calc(var(--u) * 20);
+}
+.gp-draw {
+  padding: calc(var(--u) * 30);
+}
+.gp-card.gp-draw h2 {
+  font-size: calc(var(--u) * 44);
+  margin-bottom: calc(var(--u) * 8);
+}
+.gp-draw p {
+  margin: 0 0 calc(var(--u) * 34);
+  font-size: calc(var(--u) * 26);
+}
+.gp-card button.gp-cta {
+  min-height: 0;
+  height: calc(var(--u) * 65);
+  padding: 0 calc(var(--u) * 34);
+  font-size: calc(var(--u) * 34);
+}
+.gp-draw button.gp-cta {
+  width: 100%;
+}
+.gp .card .muted,
+.gp-card .muted {
+  font-size: calc(var(--u) * 21);
+}
+.gp .card input,
+.gp-card input {
+  min-height: 0;
+  height: calc(var(--u) * 54);
+  font-size: calc(var(--u) * 23);
+}
+.gp .card .actions button,
+.gp-card .actions button,
+.gp-leave button.secondary {
+  min-height: 0;
+  height: calc(var(--u) * 48);
+  padding: 0 calc(var(--u) * 24);
+  font-size: calc(var(--u) * 23);
+}
+.gp .card .wish-remove {
+  width: calc(var(--u) * 48);
+  padding: 0;
+}
+.gp-leave .link {
+  font-size: calc(var(--u) * 21);
+}
+.gp-groupcard {
+  max-width: calc(var(--u) * 640);
+}
+.gp-groupcard .gp-meta {
+  gap: calc(var(--u) * 10) calc(var(--u) * 18);
+  font-size: calc(var(--u) * 26);
+  margin: calc(var(--u) * 4) 0 calc(var(--u) * 20);
+}
+.gp-groupcard h2 {
+  gap: calc(var(--u) * 14);
+}
+.gp-groupcard h2 .gp-bauble {
+  width: calc(var(--u) * 50);
+}
+.gp-groupcard h2 .gp-badge {
+  font-size: calc(var(--u) * 22);
+}
+.gp-groupcard + .muted {
+  margin-top: calc(var(--u) * 18);
+  font-size: calc(var(--u) * 21);
+}
+
+/* My groups and Home */
+.scene-shell .kicker {
+  font-size: calc(var(--u) * 18);
+}
+.scene-shell .page-title {
+  font-size: calc(var(--u) * 72);
+  margin: 0 0 calc(var(--u) * 18);
+}
+.home-kicker {
+  font-size: calc(var(--u) * 26);
+}
+.scene-title {
+  font-size: calc(var(--u) * 72);
+  margin-bottom: calc(var(--u) * 18);
+}
+.scene-lead {
+  margin-bottom: calc(var(--u) * 30);
+  font-size: calc(var(--u) * 26);
+}
+.ways {
+  gap: calc(var(--u) * 16);
+  max-width: calc(var(--u) * 600);
+}
+.page button.way {
+  gap: calc(var(--u) * 18);
+  padding: calc(var(--u) * 12) calc(var(--u) * 24) calc(var(--u) * 12) calc(var(--u) * 14);
+  border-radius: calc(var(--u) * 22);
+}
+.way-icon {
+  width: calc(var(--u) * 84);
+  height: calc(var(--u) * 70);
+}
+.way-title {
+  font-size: calc(var(--u) * 28);
+}
+.way-text {
+  font-size: calc(var(--u) * 21);
+}
+.way-arrow {
+  font-size: calc(var(--u) * 28);
+}
+
+.sb button.sb-item {
+  font-size: calc(var(--u) * 25);
+  gap: calc(var(--u) * 4);
+}
+.sb-icon {
+  width: calc(var(--u) * 86);
+}
+.gp-bauble {
+  width: auto;
+  height: calc(var(--u) * 62);
+}
+.gp-members li {
+  padding: calc(var(--u) * 6) 0;
+}
+.gp-groupcard h2 .gp-bauble {
+  width: auto;
+  height: calc(var(--u) * 54);
+}
+
+.scene-shell .art {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 5%, rgba(0, 0, 0, 0.12) 14%, rgba(0, 0, 0, 0.4) 28%, rgba(0, 0, 0, 0.78) 44%, #000 60%);
+  mask-image: linear-gradient(90deg, transparent 0, transparent 5%, rgba(0, 0, 0, 0.12) 14%, rgba(0, 0, 0, 0.4) 28%, rgba(0, 0, 0, 0.78) 44%, #000 60%);
 }

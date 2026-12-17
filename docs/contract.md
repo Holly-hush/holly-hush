@@ -158,6 +158,7 @@ Wishlists **freeze at the draw**. A later reveal must return the same result eve
 // 200
 { "blocks": [ ... ], "version": 5 }
 ```
+Errors: `NOT_HOST`, `WRONG_STATE`, `VERSION_CONFLICT`, `VALIDATION_FAILED`. A request is rejected with `VALIDATION_FAILED` (and nothing is written) if a block names the same member twice, names a `memberId` that is not in the group, or the list has more than 50 blocks.
 
 ### `POST /groups/{groupId}/draw` (host, state OPEN)
 ```jsonc
@@ -168,7 +169,7 @@ Wishlists **freeze at the draw**. A later reveal must return the same result eve
 ```
 Errors: `NOT_HOST`, `WRONG_STATE`, `VERSION_CONFLICT`, `TOO_FEW_MEMBERS`, `DRAW_IMPOSSIBLE`. A failed draw writes nothing. A second draw click returns `WRONG_STATE`.
 
-`DRAW_IMPOSSIBLE` also returns `blockedMemberIds`: the opaque ids of the members who have no valid receiver. Only the host can call draw, so only the host sees it. It never contains a pairing.
+`DRAW_IMPOSSIBLE` also returns `blockedMemberIds`: the opaque ids of the members who cannot all be given a distinct valid receiver. This includes members with no valid receiver at all, and also a group that has fewer distinct valid receivers between them than members (for example three people who can each only draw the same person). The client can tell the host to relax a block that involves these people. Only the host can call draw, so only the host sees it. It never contains a pairing.
 ```jsonc
 { "error": "DRAW_IMPOSSIBLE", "message": "No valid draw with the current blocks", "blockedMemberIds": ["m_1"] }
 ```
@@ -209,11 +210,11 @@ Who may call it: the host removes anyone **except themselves**; a member removes
 
 | Function | Input | Output |
 |---|---|---|
-| `draw` | member ids, blocked pairs (symmetric), optional seeded RNG | an assignment (giver id to recipient id), or "no valid draw" with the ids that have no valid receiver |
+| `draw` | member ids, blocked pairs (symmetric), optional RNG | an assignment (giver id to recipient id), or a failure. `NO_VALID_DRAW` carries the ids of the members who cannot all be given a distinct valid receiver (see the draw route). `INVALID_INPUT` carries none. `draw` never throws on bad input |
 | `repair` | current assignment, member ids, blocked pairs, leaver id, optional seeded RNG | the new assignment, `changed` and `preserved` counts, and the internal list of affected ids (used only to set each person's private notice, never returned to the host), or "cannot repair" |
 | `checkInvariants` | member ids, blocked pairs, assignment | pass or fail flags and counts only: one giver and one recipient each, no self-pair, no blocked pair. Never returns pairs |
 
-Rules: validate input (no duplicate ids, no unknown ids in blocks, 3 to 20 members). Shuffle with a cryptographic source in production and a seeded one in tests. Never mutate inputs. Make no claim of uniform randomness.
+Rules: validate input (no duplicate ids, no empty ids, no unknown ids in blocks, 3 to 20 members). The solver ignores a block that names the same member twice, because nobody can draw themselves anyway; the exclusions route rejects it (see that route). Shuffle with a cryptographic source in production (Web Crypto, which also runs in the browser) and a seeded one in tests. Never mutate inputs. Make no claim of uniform randomness.
 
 **Repair method:** after removing one leaver, the minimum number of changes equals the shortest alternating path from the leaver's orphaned giver to the freed recipient, found by breadth-first search. Cycles never reduce the change count. The exhaustive oracle checks every repair against brute force for groups up to seven people (including the two-person-cycle case where the giver and the freed recipient are the same person), so the claim is tested, not assumed. Each removal is repaired on its own.
 

@@ -2,13 +2,13 @@ import { useState, type FormEvent } from 'react'
 import { cognitoMessage } from '../api/errors.ts'
 import { BackButton } from '../components/BackButton.tsx'
 import { navigate } from '../router.ts'
-import { CognitoError, confirmSignUp, passwordProblem, resendCode, signIn, signUp } from '../auth/cognito.ts'
+import { CognitoError, confirmForgotPassword, confirmSignUp, forgotPassword, passwordProblem, resendCode, signIn, signUp } from '../auth/cognito.ts'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
 import { KnitHem, LightString, SantaHat } from './DrawKit.tsx'
 import './draw-kit.css'
 
-type Mode = 'signin' | 'signup' | 'confirm'
+type Mode = 'signin' | 'signup' | 'confirm' | 'forgot' | 'reset'
 
 const errorCode = (err: unknown): string => (err instanceof CognitoError ? err.code : 'Unknown')
 
@@ -32,7 +32,7 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
     setMessage(null)
     const address = email.trim()
     if (!address) return setMessage({ kind: 'error', text: 'Enter your email.' })
-    if (mode === 'signup') {
+    if (mode === 'signup' || mode === 'reset') {
       const problem = passwordProblem(password)
       if (problem) return setMessage({ kind: 'error', text: problem })
     }
@@ -44,6 +44,16 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
         await signUp(config, address, password)
         setMode('confirm')
         setMessage({ kind: 'info', text: 'We emailed you a code. Enter it below to finish.' })
+      } else if (mode === 'forgot') {
+        await forgotPassword(config, address)
+        setMode('reset')
+        setMessage({ kind: 'info', text: 'If there is an account for that email, we have sent a code. Enter it below with a new password.' })
+      } else if (mode === 'reset') {
+        await confirmForgotPassword(config, address, code.trim(), password)
+        setMode('signin')
+        setPassword('')
+        setCode('')
+        setMessage({ kind: 'info', text: 'Your password is changed. Sign in with the new one.' })
       } else {
         await confirmSignUp(config, address, code.trim())
         await enter() // the password typed a moment ago is still in memory
@@ -64,7 +74,8 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
     setMessage(null)
     setBusy(true)
     try {
-      await resendCode(config, email.trim())
+      if (mode === 'reset') await forgotPassword(config, email.trim())
+      else await resendCode(config, email.trim())
       setMessage({ kind: 'info', text: 'We sent a new code.' })
     } catch (err) {
       fail(err)
@@ -82,7 +93,16 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
     setMessage(null)
   }
 
-  const title = mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create your account' : 'Confirm your email'
+  const title =
+    mode === 'signin'
+      ? 'Sign in'
+      : mode === 'signup'
+        ? 'Create your account'
+        : mode === 'confirm'
+          ? 'Confirm your email'
+          : mode === 'forgot'
+            ? 'Forgot your password?'
+            : 'Set a new password'
 
   return (
     <>
@@ -102,11 +122,12 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
       <form onSubmit={submit} noValidate>
         <label>
           Email
-          <input type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} disabled={mode === 'confirm'} required />
+          <input type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} disabled={mode === 'confirm' || mode === 'reset'} required />
         </label>
-        {mode !== 'confirm' && (
+        {mode === 'forgot' && <p className="note">Enter your email and we will send you a code to choose a new password.</p>}
+        {mode !== 'confirm' && mode !== 'forgot' && (
           <label>
-            Password
+            {mode === 'reset' ? 'New password' : 'Password'}
             <input
               type="password"
               autoComplete="new-password"
@@ -114,10 +135,10 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
               onChange={(e) => setPassword(e.target.value)}
               required
             />
-            {mode === 'signup' && <small>At least 10 characters, with a lowercase letter and a number. We will email you a code to confirm your address.</small>}
+            {(mode === 'signup' || mode === 'reset') && <small>At least 10 characters, with a lowercase letter and a number. {mode === 'signup' ? 'We will email you a code to confirm your address.' : ''}</small>}
           </label>
         )}
-        {mode === 'confirm' && (
+        {(mode === 'confirm' || mode === 'reset') && (
           <label>
             Code from the email
             <input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required />
@@ -129,7 +150,17 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
           </p>
         )}
         <button type="submit" disabled={busy}>
-          {busy ? 'One moment…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Confirm'}
+          {busy
+            ? 'One moment…'
+            : mode === 'signin'
+              ? 'Sign in'
+              : mode === 'signup'
+                ? 'Create account'
+                : mode === 'forgot'
+                  ? 'Send code'
+                  : mode === 'reset'
+                    ? 'Set new password'
+                    : 'Confirm'}
         </button>
       </form>
       <p className="switch">
@@ -137,8 +168,26 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
           <button type="button" className="link" onClick={sendAgain} disabled={busy}>
             Send the code again
           </button>
+        ) : mode === 'reset' ? (
+          <>
+            <button type="button" className="link" onClick={sendAgain} disabled={busy}>
+              Send the code again
+            </button>
+            {' · '}
+            <button type="button" className="link" onClick={() => switchTo('signin')}>
+              Back to sign in
+            </button>
+          </>
+        ) : mode === 'forgot' ? (
+          <button type="button" className="link" onClick={() => switchTo('signin')}>
+            Back to sign in
+          </button>
         ) : mode === 'signin' ? (
           <>
+            <button type="button" className="link" onClick={() => switchTo('forgot')}>
+              Forgot your password?
+            </button>
+            <br />
             New here?{' '}
             <button type="button" className="link" onClick={() => switchTo('signup')}>
               Create an account

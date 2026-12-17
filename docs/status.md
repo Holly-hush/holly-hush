@@ -45,6 +45,7 @@ Rule: record only real results. Omit secrets, machine names and local paths. If 
 | 2026-12-17 about 14:40 IST (time not logged) | `npm.cmd run typecheck`, `npm.cmd test` on the head of PR #22 | typecheck clean; 24 test files and 231 tests passed | the seven new guard tests; seven state guards in the in-memory repository were broken one at a time and each made at least one test fail, then were restored |
 | 2026-12-17 16:45 IST | `npm.cmd run typecheck`, `npm.cmd run lint -w frontend`, `npm.cmd test`, `npm.cmd run build` on branch `m8-reveal-screen` | all exit 0; 27 test files and 280 tests passed (23 of them in the new `frontend/src/reveal.test.ts`) | the reveal screen is not mounted yet, so the build does not include its CSS; that file was parsed separately with esbuild, no warnings. Not checked in a browser |
 | 2026-12-17 evening IST (time not recorded) | `npm.cmd run typecheck`, `npm.cmd run lint -w frontend`, `npm.cmd test`, `npm.cmd run build` on branch `m8-exclusion-editor` | all exit 0; 29 test files and 339 tests passed (59 of them new, in `exclusions.test.ts` and `exclusionEditor.test.ts`) | the editor is not mounted yet. Rendered in headless Edge against fake data and looked at; not checked in a real phone browser or against the live API |
+| 2026-12-17 evening IST (time not recorded) | `npm.cmd run typecheck`, `npm.cmd run lint -w frontend`, `npm.cmd test`, `npm.cmd run build` on branch `m8-playground` | all exit 0; 30 test files and 364 tests passed (25 of them new, in `playground.test.ts`) | the playground runs the real `draw`, `repair` and `checkInvariants` in the browser with made-up names. It is not mounted yet. Rendered in headless Edge and looked at; not checked in a real phone browser |
 
 ## Open pull requests
 | PR | Author | Reviewer | State |
@@ -53,6 +54,7 @@ Rule: record only real results. Omit secrets, machine names and local paths. If 
 | #26 Home, create, group page, wishlist, restyle | Srushti-33 | doramanu | open |
 | M8 reveal screen (branch `m8-reveal-screen`) | doramanu | Srushti-33 | open; screen not mounted until #26 merges |
 | M8 exclusion editor (branch `m8-exclusion-editor`, stacked on the reveal PR) | doramanu | Srushti-33 | open; screen not mounted until #26 merges |
+| M8 playground add-on (branch `m8-playground`, stacked on the exclusion editor PR) | doramanu | Srushti-33 | open; screen not mounted until #26 merges |
 
 ## Blockers
 - None recorded.

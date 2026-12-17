@@ -1,0 +1,372 @@
+/*
+ * The playground, on top of the shared look in draw-kit.css (card, bulbs, banner, hat, buttons, chips, hem).
+ * Only what is special to this screen is here. Every class starts with `pg-`.
+ */
+
+.pg-card .pg-pad,
+.pg-card .pg-pad.message {
+  margin-left: 1.25rem;
+  margin-right: 1.25rem;
+}
+
+.pg-card .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Only the hat overlaps the banner; the heading starts below it. */
+.pg-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 0.2rem 1.25rem 0.5rem;
+}
+.pg-head .dw-hat {
+  margin-top: -2.4rem;
+}
+.pg-head .dw-kicker {
+  margin-bottom: 0.4rem;
+}
+.pg-head .dw-title {
+  margin: 0;
+}
+
+.pg-h {
+  margin: 1.1rem 0 0.55rem;
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8be3b6;
+}
+
+.pg-help {
+  margin: 0.3rem 0 0.6rem;
+  font-size: 0.92rem;
+  color: #c4bfe4;
+}
+
+/* ---------- The three stages ---------- */
+
+.pg-steps {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0;
+  margin-bottom: 0.2rem;
+  padding-left: 0;
+  padding-right: 0;
+  list-style: none;
+}
+.pg-steps li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #a39fca;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+.pg-steps li span {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.12);
+}
+.pg-steps li.is-done {
+  color: #bdf5d9;
+}
+.pg-steps li.is-current {
+  color: #2a1740;
+  background: linear-gradient(180deg, #ffe58a, #ffd95e);
+  border-color: #f0b93a;
+  box-shadow: 0 3px 0 #a9761a;
+}
+.pg-steps li.is-current span {
+  background: rgba(42, 23, 64, 0.18);
+}
+
+/* ---------- Messages ---------- */
+
+.pg-notice {
+  margin-top: 0.6rem;
+  margin-bottom: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.9rem;
+  font-weight: 700;
+  color: #ffb4c6;
+  background: #4a1630;
+  border: 1px solid rgba(255, 180, 198, 0.4);
+  animation: pg-shake 0.45s ease-in-out;
+}
+.pg-notice.is-good {
+  color: #bdf5d9;
+  background: rgba(139, 227, 182, 0.14);
+  border-color: rgba(139, 227, 182, 0.4);
+  animation: pg-pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+/* ---------- People and pairs ---------- */
+
+.pg-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0;
+  margin-bottom: 0.4rem;
+  padding-left: 0;
+  padding-right: 0;
+  list-style: none;
+}
+
+.pg-person {
+  padding-right: 0.4rem;
+  animation: pg-pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+.pg-person.is-stuck {
+  border-color: #ff6f97;
+  box-shadow:
+    0 0 0 2px rgba(255, 111, 151, 0.55),
+    0 3px 0 rgba(16, 12, 52, 0.8);
+}
+
+.pg-x {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: 0.15rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #ffb4c6;
+  cursor: pointer;
+  background: rgba(74, 22, 48, 0.75);
+}
+.pg-x:hover {
+  background: rgba(122, 30, 70, 0.9);
+}
+.pg-x:focus-visible,
+.pg-add:focus-visible,
+.pg-peek-btn:focus-visible,
+.pg-field select:focus-visible {
+  outline: 3px solid #ffd95e;
+  outline-offset: 2px;
+}
+
+.pg-add,
+.pg-peek-btn {
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pg-add:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pg-peek-btn.is-on {
+  color: #2a1740;
+  background: linear-gradient(180deg, #ffe58a, #ffd95e);
+  border-color: #f0b93a;
+}
+
+.pg-block {
+  min-width: 0;
+  margin-top: 0.8rem;
+  margin-bottom: 0.6rem;
+  padding: 0 1rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 1.2rem;
+  background: rgba(10, 8, 40, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 4px 0 rgba(16, 12, 52, 0.55);
+}
+.pg-pickers {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+.pg-field {
+  position: relative;
+  display: block;
+}
+.pg-field > span {
+  display: block;
+  margin: 0 0 0.25rem 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #c4bfe4;
+}
+.pg-field::after {
+  content: '▾';
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.72rem;
+  pointer-events: none;
+  color: #ffd95e;
+}
+.pg-field select {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.55rem 2rem 0.55rem 0.9rem;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 800;
+  color: #f5f2ff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.07));
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 3px 0 rgba(16, 12, 52, 0.8);
+  appearance: none;
+  -webkit-appearance: none;
+}
+.pg-field option {
+  color: #f5f2ff;
+  background: #1b2260;
+}
+.pg-field option:disabled {
+  color: #8d88b8;
+}
+
+.pg-center {
+  display: block;
+  margin: 0.9rem auto 0;
+}
+
+.pg-pairs {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pg-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 0.6rem;
+  position: relative;
+  padding: 0.5rem 2.8rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  animation: pg-pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+.pg-apart {
+  font-weight: 900;
+  color: #ffd95e;
+}
+.pg-x-pair {
+  position: absolute;
+  top: 50%;
+  right: 0.6rem;
+  margin: -0.75rem 0 0;
+}
+
+/* ---------- Checks and peek ---------- */
+
+.pg-panel {
+  margin-top: 0.8rem;
+  margin-bottom: 0.4rem;
+  padding: 0.2rem 1rem 1rem;
+  border-radius: 1.2rem;
+  background: rgba(139, 227, 182, 0.08);
+  border: 1px solid rgba(139, 227, 182, 0.35);
+  animation: pg-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.pg-checks {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pg-checks li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+}
+.pg-tick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 900;
+  color: #0e3a2a;
+  background: #8be3b6;
+  box-shadow: 0 0 12px rgba(139, 227, 182, 0.6);
+}
+.pg-checks li.is-bad .pg-tick {
+  color: #4a1630;
+  background: #ff9db8;
+  box-shadow: none;
+}
+.pg-count {
+  margin: 0.8rem 0 0;
+  font-size: 0.85rem;
+  color: #c4bfe4;
+}
+
+.pg-result {
+  margin-top: 0.9rem;
+  padding: 1rem;
+  border-radius: 1.2rem;
+  text-align: center;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 217, 94, 0.16), transparent 60%),
+    linear-gradient(180deg, rgba(48, 24, 78, 0.9), rgba(18, 22, 64, 0.94));
+  border: 2px dotted #ffd95e;
+  box-shadow: 0 0 40px -10px rgba(255, 217, 94, 0.4);
+  animation: pg-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+.pg-result-lead {
+  margin: 0;
+  color: #f5f2ff;
+}
+.pg-result-name {
+  margin: 0.4rem 0 0.9rem;
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.pg-presets {
+  margin-top: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+@keyframes pg-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+}
+@keyframes pg-shake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}

@@ -5,7 +5,7 @@ import type { Api } from '../api/client.ts'
 import { apiMessage, ApiError } from '../api/errors.ts'
 import { formatBudget, initialStep, revealBody, revealReducer, type RevealEvent, type RevealStep } from '../reveal.ts'
 import { ideaUrl, shopSearchUrl, suggestIdeas, type GiftIdea } from '../gifts.ts'
-import { HollyFlourish } from '../ui/Ornaments.tsx'
+import { HollyBranch, HollyFlourish } from '../ui/Ornaments.tsx'
 import { useGroup } from '../useGroup.ts'
 
 /** Which picture sits beside the screen. */
@@ -280,7 +280,7 @@ function GiftPanels({ wishlist, budgetInr, onBack }: { wishlist: readonly string
       <button type="button" className="rv-back-link" onClick={onBack}>
         <span aria-hidden="true">←</span> <u>Back to my match</u>
       </button>
-      <section className="rv-panel" aria-labelledby="rv-ideas-h">
+      <section className="rv-panel" aria-labelledby="rv-ideas-h"><HollyBranch side="right" id="gib" />
         <h1 id="rv-ideas-h" className="rv-panel-title">Gift ideas</h1>
         <HollyFlourish id="gi" />
         <ul className="rv-ideas">
@@ -299,7 +299,7 @@ function GiftPanels({ wishlist, budgetInr, onBack }: { wishlist: readonly string
         </ul>
         <p className="rv-shop-note">Example ideas with made-up prices.</p>
       </section>
-      <section className="rv-panel" aria-labelledby="rv-search-h">
+      <section className="rv-panel" aria-labelledby="rv-search-h"><HollyBranch side="right" id="gsb" />
         <h2 id="rv-search-h" className="rv-panel-title">Gift search</h2>
         <HollyFlourish id="gs" />
         <form

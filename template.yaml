@@ -26,7 +26,7 @@ Resources:
       # (email apps do not run CSS animation or scripts, and the default sender cannot host images, so the picture
       # is emoji). Cognito replaces {####} with the code.
       VerificationMessageTemplate:
-        DefaultEmailOption: CONFIRM_CODE
+        DefaultEmailOption: CONFIRM_WITH_CODE
         EmailSubject: Your Holly Hush confirmation code
         EmailMessage: |
           <!DOCTYPE html>
@@ -55,7 +55,7 @@ Resources:
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:22px;color:#4a3f66;">
                   <tr><td width="34" valign="top" style="font-size:20px;">&#127873;</td><td style="padding-bottom:8px;">Start a group, or join one with a friend&rsquo;s invite link.</td></tr>
                   <tr><td width="34" valign="top" style="font-size:20px;">&#128140;</td><td style="padding-bottom:8px;">Add a few wishes. Only the person who draws you will see them.</td></tr>
-                  <tr><td width="34" valign="top" style="font-size:20px;">&#129323;</td><td>Find out who you are gifting. Nobody else can see your match, not even the host.</td></tr>
+                  <tr><td width="34" valign="top" style="font-size:20px;">&#129323;</td><td>Find out who you are gifting. No one in the app can see who has whom, not even the host.</td></tr>
                 </table>
               </td></tr>
               <tr><td align="center" bgcolor="#101a46" style="background:#101a46;border-radius:0 0 20px 20px;padding:18px 20px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:#b9b5da;">

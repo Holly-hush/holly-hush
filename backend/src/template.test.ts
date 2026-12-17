@@ -29,8 +29,12 @@ describe('confirmation email in template.yaml', () => {
     expect(message).not.toMatch(/<script|<img|<iframe|href=|src=/i)
   })
 
-  it('names the confirm-code option and a subject', () => {
-    expect(template).toContain('DefaultEmailOption: CONFIRM_CODE')
+  it('uses a value CloudFormation accepts for the option, and has a subject', () => {
+    // The only valid values are CONFIRM_WITH_CODE and CONFIRM_WITH_LINK. A wrong one passes every unit test and is
+    // refused only at deploy time, so it is checked against the list here.
+    const option = /DefaultEmailOption: (\S+)/.exec(template)?.[1]
+    expect(['CONFIRM_WITH_CODE', 'CONFIRM_WITH_LINK']).toContain(option)
+    expect(option).toBe('CONFIRM_WITH_CODE')
     expect(template).toMatch(/EmailSubject: .+/)
   })
 })

@@ -1,35 +1,40 @@
 import { navigate } from '../router.ts'
-import { KnitHem, LightString, SantaHat } from './DrawKit.tsx'
-import './draw-kit.css'
 
-/** Where a signed-in person with no group lands: start a group, or join one with a code. */
-export function Home({ notice }: { notice?: string | null }) {
+/** The first page after sign-in: what you can do, and a way back into the group this device remembers. */
+export function Home({ notice, hasGroup }: { notice?: string | null; hasGroup: boolean }) {
+  const ways = [
+    ...(hasGroup
+      ? [{ icon: '/art/nav/groups.png', title: 'Open my group', text: 'See who is in, add your wishlist and check the draw.', path: '/group' }]
+      : []),
+    { icon: '/art/nav/start.png', title: 'Start a group', text: 'Set a budget and a date, then invite your people.', path: '/create' },
+    { icon: '/art/nav/join.png', title: 'I have an invite', text: 'Enter the code or open the link the host sent you.', path: '/join' },
+  ]
   return (
-    <section className="dw-card shell">
-      <LightString />
-      <SantaHat className="dw-hat hat-corner" />
-      <div className="hero">
-        <h1>
-          Draw names. <span className="mark">Keep the secret.</span>
-        </h1>
-        <p>Everyone gets only their own match. No one in the app can see who has whom, not even the host.</p>
-      </div>
+    <div className="home">
+      <p className="home-kicker">Welcome back</p>
+      <h1 className="scene-title">Ready when you are</h1>
+      <p className="scene-lead">Everyone gets only their own match. No one in the app can see who has whom, not even the host.</p>
       {notice && (
         <p className="message" role="status">
           {notice}
         </p>
       )}
-      <div className="choices">
-        <button type="button" className="choice" onClick={() => navigate('/create')}>
-          <span className="choice-title">Start a group</span>
-          <span className="choice-text">Set a budget and a date, then invite your people.</span>
-        </button>
-        <button type="button" className="choice secondary" onClick={() => navigate('/join')}>
-          <span className="choice-title">I have an invite</span>
-          <span className="choice-text">Enter the code the host sent you.</span>
-        </button>
+      <div className="ways">
+        {ways.map((w, i) => (
+          <button key={w.title} type="button" className="way" style={{ animationDelay: `${0.15 + i * 0.1}s` }} onClick={() => navigate(w.path)}>
+            <span className="way-icon" aria-hidden="true">
+              <img src={w.icon} alt="" />
+            </span>
+            <span className="way-words">
+              <span className="way-title">{w.title}</span>
+              <span className="way-text">{w.text}</span>
+            </span>
+            <span className="way-arrow" aria-hidden="true">
+              →
+            </span>
+          </button>
+        ))}
       </div>
-      <KnitHem />
-    </section>
+    </div>
   )
 }

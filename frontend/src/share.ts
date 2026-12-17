@@ -10,6 +10,13 @@ export function formatRupees(amount: number): string {
   return `₹${amount.toLocaleString('en-IN')}`
 }
 
+/** "25 Dec" from "2026-12-25", for tight spots like the group page heading. Anything else is returned unchanged. */
+export function formatShortDate(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  const month = match ? MONTHS[Number(match[2]) - 1] : undefined
+  return match && month ? `${Number(match[3])} ${month.slice(0, 3)}` : iso
+}
+
 /** "25 December 2026" from "2026-12-25". Anything else is returned unchanged. */
 export function formatDate(iso: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)

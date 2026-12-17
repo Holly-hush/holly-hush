@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createApi } from './api/client.ts'
 import { checkCreate, checkWishlist, isRealDate, localToday, type CreateForm } from './forms.ts'
 import { parseHash } from './router.ts'
-import { formatDate, formatRupees, inviteMessage, isLocalOrigin, mailLink, whatsappLink } from './share.ts'
+import { formatDate, formatRupees, formatShortDate, inviteMessage, isLocalOrigin, mailLink, whatsappLink } from './share.ts'
 
 const good: CreateForm = { name: ' Family Christmas ', budget: '500', date: '2026-12-25', displayName: ' Asha ' }
 
@@ -66,6 +66,9 @@ describe('sharing an invite', () => {
     expect(formatRupees(100000)).toBe('₹1,00,000')
     expect(formatDate('2026-12-05')).toBe('5 December 2026')
     expect(formatDate('nonsense')).toBe('nonsense')
+    expect(formatShortDate('2026-12-25')).toBe('25 Dec')
+    expect(formatShortDate('2026-01-05')).toBe('5 Jan')
+    expect(formatShortDate('nonsense')).toBe('nonsense')
   })
 
   it('writes a message with the public details and the link, and nothing about people', () => {
@@ -98,7 +101,10 @@ describe('sharing an invite', () => {
 describe('routes', () => {
   it('finds the create page, and still treats anything unknown as home', () => {
     expect(parseHash('#/create')).toEqual({ name: 'create' })
-    expect(parseHash('#/signin')).toEqual({ name: 'signin' })
+    expect(parseHash('#/signin')).toEqual({ name: 'signin', next: '' })
+    expect(parseHash('#/signin?next=/create')).toEqual({ name: 'signin', next: '/create' })
+    expect(parseHash('#/signin?next=/join')).toEqual({ name: 'signin', next: '/join' })
+    expect(parseHash('#/signin?next=https://elsewhere.example')).toEqual({ name: 'signin', next: '' })
     expect(parseHash('#/whatever')).toEqual({ name: 'home' })
     expect(parseHash('')).toEqual({ name: 'home' })
   })

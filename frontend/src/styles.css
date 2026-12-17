@@ -2194,7 +2194,21 @@ button.float-back:hover:not(:disabled) {
   object-fit: cover;
   object-position: right center;
   transform: scaleX(-1);
+  filter: blur(14px) brightness(0.92);
   pointer-events: none;
+}
+/* The picture's right edge melts into that soft continuation, like depth of field. */
+.signin-fit,
+.join-fit {
+  -webkit-mask-image: linear-gradient(90deg, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, #000 93%, transparent);
+}
+@media (max-aspect-ratio: 1600 / 829) {
+  .signin-fit,
+  .join-fit {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 .float-account .account summary {
   padding: 5px 16px 5px 5px;

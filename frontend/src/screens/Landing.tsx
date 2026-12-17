@@ -37,6 +37,7 @@ export function Landing() {
     <div className="start">
       <div className="start-frame">
         <img className="start-santa" src="/art/santa.webp" alt="" />
+        <div className="start-santa-fade" aria-hidden="true" />
         <img className="start-pine top" src="/art/pine-top.webp" alt="" />
         <img className="start-pine bottom" src="/art/pine-bottom.webp" alt="" />
         <main className="start-copy">

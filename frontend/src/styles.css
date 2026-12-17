@@ -1098,17 +1098,25 @@ small {
   aspect-ratio: 16 / 9;
   container-type: inline-size;
 }
-.start-santa {
+.start-santa,
+.start-santa-fade {
   position: absolute;
-  right: calc(100cqw - 100vw);
+  left: 35cqw;
   top: calc((56.25cqw - 100vh) / 2);
-  width: 65cqw;
+  width: calc(100vw - 35cqw);
   height: 100vh;
+}
+.start-santa {
   object-fit: cover;
-  object-position: left center;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 6.5%, rgba(0,0,0,.55) 16%, #000 30%);
-  mask-image: linear-gradient(90deg, transparent 0, transparent 6.5%, rgba(0,0,0,.55) 16%, #000 30%);
+  object-position: 22% 28%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 4%, #000 16%);
+  mask-image: linear-gradient(90deg, transparent 0, transparent 4%, #000 16%);
   animation: santaIn 1.2s var(--ease) both;
+}
+/* Santa's own backdrop melts into the page's blue on his left, so there is no seam. */
+.start-santa-fade {
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(10, 22, 56, 0) 0%, rgba(10, 22, 56, 0.9) 10%, rgba(10, 22, 56, 0.55) 24%, rgba(10, 22, 56, 0.15) 36%, transparent 46%);
 }
 @keyframes santaIn {
   from { opacity: 0; transform: translateX(2cqw); }
@@ -1269,8 +1277,11 @@ small {
     display: flex;
     flex-direction: column;
   }
+  .start-santa-fade { display: none; }
   .start-santa {
     position: relative;
+    left: auto;
+    top: auto;
     width: 100%;
     height: 62vw;
     object-position: 30% 20%;

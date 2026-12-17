@@ -1093,18 +1093,19 @@ small {
 .start-frame {
   position: absolute;
   left: 0;
-  top: 0;
-  width: max(100vw, calc(100vh * 16 / 9));
+  top: calc((100vh - min(100vw, 100vh * 16 / 9) * 9 / 16) / 2);
+  width: min(100vw, calc(100vh * 16 / 9));
   aspect-ratio: 16 / 9;
   container-type: inline-size;
 }
 .start-santa {
   position: absolute;
-  right: 0;
-  top: 0;
+  right: calc(100cqw - 100vw);
+  top: calc((56.25cqw - 100vh) / 2);
   width: 65cqw;
-  height: 56.25cqw;
+  height: 100vh;
   object-fit: cover;
+  object-position: left center;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 6.5%, #000 17%);
   mask-image: linear-gradient(90deg, transparent 0, transparent 6.5%, #000 17%);
   animation: santaIn 1.2s var(--ease) both;
@@ -1119,13 +1120,13 @@ small {
   pointer-events: none;
 }
 .start-pine.top {
-  top: 0;
+  top: calc((56.25cqw - 100vh) / 2);
   width: 35cqw;
   transform-origin: 0 0;
   animation: sway 9s ease-in-out infinite;
 }
 .start-pine.bottom {
-  bottom: 0;
+  bottom: calc((56.25cqw - 100vh) / 2);
   width: 28.125cqw;
   transform-origin: 0 100%;
   animation: sway 11s ease-in-out infinite reverse;
@@ -1174,7 +1175,6 @@ small {
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 0.4cqw 1.2cqw rgba(0, 0, 0, 0.5));
 }
 .start-tag {
   position: absolute;
@@ -1232,6 +1232,25 @@ small {
   transform: translateY(-0.15cqw);
   filter: brightness(1.08);
 }
+.start-signin {
+  position: absolute;
+  left: 7.5cqw;
+  top: 43.6cqw;
+  width: 30cqw;
+  margin: 0;
+  text-align: center;
+  font-family: 'Nunito Sans', system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 1.65cqw;
+  color: #e9e0cc;
+  text-shadow: 0 0.2cqw 0.8cqw rgba(0, 0, 0, 0.5);
+}
+.start-signin .link {
+  font-family: inherit;
+  font-weight: 600;
+  color: #f0cf7e;
+  text-underline-offset: 0.4cqw;
+}
 .start-icon {
   width: 2.5cqw;
   height: 2.5cqw;
@@ -1258,6 +1277,7 @@ small {
     -webkit-mask-image: none;
     mask-image: none;
   }
+  .start-signin { position: static; width: auto; font-size: 16px; }
   .start-pine.top { width: 55cqw; }
   .start-pine.bottom { width: 45cqw; }
   .start-copy {

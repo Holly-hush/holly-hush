@@ -57,6 +57,12 @@ export function Landing() {
             <MailIcon />
             Join a group
           </button>
+          <p className="start-signin">
+            Already have an account?{' '}
+            <button type="button" className="link" onClick={() => navigate('/signin')}>
+              Sign in
+            </button>
+          </p>
         </main>
       </div>
     </div>

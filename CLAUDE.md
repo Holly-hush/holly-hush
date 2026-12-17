@@ -25,7 +25,7 @@ React + Vite on Amplify, Cognito, API Gateway HTTP API with JWT authorizer, Node
 - Type check: `npm.cmd run typecheck`
 - Build: `npm.cmd run build`
 - Frontend: `npm.cmd run dev -w frontend`
-- Deploy (the deployer only, announce first): `sam build` then `sam deploy`
+- Deploy (the deployer only, announce first): `npm.cmd run build -w backend`, then `sam build`, then `sam deploy` (SAM's own npm install cannot resolve workspace packages, so the Lambda is bundled with esbuild first)
 - AWS login: `aws sso login --profile <profile>`
 
 ## Workflow

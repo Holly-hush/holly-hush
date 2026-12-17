@@ -55,7 +55,6 @@ export function Sky() {
         />
       ))}
       <span className="shooting" />
-      <Snowfall />
     </div>
   )
 }

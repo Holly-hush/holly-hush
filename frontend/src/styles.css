@@ -7717,3 +7717,18 @@ button.float-back:hover:not(:disabled) .leaf {
 .scene-shell .art:not([style]) {
   width: min(50vw, 900px);
 }
+
+/* Snow falls on the Home page only, in front of the picture and behind the menus */
+.scene-shell > .snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+.scene-shell > .snowfall span {
+  background: radial-gradient(circle, #fff 0%, rgba(255, 255, 255, 0.85) 55%, rgba(255, 255, 255, 0) 100%);
+  filter: none;
+  box-shadow: 0 0 calc(var(--u) * 6) rgba(255, 255, 255, 0.55);
+  transform: scale(2.4);
+}

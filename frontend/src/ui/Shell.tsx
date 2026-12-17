@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { navigate, type Route } from '../router.ts'
-import { Sparkles } from './Sky.tsx'
+import { Snowfall, Sparkles } from './Sky.tsx'
 
 interface NavItem {
   label: string
@@ -210,6 +210,7 @@ export function Shell({
   return (
     <div className="shell-app scene-shell">
       <TopBar onSignOut={onSignOut} />
+      {route.name === 'home' && <Snowfall />}
       <Sidebar route={route} subs={subItems(groupState, isHost || route.name === 'dashboard' || route.name === 'exclusions')} />
       <div className="stage">
         <Art src={art} position={artPosition} ratio={artRatio} fx={artFx} />

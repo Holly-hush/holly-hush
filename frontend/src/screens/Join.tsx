@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { apiMessage, ApiError } from '../api/errors.ts'
 import type { Api } from '../api/client.ts'
 import { formatInviteInput, isCompleteInvite } from '../invite.ts'
-import { clearInviteFromAddress } from '../router.ts'
+import { clearInviteFromAddress, navigate } from '../router.ts'
 import { rememberGroupId } from '../storage.ts'
 
 /** Join a group with an invite code. A link with the code in it fills the box in. */
@@ -38,21 +38,13 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
     }
   }
 
-  // The ticket, its title, labels and button face are part of the picture, exactly as designed. The fields and
-  // the button are real controls laid over their drawn places, and they carry their own names for screen readers.
   return (
-    <div className="joinpage">
-      <img className="scene-extend" src="/art/join-scene.webp" alt="" style={{ left: 'calc(100vh * 1600 / 829)' }} />
-      <div className="join-fit">
-        <img className="join-art" src="/art/join-scene.webp" alt="" />
-        <div className="glow lantern-a" aria-hidden="true" />
-        <div className="glow lantern-b" aria-hidden="true" />
-        <div className="glow lantern-c" aria-hidden="true" />
-        <h1 className="sr-only">{typeCode ? 'Join a group' : 'You are invited'}</h1>
-        <form onSubmit={submit} noValidate>
+    <div className="sg">
+      <h1 className="sg-title">{typeCode ? 'Join a group' : 'You are invited'}</h1>
+      <form className="sg-form" onSubmit={submit} noValidate>
+        <label className="sg-field sg-wide sg-first">
+          <span>Invite code</span>
           <input
-            className="join-field code"
-            aria-label="Invite code"
             value={code}
             onChange={(e) => setCode(formatInviteInput(e.target.value))}
             readOnly={!typeCode}
@@ -62,24 +54,27 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
             spellCheck={false}
             required
           />
-          <input
-            className="join-field name"
-            aria-label="Your name, as the others will see it"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={LIMITS.displayNameLength.max}
-            autoComplete="given-name"
-            autoFocus={!typeCode}
-            required
-          />
-          <button type="submit" className="join-go" disabled={busy} aria-label={busy ? 'Joining' : 'Join group'} />
-          {(error || busy) && (
-            <p className={error ? 'join-msg error' : 'join-msg'} role={error ? 'alert' : 'status'}>
-              {error ?? 'Joining…'}
-            </p>
-          )}
-        </form>
-      </div>
+        </label>
+        <label className="sg-field sg-wide sg-gap">
+          <span>Your name</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={LIMITS.displayNameLength.max} autoComplete="given-name" autoFocus={!typeCode} required />
+        </label>
+        <p className="sg-help">Others will see this name.</p>
+        {(error || busy) && (
+          <p className={error ? 'message error sg-error' : 'message sg-error'} role={error ? 'alert' : 'status'}>
+            {error ?? 'Joining…'}
+          </p>
+        )}
+        <div className="sg-rule" aria-hidden="true" />
+        <div className="sg-actions">
+          <button type="submit" className="sg-cta" disabled={busy}>
+            {busy ? 'Joining…' : 'Join group'}
+          </button>
+          <button type="button" className="sg-join" onClick={() => navigate('/create')}>
+            Start a group instead
+          </button>
+        </div>
+      </form>
     </div>
   )
 }

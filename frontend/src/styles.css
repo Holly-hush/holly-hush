@@ -3789,3 +3789,61 @@ button.float-back:hover:not(:disabled) .leaf {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* Join a group: the same form look as Start a group, with the train's steam moving */
+.sg-first {
+  margin-top: 0;
+}
+.sg-gap {
+  margin-top: calc(var(--u) * 24);
+}
+.smoke-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: drift 40s ease-in-out 1.2s infinite alternate;
+}
+.smoke-fx .puff,
+.smoke-fx .steam {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.smoke-fx .puff {
+  left: 67.4%;
+  top: 25%;
+  width: 17%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(255, 247, 242, 0.85) 0%, rgba(255, 232, 226, 0.45) 42%, transparent 70%);
+  filter: blur(calc(var(--u) * 9));
+  transform: translate(-50%, -50%) scale(0.3);
+  animation: puffUp 6.4s ease-out infinite;
+}
+.smoke-fx .steam {
+  left: 40%;
+  top: 69%;
+  width: 14%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(255, 244, 238, 0.7) 0%, rgba(255, 232, 226, 0.3) 45%, transparent 70%);
+  filter: blur(calc(var(--u) * 8));
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: steamAside 4.8s ease-out infinite;
+}
+@keyframes puffUp {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  14% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(calc(-50% + 70%), calc(-50% - 150%)) scale(2.3); }
+}
+@keyframes steamAside {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  18% { opacity: 0.7; }
+  100% { opacity: 0; transform: translate(calc(-50% - 80%), calc(-50% - 40%)) scale(1.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .smoke-fx,
+  .smoke-fx .puff,
+  .smoke-fx .steam {
+    animation: none;
+  }
+}

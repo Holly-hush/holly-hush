@@ -11,7 +11,7 @@ import { Landing } from './screens/Landing.tsx'
 import { MyGroups } from './screens/MyGroups.tsx'
 import { SignIn } from './screens/SignIn.tsx'
 import { forgetGroupId, rememberedGroupId } from './storage.ts'
-import { AccountMenu, Shell } from './ui/Shell.tsx'
+import { Shell } from './ui/Shell.tsx'
 import { ART } from './ui/art.ts'
 import { Logo } from './ui/Logo.tsx'
 import { Sky } from './ui/Sky.tsx'
@@ -35,7 +35,7 @@ function Misconfigured({ missing }: { missing: string[] }) {
 }
 
 /** Which picture sits beside each page. */
-function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null): { src: string; position?: string; ratio?: number } {
+function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null): { src: string; position?: string; ratio?: number; fx?: 'smoke' } {
   switch (route.name) {
     case 'groups':
       return { src: ART.snowmenGift, position: 'center 40%', ratio: 0.8 }
@@ -44,7 +44,7 @@ function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' |
     case 'create':
       return groupMade ? { src: ART.bells, ratio: 0.689 } : { src: ART.market, ratio: 0.634 }
     case 'join':
-      return { src: ART.train }
+      return { src: ART.train, ratio: 0.796, fx: 'smoke' }
     case 'reveal':
       return { src: ART.balcony }
     default:
@@ -85,20 +85,9 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   else if (route.name === 'group' && groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} onState={setGroupState} />
   else screen = <Home notice={notice} hasGroup={groupId !== null} />
 
-  if (route.name === 'join') {
-    return (
-      <div className="shell-app bare">
-        <div className="float-account">
-          <AccountMenu onSignOut={onSignOut} />
-        </div>
-        {screen}
-      </div>
-    )
-  }
-
   const art = artFor(route, groupMade, groupState)
   return (
-    <Shell route={route} art={art.src} artPosition={art.position} artRatio={art.ratio} showReveal={groupState === 'DRAWN' || groupState === 'LOCKED'} onSignOut={onSignOut}>
+    <Shell route={route} art={art.src} artPosition={art.position} artRatio={art.ratio} artFx={art.fx} showReveal={groupState === 'DRAWN' || groupState === 'LOCKED'} onSignOut={onSignOut}>
       {screen}
     </Shell>
   )

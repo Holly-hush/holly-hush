@@ -95,13 +95,28 @@ export function Sidebar({ route, showReveal = false }: { route: Route; showRevea
     </aside>
   )
 }
+/** Steam from the train: puffs rise from the chimney and drift, and a little steam trails by the wheels. Positions are shares of the picture. */
+function Smoke() {
+  return (
+    <div className="smoke-fx" aria-hidden="true">
+      {[0, 1.6, 3.2, 4.8].map((d) => (
+        <span key={d} className="puff" style={{ animationDelay: `s` }} />
+      ))}
+      {[0, 2.4].map((d) => (
+        <span key={d} className="steam" style={{ animationDelay: `s` }} />
+      ))}
+    </div>
+  )
+}
+
 /** The picture on the right of a page. It cross-fades when the page changes and drifts slowly while you read. */
-export function Art({ src, position = 'center', ratio }: { src: string; position?: string; ratio?: number }) {
+export function Art({ src, position = 'center', ratio, fx }: { src: string; position?: string; ratio?: number; fx?: 'smoke' }) {
   // With a ratio, the box takes the picture's own shape (width over height), so a tall picture is not zoomed in.
   const style = ratio ? { width: `min(60vw, calc((100vh - var(--header-h)) * ${ratio}))` } : undefined
   return (
     <div className="art" aria-hidden="true" style={style}>
       <img key={src} src={src} alt="" style={{ objectPosition: position }} />
+      {fx === 'smoke' && <Smoke />}
       <Sparkles />
     </div>
   )
@@ -151,6 +166,7 @@ export function Shell({
   art,
   artPosition,
   artRatio,
+  artFx,
   showReveal,
   onSignOut,
   children,
@@ -159,6 +175,7 @@ export function Shell({
   art: string
   artPosition?: string
   artRatio?: number
+  artFx?: 'smoke'
   showReveal?: boolean
   onSignOut: () => void
   children: ReactNode
@@ -168,7 +185,7 @@ export function Shell({
       <TopBar onSignOut={onSignOut} />
       <Sidebar route={route} showReveal={showReveal} />
       <div className="stage">
-        <Art src={art} position={artPosition} ratio={artRatio} />
+        <Art src={art} position={artPosition} ratio={artRatio} fx={artFx} />
         <main key={route.name} className="page">
           {children}
         </main>

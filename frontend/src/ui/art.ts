@@ -11,7 +11,7 @@ export const ART = {
   santaTree: '/art/scene-santa-tree.webp',
   market: '/art/market.webp',
   bells: '/art/bells.webp',
-  train: '/art/train.webp',
+  train: '/art/join-train.webp',
   ornaments: '/art/ornaments.webp',
   wreath: '/art/wreath.webp',
   tree: '/art/tree.webp',

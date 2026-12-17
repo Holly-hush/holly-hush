@@ -185,7 +185,7 @@ export function TryDraw({ onBack }: { onBack: () => void }) {
           </div>
         </>
       ) : (
-        <section className="td-card td-drawn">
+        <section className="td-card td-drawn"><svg className="td-lights" viewBox="0 0 700 60" aria-hidden="true"><path d="M10 48 Q350 -14 690 48" fill="none" stroke="#caa35a" strokeWidth="1.5" />{[0.06,0.14,0.22,0.3,0.38,0.46,0.54,0.62,0.7,0.78,0.86,0.94].map((k) => (<circle key={k} cx={10 + 680 * k} cy={48 - 62 * (1 - Math.pow(2 * k - 1, 2)) * 0.5 + 2} r="3.6" fill="#ffd98a" />))}</svg><span className="td-snow" aria-hidden="true">❄</span>
           <h2 className="td-state">{state.phase === 'DRAWN' ? 'Drawn' : 'Locked'}</h2>
           <HollyFlourish id="tdf" />
           <p className="td-ribbon">

@@ -1,47 +1,99 @@
-import type { GroupState } from '@holly-hush/shared'
+import { LIMITS, type GroupState } from '@holly-hush/shared'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Api } from '../api/client.ts'
 import { apiMessage, ApiError } from '../api/errors.ts'
-import { ideaUrl, shopSearchUrl, suggestIdeas } from '../gifts.ts'
-import { formatBudget, formatExchangeDate, initialStep, revealBody, revealReducer, type RevealEvent, type RevealStep } from '../reveal.ts'
-import { KnitHem, LightString, SantaHat } from './DrawKit.tsx'
-import { RevealScene } from './RevealScene.tsx'
-import './draw-kit.css'
-import './reveal.css'
+import { formatBudget, initialStep, revealBody, revealReducer, type RevealEvent, type RevealStep } from '../reveal.ts'
+import { ideaUrl, shopSearchUrl, suggestIdeas, type GiftIdea } from '../gifts.ts'
+import { HollyBranch, HollyFlourish } from '../ui/Ornaments.tsx'
+import { useGroup } from '../useGroup.ts'
 
-function Gift({ state }: { state?: 'loading' | 'open' }) {
+/** Which picture sits beside the screen. */
+export type RevealScene = 'wrapped' | 'quiet' | 'globe'
+
+const WISH_ICONS = ['scarf', 'chocolate', 'book'] as const
+
+function GiftOutline() {
   return (
-    <div className={`rv-gift${state ? ` is-${state}` : ''}`} aria-hidden="true">
-      <div className="rv-gift-lid"><span className="rv-bow" /></div>
-      <div className="rv-gift-base" />
-      {state !== 'open' && <SantaHat className="rv-gift-hat" />}
-    </div>
+    <svg className="rv-gift-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="4" y="12" width="24" height="16" rx="1.5" />
+        <rect x="2.5" y="8" width="27" height="5" rx="1.5" />
+        <path d="M16 8v20M16 8c-2-5-9-5-8-1.5.6 2 5 1.5 8 1.5zm0 0c2-5 9-5 8-1.5-.6 2-5 1.5-8 1.5z" />
+      </g>
+    </svg>
+  )
+}
+
+function Padlock({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 40 46" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="rv-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffe9a6" />
+          <stop offset="1" stopColor="#c8892c" />
+        </linearGradient>
+      </defs>
+      <path d="M10 20v-6a10 10 0 0 1 20 0v6" fill="none" stroke="url(#rv-gold)" strokeWidth="4" strokeLinecap="round" />
+      <rect x="4" y="19" width="32" height="24" rx="5" fill="url(#rv-gold)" stroke="#8a5a1a" strokeWidth="1" />
+      <circle cx="20" cy="29" r="3.2" fill="#3b2410" />
+      <path d="M18.8 30h2.4l.8 7h-4z" fill="#3b2410" />
+    </svg>
   )
 }
 
 /**
- * Screen 6: see who you are Secret Santa for. The group page mounts it with the group's latest state.
- * The name and wishlist exist only in this component's state: never stored, logged, copied or put in a URL.
- * Leaving the screen discards them; opening it again asks the server again (the answer is the same each time).
+ * See who you are Secret Santa for. The group's state decides where it starts (see reveal.ts). The name and wishlist exist only in
+ * this component's state: never stored, logged, copied or put in a URL. Leaving the screen discards them, and opening it again asks the
+ * server again, which gives the same answer each time.
  */
 export function Reveal({
   api,
   groupId,
+  onScene,
+  onState,
+  onBack,
+}: {
+  api: Api
+  groupId: string
+  onScene?: (scene: RevealScene) => void
+  onState?: (state: GroupState | null) => void
+  onBack: () => void
+}) {
+  const { status, error } = useGroup(api, groupId)
+  useEffect(() => {
+    onState?.(status?.state ?? null)
+  }, [status?.state, onState])
+
+  if (!status) {
+    return error ? (
+      <p className="message error" role="alert">
+        {apiMessage(error)}
+      </p>
+    ) : null
+  }
+  return <RevealBody api={api} groupId={groupId} groupState={status.state} budgetInr={status.budgetInr} onScene={onScene} onBack={onBack} />
+}
+
+function RevealBody({
+  api,
+  groupId,
   groupState,
   budgetInr,
-  exchangeDate,
+  onScene,
   onBack,
 }: {
   api: Api
   groupId: string
   groupState: GroupState
   budgetInr?: number
-  exchangeDate?: string
-  onBack?: () => void
+  onScene?: (scene: RevealScene) => void
+  onBack: () => void
 }) {
   const [step, setStep] = useState<RevealStep>(() => initialStep(groupState))
+  const [gifts, setGifts] = useState(false)
   const alive = useRef(true)
-  const resultHeading = useRef<HTMLHeadingElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
     alive.current = true
@@ -50,8 +102,13 @@ export function Reveal({
     }
   }, [])
 
+  const scene: RevealScene = step.kind === 'waiting' ? 'quiet' : step.kind === 'revealed' ? 'globe' : 'wrapped'
   useEffect(() => {
-    if (step.kind === 'revealed') resultHeading.current?.focus()
+    onScene?.(scene)
+  }, [scene, onScene])
+  useEffect(() => () => onScene?.('wrapped'), [onScene])
+  useEffect(() => {
+    if (step.kind === 'revealed') heading.current?.focus()
   }, [step.kind])
 
   async function load(confirmed: boolean) {
@@ -72,189 +129,200 @@ export function Reveal({
     if (next.kind === 'loading' && step.kind !== 'loading') void load(next.confirmed)
   }
 
-  const back = onBack && (
-    <button type="button" className="dw-btn dw-btn--soft" onClick={onBack}>
-      Back to the group
-    </button>
-  )
-
   if (step.kind === 'waiting') {
     return (
-      <section className="dw-card rv-card">
-        <LightString />
-        <RevealScene quiet />
-        <div className="rv-body">
-          <SantaHat />
-          <h2 className="dw-title">Not drawn <mark className="dw-mark">yet</mark></h2>
-          <p className="dw-lead">The host has not drawn names yet. Come back after the draw to open your gift.</p>
-          {back && <div className="dw-actions">{back}</div>}
-        </div>
-        <KnitHem />
-      </section>
+      <div className="rv quiet">
+        <h1 className="rv-title">Not drawn yet</h1>
+        <p className="rv-lead">
+          The host has not drawn names yet.
+          <br />
+          Come back after the draw to open your gift.
+        </p>
+        <button type="button" className="rv-pill" onClick={onBack}>
+          Back to the group
+        </button>
+      </div>
     )
+  }
+
+  if (step.kind === 'revealed' && gifts) {
+    return <GiftPanels wishlist={step.wishlist} budgetInr={budgetInr} onBack={() => setGifts(false)} />
   }
 
   if (step.kind === 'revealed') {
     return (
-      <section className="dw-card rv-card rv-stage is-revealed" aria-labelledby="rv-result-title">
-        <LightString />
-        <div className="rv-bars" aria-hidden="true" />
-        <Gift state="open" />
-        <div className="rv-burst" aria-hidden="true">
-          {Array.from({ length: 12 }, (_, i) => (
-            <span key={i} />
-          ))}
+      <div className="rv revealed">
+        <p className="rv-intro">
+          This Christmas, you are the
+          <br />
+          Secret Santa for
+        </p>
+        <h1 className="rv-name" ref={heading} tabIndex={-1}>
+          {step.receiverName}
+        </h1>
+        <div className="rv-rule" aria-hidden="true">
+          <i />
+          <b>✦</b>
+          <i />
         </div>
-        <div className="rv-leader" aria-hidden="true">
-          <span>3</span>
-          <span>2</span>
-          <span>1</span>
-        </div>
-
-        <div className="rv-marquee">
-          <SantaHat className="dw-hat rv-hat" />
-          <p className="dw-kicker">Now showing</p>
-          <p className="rv-lead">This Christmas, you are the Secret Santa for</p>
-          <h2 id="rv-result-title" className="rv-name" ref={resultHeading} tabIndex={-1}>
-            <mark className="dw-mark">{step.receiverName}</mark>
-          </h2>
-
-          <h3 className="rv-sub">Their wishlist</h3>
-          {step.wishlist.length > 0 ? (
-            <>
-            <ul className="rv-wishes">
-              {step.wishlist.map((item, i) => {
-                const link = shopSearchUrl(item)
-                return (
-                  <li key={i} className="dw-chip rv-wish">
-                    <span>{item}</span>
-                    {link && (
-                      <a
-                        className="rv-shop"
-                        href={link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`Search for ${item} on Amazon.in (opens in a new tab)`}
-                        title="Search on Amazon.in"
-                      >
-                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                          <circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" strokeWidth="2.4" />
-                          <path d="M15 15 L21 21" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
-                        </svg>
-                      </a>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-            {step.wishlist.some((item) => shopSearchUrl(item) !== null) && (
-              <p className="rv-shop-note">The magnifier opens an Amazon.in search for just that gift idea, in a new tab.</p>
-            )}
-            </>
-          ) : (
-            <p className="rv-empty">No wishlist yet. A thoughtful surprise works just as well.</p>
-          )}
-
-          <h3 className="rv-sub rv-ideas-title">Santa's little ideas</h3>
-          <ul className="rv-ideas">
-            {suggestIdeas(step.wishlist, budgetInr).map((idea) => (
-              <li key={idea.id}>
-                <a
-                  className="rv-idea"
-                  href={ideaUrl(idea)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${idea.title}, about ${formatBudget(idea.priceInr)}. Search on Amazon.in (opens in a new tab)`}
-                >
-                  <span className="rv-idea-icon" aria-hidden="true">{idea.icon}</span>
-                  <span className="rv-idea-title">{idea.title}</span>
-                  <span className="rv-idea-price">about {formatBudget(idea.priceInr)}</span>
-                </a>
+        <h2 className="rv-sub">Their wishlist</h2>
+        {step.wishlist.length > 0 ? (
+          <ul className="rv-wishes">
+            {step.wishlist.map((item, i) => (
+              <li key={i}>
+                <img src={`/art/wish/${WISH_ICONS[i % WISH_ICONS.length]}.png`} alt="" />
+                <span className="rv-dot" aria-hidden="true">
+                  •
+                </span>
+                <span className="rv-wish">{item}</span>
               </li>
             ))}
           </ul>
-          <p className="rv-shop-note">Example ideas with made-up prices. Each one opens an Amazon.in search in a new tab.</p>
-
-          {(budgetInr !== undefined || exchangeDate) && (
-            <p className="rv-credits">
-              {budgetInr !== undefined && <span>Budget {formatBudget(budgetInr)}</span>}
-              {exchangeDate && <span>Exchange on {formatExchangeDate(exchangeDate)}</span>}
-            </p>
-          )}
+        ) : (
+          <p className="rv-empty">No wishlist yet. A thoughtful surprise works just as well.</p>
+        )}
+        <p className="rv-note">
+          <Padlock className="rv-lock" />
+          Keep it secret. This page forgets the name as soon as you leave it.
+        </p>
+        <div className="rv-row">
+          <button type="button" className="rv-btn" onClick={() => {
+              setGifts(false)
+              setStep({ kind: 'ready', needsConfirm: false })
+            }}>
+            Hide my match
+          </button>
+          <button type="button" className="rv-pill small" onClick={() => setGifts(true)}>
+            Find a gift
+          </button>
+          <button type="button" className="rv-pill small" onClick={onBack}>
+            Back to the group
+          </button>
         </div>
-
-        <p className="rv-note">Keep it secret. This page forgets the name as soon as you leave it.</p>
-        {back && <div className="dw-actions rv-after">{back}</div>}
-        <KnitHem />
-      </section>
+      </div>
     )
   }
 
   const loading = step.kind === 'loading'
+  const sheet =
+    step.kind === 'confirm'
+      ? createPortal(
+          <div
+            className="rv-scrim"
+            role="presentation"
+            onMouseDown={(e) => e.target === e.currentTarget && act({ type: 'cancel' })}
+            onKeyDown={(e) => e.key === 'Escape' && act({ type: 'cancel' })}
+          >
+            <div className="rv-sheet" role="dialog" aria-modal="true" aria-labelledby="rv-sheet-title" aria-describedby="rv-sheet-text">
+              <Padlock className="rv-sheet-lock" />
+              <h2 id="rv-sheet-title">Before you peek</h2>
+              <p id="rv-sheet-text">Once anyone looks at their match, people can no longer be removed.</p>
+              <div className="rv-sheet-actions">
+                <button type="button" className="rv-pill small" autoFocus onClick={() => act({ type: 'cancel' })}>
+                  Cancel
+                </button>
+                <button type="button" className="rv-btn confirm" onClick={() => act({ type: 'confirm' })}>
+                  Confirm
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.querySelector('.scene-shell') ?? document.body,
+        )
+      : null
+
   return (
-    <section className="dw-card rv-card rv-stage" aria-busy={loading}>
-      <LightString />
-      <RevealScene />
-      <Gift state={loading ? 'loading' : undefined} />
-
-      <div className="rv-body">
-        <p className="dw-kicker">Secret Santa</p>
-        <h2 className="dw-title">
-          Your <mark className="dw-mark">match</mark> is wrapped
-        </h2>
-        <p className="dw-lead">
-          {loading ? 'Checking the list twice…' : 'Only you will see what is inside. Ready when you are.'}
+    <div className="rv wrapped" aria-busy={loading}>
+      <p className="rv-kicker">Secret Santa</p>
+      <h1 className="rv-title">Your match is wrapped</h1>
+      <p className="rv-lead">{loading ? 'Checking the list twice…' : 'Only you can see what’s inside.'}</p>
+      {step.kind === 'error' && (
+        <p className="message error rv-error" role="alert">
+          {apiMessage(step)}
         </p>
+      )}
+      {step.kind === 'error' ? (
+        step.canRetry && (
+          <button type="button" className="rv-cta" onClick={() => act({ type: 'retry' })}>
+            Try again
+          </button>
+        )
+      ) : (
+        <button type="button" className="rv-cta" disabled={loading || step.kind === 'confirm'} onClick={() => act({ type: 'open' })}>
+          <GiftOutline />
+          {loading ? 'Opening…' : 'Open my gift'}
+        </button>
+      )}
+      <button type="button" className="rv-back" onClick={onBack}>
+        Back to the group
+      </button>
+      {sheet}
+    </div>
+  )
+}
 
-        {step.kind === 'error' && (
-          <p className="message error rv-error" role="alert">
-            {apiMessage(step)}
-          </p>
-        )}
+const IDEA_PICTURE: Record<string, string> = { scarf: '/art/wish/scarf.png', cocoa: '/art/wish/chocolate.png', book: '/art/wish/book.png' }
 
-        <div className="dw-actions rv-main-actions">
-          {step.kind === 'error' ? (
-            step.canRetry && (
-              <button type="button" className="dw-btn" onClick={() => act({ type: 'retry' })}>
-                Try again
-              </button>
-            )
-          ) : (
-            <button type="button" className="dw-btn" disabled={loading || step.kind === 'confirm'} onClick={() => act({ type: 'open' })}>
-              {loading ? 'Opening…' : 'Open my gift'}
-            </button>
-          )}
-          {back}
-        </div>
-      </div>
-      <KnitHem />
+function IdeaPicture({ idea }: { idea: GiftIdea }) {
+  const src = IDEA_PICTURE[idea.id]
+  return src ? <img src={src} alt="" /> : <span className="rv-idea-emoji" aria-hidden="true">{idea.icon}</span>
+}
 
-      {step.kind === 'confirm' && (
-        <div
-          className="dw-sheet"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="rv-confirm-title"
-          aria-describedby="rv-confirm-text"
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') act({ type: 'cancel' })
+/**
+ * Gift ideas and a gift search, opened from the match. Links go to a plain shop search in a new tab. They are built from catalog
+ * words or from text typed here, never from a name or a group.
+ */
+function GiftPanels({ wishlist, budgetInr, onBack }: { wishlist: readonly string[]; budgetInr?: number; onBack: () => void }) {
+  const [query, setQuery] = useState('')
+  const link = shopSearchUrl(query)
+  return (
+    <div className="rv gifts">
+      <button type="button" className="rv-back-link" onClick={onBack}>
+        <span aria-hidden="true">←</span> <u>Back to my match</u>
+      </button>
+      <section className="rv-panel" aria-labelledby="rv-ideas-h"><HollyBranch side="right" id="gib" />
+        <h1 id="rv-ideas-h" className="rv-panel-title">Gift ideas</h1>
+        <HollyFlourish id="gi" />
+        <ul className="rv-ideas">
+          {suggestIdeas(wishlist, budgetInr, 3).map((idea) => (
+            <li key={idea.id}>
+              <IdeaPicture idea={idea} />
+              <span className="rv-idea-title">
+                {idea.title}
+                <small>about {formatBudget(idea.priceInr)}</small>
+              </span>
+              <a className="rv-shopbtn" href={ideaUrl(idea)} target="_blank" rel="noopener noreferrer" aria-label={`${idea.title}: search Amazon.in (opens in a new tab)`}>
+                Search Amazon
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="rv-shop-note">Example ideas with made-up prices.</p>
+      </section>
+      <section className="rv-panel" aria-labelledby="rv-search-h"><HollyBranch side="right" id="gsb" />
+        <h2 id="rv-search-h" className="rv-panel-title">Gift search</h2>
+        <HollyFlourish id="gs" />
+        <form
+          className="rv-search"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (link) window.open(link, '_blank', 'noopener,noreferrer')
           }}
         >
-          <h3 id="rv-confirm-title">Before you peek</h3>
-          <p id="rv-confirm-text">
-            Once anyone looks at their match, people can no longer be removed from this group. Everyone keeps the match
-            they were given.
-          </p>
-          <div className="dw-actions">
-            <button type="button" className="dw-btn" onClick={() => act({ type: 'confirm' })}>
-              Open it
-            </button>
-            <button type="button" className="dw-btn dw-btn--soft" autoFocus onClick={() => act({ type: 'cancel' })}>
-              Not yet
-            </button>
+          <label htmlFor="rv-q">Search for a gift</label>
+          <div className="rv-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" strokeWidth="2.2" />
+              <path d="M15 15 L21 21" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
+            <input id="rv-q" value={query} maxLength={LIMITS.wishlistItemLength.max} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. winter scarf" autoComplete="off" />
           </div>
-        </div>
-      )}
-    </section>
+          <button type="submit" className="rv-shopbtn big" disabled={link === null}>
+            Search Amazon
+          </button>
+          <p className="rv-shop-note">Opens Amazon in a new tab.</p>
+        </form>
+      </section>
+    </div>
   )
 }

@@ -76,11 +76,14 @@ export const session = {
       notify()
     }
   },
-  /** A valid id token, renewed first if it is about to expire. Null if signed out. */
-  async token(config: AppConfig): Promise<string | null> {
-    if (idToken !== null && Date.now() < expiresAt - MARGIN_SECONDS * 1000) return idToken
+  /**
+   * A valid id token, renewed first if it is about to expire. Null if signed out. With `renew` true the
+   * current token is not trusted (the API just refused it): it is renewed now, or null if that is not possible.
+   */
+  async token(config: AppConfig, renew = false): Promise<string | null> {
+    if (!renew && idToken !== null && Date.now() < expiresAt - MARGIN_SECONDS * 1000) return idToken
     const refresh = readRefresh()
-    if (!refresh) return idToken !== null && Date.now() < expiresAt ? idToken : null
+    if (!refresh) return !renew && idToken !== null && Date.now() < expiresAt ? idToken : null
     try {
       adopt(await refreshSession(config, refresh))
       return idToken

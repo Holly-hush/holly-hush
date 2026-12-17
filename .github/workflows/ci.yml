@@ -21,3 +21,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # Loads and calls the built Lambda bundle: tests run the source, so only this sees a bundle that crashes at startup.
+      - run: npm run smoke -w backend

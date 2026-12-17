@@ -2078,7 +2078,7 @@ small {
   content: '';
   position: absolute;
   inset: -40px;
-  background: url('/art/signin-scene.webp') center / cover no-repeat;
+  background: url('/art/signin-scene-2.webp') center / cover no-repeat;
   filter: blur(24px) brightness(0.65);
 }
 .signin-fit {

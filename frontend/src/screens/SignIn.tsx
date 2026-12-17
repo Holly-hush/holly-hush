@@ -90,9 +90,9 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
           Back to the start
         </button>
       )}
-      <img className="scene-extend" src="/art/signin-scene.webp" alt="" style={{ left: 'calc(100vh * 1671 / 869)' }} />
+      <img className="scene-extend" src="/art/signin-scene-2.webp" alt="" style={{ left: 'calc(100vh * 1671 / 869)' }} />
       <div className="scene-fit signin-fit">
-        <img className="scene-art" src="/art/signin-scene.webp" alt="" />
+        <img className="scene-art" src="/art/signin-scene-2.webp" alt="" />
         <div className="lamp-glow" aria-hidden="true" />
         <div className="lamp-pool" aria-hidden="true" />
         <Paper variant="letter">

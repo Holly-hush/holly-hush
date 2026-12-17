@@ -598,6 +598,9 @@ button.danger {
   color: #ffb3bd;
   box-shadow: none;
 }
+.button.whatsapp {
+  background: linear-gradient(180deg, #2fd16c, #12823f);
+}
 button.link {
   min-height: 0;
   padding: 0;
@@ -2567,12 +2570,306 @@ button.float-back:hover:not(:disabled) .leaf {
   max-width: calc(var(--uw) * 470);
 }
 
+/* ============================================================
+   Start a group, and Your group is ready
+   ============================================================ */
+.sg {
+  max-width: calc(var(--uw) * 800);
+  padding-top: calc(var(--u) * 30);
+}
+.page h1.sg-title {
+  margin: 0 0 calc(var(--u) * 44);
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 600;
+  font-size: var(--fs-title, calc(var(--u) * 79));
+  line-height: 1.05;
+  color: #f9ecd8;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.6);
+}
+.sg.ready .sg-title {
+  margin-top: calc(var(--u) * 44);
+  margin-bottom: calc(var(--u) * 38);
+}
+.sg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--u) * 21) calc(var(--u) * 32);
+}
+.sg-field {
+  display: block;
+  margin: 0;
+}
+.sg-field > span:first-child,
+.sg-label {
+  display: block;
+  margin: 0 0 calc(var(--u) * 14);
+  font-family: var(--body);
+  font-size: calc(var(--u) * 28);
+  font-weight: 500;
+  line-height: 1.2;
+  color: #fbf1dc;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+.sg-field input,
+.sg-field select,
+.sg-link {
+  display: block;
+  width: 100%;
+  height: calc(var(--u) * 55);
+  margin: 0;
+  padding: 0 calc(var(--u) * 20);
+  font-family: 'Nunito Sans', var(--body);
+  font-size: calc(var(--u) * 26);
+  font-weight: 500;
+  color: #f6eedb;
+  background: linear-gradient(180deg, rgba(40, 58, 98, 0.62), rgba(15, 28, 60, 0.66));
+  border: max(1px, calc(var(--u) * 1.5)) solid rgba(232, 200, 140, 0.78);
+  border-radius: calc(var(--u) * 12);
+  box-shadow: 0 0 calc(var(--u) * 10) rgba(255, 190, 110, 0.16), inset 0 0 calc(var(--u) * 16) rgba(150, 190, 255, 0.1);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.sg-field input::placeholder {
+  color: rgba(246, 238, 219, 0.92);
+}
+.sg-field input:focus,
+.sg-field select:focus {
+  outline: none;
+  border-color: #ffe2a0;
+  box-shadow: 0 0 calc(var(--u) * 16) rgba(255, 205, 120, 0.4), inset 0 0 calc(var(--u) * 16) rgba(150, 190, 255, 0.12);
+}
+.sg-field select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: calc(var(--u) * 56);
+  cursor: pointer;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%23f6eedb' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, rgba(40, 58, 98, 0.62), rgba(15, 28, 60, 0.66));
+  background-repeat: no-repeat;
+  background-position: right calc(var(--u) * 20) center, 0 0;
+  background-size: calc(var(--u) * 24) calc(var(--u) * 24), 100% 100%;
+}
+.sg-field select option {
+  color: #f6eedb;
+  background: #0d1a3a;
+}
+.sg-field input[type='date'] {
+  color-scheme: dark;
+}
+.sg-money {
+  position: relative;
+  display: block;
+}
+.sg-money i {
+  position: absolute;
+  left: calc(var(--u) * 22);
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Nunito Sans', var(--body);
+  font-style: normal;
+  font-size: calc(var(--u) * 28);
+  color: #f6eedb;
+}
+.sg-money input {
+  padding-left: calc(var(--u) * 50);
+}
+.sg-wide {
+  margin-top: calc(var(--u) * 21);
+  max-width: calc(var(--u) * 720);
+}
+.sg-help {
+  margin: calc(var(--u) * 18) 0 0;
+  font-family: 'Nunito Sans', var(--body);
+  font-size: calc(var(--u) * 24);
+  font-weight: 500;
+  color: #efe6d2;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+.sg-error {
+  margin: calc(var(--u) * 16) 0 0;
+}
+.sg-rule {
+  width: 82%;
+  height: max(1px, calc(var(--u) * 2));
+  margin: calc(var(--u) * 43) 0 calc(var(--u) * 32);
+  background: linear-gradient(90deg, #e6bb6c, rgba(230, 187, 108, 0.7) 70%, transparent);
+  box-shadow: 0 0 calc(var(--u) * 8) rgba(255, 190, 110, 0.35);
+}
+.sg-actions {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 40);
+}
+.sg button.sg-cta {
+  width: calc(var(--u) * 379);
+  min-height: 0;
+  height: calc(var(--u) * 70);
+  padding: 0;
+  font-family: var(--body);
+  font-size: calc(var(--u) * 42);
+  font-weight: 600;
+}
+.sg button.sg-cta.ready {
+  width: calc(var(--u) * 411);
+}
+.sg button.sg-join {
+  min-height: 0;
+  padding: 0;
+  font-family: var(--body);
+  font-size: calc(var(--u) * 31);
+  font-weight: 500;
+  color: #fff4e0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: calc(var(--u) * 7);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+.sg button.sg-join::after,
+.sg button.sg-copy::after {
+  display: none !important;
+}
+.sg button.sg-join:hover:not(:disabled) {
+  color: var(--gold);
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Your group is ready */
+.sg-ready {
+  max-width: calc(var(--u) * 742);
+}
+.sg-linkrow {
+  display: flex;
+  gap: calc(var(--u) * 23);
+}
+.sg-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  user-select: all;
+}
+.sg button.sg-copy {
+  flex: none;
+  width: calc(var(--u) * 149);
+  min-height: 0;
+  height: calc(var(--u) * 55);
+  gap: calc(var(--u) * 10);
+  padding: 0;
+  font-family: 'Nunito Sans', var(--body);
+  font-size: calc(var(--u) * 26);
+  font-weight: 500;
+  color: #f6eedb;
+  background: linear-gradient(180deg, rgba(20, 34, 70, 0.7), rgba(8, 16, 38, 0.8));
+  border: max(1px, calc(var(--u) * 1.5)) solid rgba(232, 200, 140, 0.9);
+  border-radius: calc(var(--u) * 12);
+  box-shadow: 0 0 calc(var(--u) * 10) rgba(255, 190, 110, 0.2);
+}
+.sg button.sg-copy:hover:not(:disabled) {
+  border-color: #ffe2a0;
+  box-shadow: 0 0 calc(var(--u) * 16) rgba(255, 205, 120, 0.45);
+  transform: none;
+}
+.sg-copy svg {
+  width: calc(var(--u) * 28);
+  height: calc(var(--u) * 28);
+}
+.sg-note {
+  margin: calc(var(--u) * 26) 0 calc(var(--u) * 40);
+  font-family: 'Nunito Sans', var(--body);
+  font-size: calc(var(--u) * 24);
+  font-weight: 500;
+  color: #efe6d2;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+.sg-note.small {
+  margin: calc(var(--u) * 14) 0 0;
+  font-size: calc(var(--u) * 20);
+}
+.sg-share {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 14);
+  margin: calc(var(--u) * 26) 0 0;
+  font-family: 'Nunito Sans', var(--body);
+  font-size: calc(var(--u) * 22);
+  color: #cdbf9c;
+}
+.sg-share a {
+  color: #f2dca3;
+  text-underline-offset: calc(var(--u) * 5);
+}
+.sg-share a:hover {
+  color: #fff;
+}
+
 /* Calibrated against the design's own measurements: one title size for every page, and form spacing. */
 .scene-shell {
   --fs-title: calc(var(--u) * 79);
 }
+.sg-form {
+  display: block;
+  margin-left: calc(var(--u) * 7);
+}
+.page h1.sg-title {
+  margin-bottom: calc(var(--u) * 48);
+}
+.sg.ready .sg-title {
+  margin-bottom: calc(var(--u) * 40);
+}
+.sg-field > span:first-child,
+.sg-label {
+  font-size: calc(var(--u) * 30);
+}
+.sg-wide {
+  margin-top: calc(var(--u) * 21);
+}
+.sg-help {
+  margin: calc(var(--u) * 8) 0 0;
+  font-size: calc(var(--u) * 21.5);
+}
+.sg-rule {
+  margin: calc(var(--u) * 36) 0 calc(var(--u) * 33);
+}
+.sg button.sg-cta {
+  font-size: calc(var(--u) * 44);
+}
+.sg button.sg-join {
+  font-size: calc(var(--u) * 34);
+}
+.sg-ready {
+  margin-left: calc(var(--u) * 7);
+}
 .sb button.sb-item {
   font-size: calc(var(--u) * 27);
+}
+
+/* Second pass against the design's measurements */
+.sg-wide {
+  margin-top: calc(var(--u) * 14);
+}
+.sg.ready .sg-title {
+  margin-top: calc(var(--u) * 38);
+  margin-bottom: calc(var(--u) * 40);
+}
+.sg-ready .sg-label {
+  font-size: calc(var(--u) * 36);
+  margin-bottom: calc(var(--u) * 14);
+}
+.sg-link,
+.sg button.sg-copy {
+  height: calc(var(--u) * 58);
 }
 .scene-shell .page {
   padding-top: calc(var(--u) * 31);
@@ -2581,6 +2878,34 @@ button.float-back:hover:not(:disabled) .leaf {
 /* Third pass: vertical offsets */
 .scene-shell .page {
   padding-top: calc(var(--u) * 33);
+}
+.sg {
+  padding-top: calc(var(--u) * 34);
+}
+.sg.ready .sg-title {
+  margin-bottom: calc(var(--u) * 44);
+}
+.sg-note {
+  margin: calc(var(--u) * 24) 0 calc(var(--u) * 34);
+}
+
+.sg-link {
+  font-size: calc(var(--u) * 24);
+}
+.sg-link span {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Join a group: the same form look as Start a group, with the train's steam moving */
+.sg-first {
+  margin-top: 0;
+}
+.sg-gap {
+  margin-top: calc(var(--u) * 24);
 }
 .hd-side {
   display: flex;

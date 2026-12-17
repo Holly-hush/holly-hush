@@ -1,7 +1,8 @@
-import type { JoinRequest, JoinResponse } from '@holly-hush/shared'
+import type { JoinRequest, JoinResponse, RevealRequest, RevealResponse } from '@holly-hush/shared'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
 import { ApiError } from './errors.ts'
+import { readReveal, revealPath } from '../reveal.ts'
 
 /**
  * Calls the backend with the signed-in user's id token. Identity is the token alone: nothing here ever sends
@@ -10,6 +11,8 @@ import { ApiError } from './errors.ts'
  */
 export interface Api {
   join(request: JoinRequest): Promise<JoinResponse>
+  /** The caller's own recipient. The answer is checked and only its public fields are kept. */
+  reveal(groupId: string, request: RevealRequest): Promise<RevealResponse>
 }
 
 type Token = () => Promise<string | null>
@@ -63,5 +66,10 @@ export function createApi(config: AppConfig): Api {
     request<T>(config, getToken, () => session.end(), method, path, body)
   return {
     join: (req) => call<JoinResponse>('POST', '/join', req),
+    reveal: async (groupId, req) => {
+      const answer = readReveal(await call<unknown>('POST', revealPath(groupId), req))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
   }
 }

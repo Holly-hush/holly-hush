@@ -6103,3 +6103,12 @@ button.float-back:hover:not(:disabled) .leaf {
   font-size: calc(var(--u) * 25);
   line-height: 1.2;
 }
+.pg-card-draw .pg-card-text {
+  top: 50%;
+  transform: translateY(-50%);
+  left: calc(var(--uw) * 36);
+  width: calc(var(--uw) * 400);
+}
+.pg-card-draw .orn-flourish {
+  margin-left: 0;
+}

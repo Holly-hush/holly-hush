@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { HollyBranch, HollyFlourish } from '../ui/Ornaments.tsx'
+import { HollyFlourish } from '../ui/Ornaments.tsx'
 import { TryDraw } from './TryDraw.tsx'
 
 type Toy = 'hub' | 'globe' | 'tree' | 'gift' | 'draw'
@@ -37,7 +37,6 @@ function Hub({ onPick }: { onPick: (toy: Toy) => void }) {
       <div className="pg-grid">
         <button type="button" className="pg-card pg-card-draw" onClick={() => onPick('draw')}>
           <img src="/art/play-drum.webp" alt="" />
-          <HollyBranch side="left" id="hd" />
           <span className="pg-card-text">
             <span className="pg-card-kicker">Start here</span>
             <span className="pg-card-name">Try a draw</span>

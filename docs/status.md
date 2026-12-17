@@ -43,18 +43,11 @@ Rule: record only real results. Omit secrets, machine names and local paths. If 
 | 2026-12-17 13:31 IST | `sam deploy` of `main` after #20, then the M4 exit check script against the deployed stack (kept out of the repo) | deploy succeeded; every check passed (see M4 row), 15 rapid joins gave 404 x12 and 429 x3 | the check wrote one real group to the shared dev table |
 | 2026-12-17 13:33 to 13:40 IST | the live check script (kept out of the repo) against the deployed stack: six temporary test users, four group scenarios, four races at 6 repeats, a scan of every response and of the Lambda logs, then cleanup | 54 passed, 0 failed | deployed bundle byte-identical to a fresh build of `main` at ccf9ba0. It wrote real groups to the shared dev table and deleted its 53 items and 6 users afterwards; one group and its invite, and five test users that were there before this run (not from it), were left alone. Run once. The first attempt at 13:20 failed 2 checks before the fix in #20 (every table route returned 500) |
 | 2026-12-17 about 14:40 IST (time not logged) | `npm.cmd run typecheck`, `npm.cmd test` on the head of PR #22 | typecheck clean; 24 test files and 231 tests passed | the seven new guard tests; seven state guards in the in-memory repository were broken one at a time and each made at least one test fail, then were restored |
-| 2026-12-17 16:45 IST | `npm.cmd run typecheck`, `npm.cmd run lint -w frontend`, `npm.cmd test`, `npm.cmd run build` on branch `m8-reveal-screen` | all exit 0; 27 test files and 280 tests passed (23 of them in the new `frontend/src/reveal.test.ts`) | the reveal screen is not mounted yet, so the build does not include its CSS; that file was parsed separately with esbuild, no warnings. Not checked in a browser |
-| 2026-12-17 17:55 IST | `npm.cmd run typecheck`, `npm.cmd run lint -w frontend`, `npm.cmd test`, `npm.cmd run build -w frontend` on branch `m8-host-dashboard` | all exit 0; 368 tests passed in this branch (29 of them in the new `frontend/src/dashboard.test.ts`: draw and removal rules, the step machines, answer checks that drop everything but the contract fields, and the blocked ids of DRAW_IMPOSSIBLE through the API client) | the dashboard is not mounted yet (waits for #26). Seen only in headless Edge screenshots of a preview with a fake API (open, confirm, no valid draw, removal with repair counts); not run against the live stack or a real browser |
-| 2026-12-17 evening IST (time not recorded) | `npm.cmd run typecheck`, `npm.cmd run lint -w frontend`, `npm.cmd test`, `npm.cmd run build` on branch `m8-exclusion-editor` | all exit 0; 29 test files and 339 tests passed (59 of them new, in `exclusions.test.ts` and `exclusionEditor.test.ts`) | the editor is not mounted yet. Rendered in headless Edge against fake data and looked at; not checked in a real phone browser or against the live API |
 
 ## Open pull requests
 | PR | Author | Reviewer | State |
 |---|---|---|---|
-| #25 Lint in CI, 401 retry | Srushti-33 | doramanu | open |
-| #26 Home, create, group page, wishlist, restyle | Srushti-33 | doramanu | open |
-| M8 reveal screen (branch `m8-reveal-screen`) | doramanu | Srushti-33 | open; screen not mounted until #26 merges |
-| M8 host dashboard, screen 4 (branch `m8-host-dashboard`, based on `m8-exclusion-editor`) | doramanu | Srushti-33 | open; screen not mounted until #26 merges |
-| M8 exclusion editor (branch `m8-exclusion-editor`, stacked on the reveal PR) | doramanu | Srushti-33 | open; screen not mounted until #26 merges |
+| none | | | |
 
 ## Blockers
 - None recorded.

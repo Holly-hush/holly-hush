@@ -1,18 +1,28 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { createApi } from './api/client.ts'
 import { session } from './auth/session.ts'
 import { config as loadAppConfig, ConfigError, type AppConfig } from './config.ts'
-import { useRoute } from './router.ts'
+import { navigate, useRoute } from './router.ts'
+import { Pines, Sleigh, Stars } from './components/Scenery.tsx'
+import { Snow } from './components/Snow.tsx'
+import { Create } from './screens/Create.tsx'
+import { GroupPage } from './screens/GroupPage.tsx'
+import { Home } from './screens/Home.tsx'
 import { Join } from './screens/Join.tsx'
+import { Landing } from './screens/Landing.tsx'
 import { SignIn } from './screens/SignIn.tsx'
+import './screens/draw-kit.css'
+import { forgetGroupId, rememberedGroupId } from './storage.ts'
 
 function Misconfigured({ missing }: { missing: string[] }) {
   return (
-    <main className="card">
-      <h1>Holly Hush</h1>
+    <main>
+      <section className="dw-card shell">
+        <h1>Holly Hush</h1>
       <p className="message error" role="alert">
         This copy of the app is not set up yet. Missing: {missing.join(', ')}. See frontend/.env.example.
       </p>
+      </section>
     </main>
   )
 }
@@ -20,29 +30,42 @@ function Misconfigured({ missing }: { missing: string[] }) {
 function Signed({ config }: { config: AppConfig }) {
   const route = useRoute()
   const api = useMemo(() => createApi(config), [config])
-  const [joined, setJoined] = useState(false)
+  const [groupId, setGroupId] = useState<string | null>(() => rememberedGroupId())
+  const [notice, setNotice] = useState<string | null>(null)
+
+  // Signing in from the landing page leaves its address behind; go to the home page.
+  useEffect(() => {
+    if (route.name === 'signin') navigate('')
+  }, [route.name])
+
+  const enter = useCallback((id: string) => {
+    setGroupId(id)
+    setNotice(null)
+    navigate('')
+  }, [])
+  const leaveGroup = useCallback((why?: string) => {
+    forgetGroupId()
+    setGroupId(null)
+    setNotice(why ?? null)
+  }, [])
+
+  let screen
+  if (route.name === 'join') screen = <Join api={api} initialCode={route.code} onJoined={enter} />
+  else if (route.name === 'create') screen = <Create api={api} onDone={enter} />
+  else if (groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} />
+  else screen = <Home notice={notice} />
 
   return (
     <>
       <header className="bar">
-        <strong>Holly Hush</strong>
+        <button type="button" className="brand" onClick={() => navigate('')}>
+          Holly Hush
+        </button>
         <button type="button" className="link" onClick={() => session.end()}>
           Sign out
         </button>
       </header>
-      <main>
-        {joined ? (
-          <section className="card">
-            <h2>You are in</h2>
-            <p>You have joined the group. Your group page comes in the next update.</p>
-            <button type="button" onClick={() => setJoined(false)}>
-              Join another group
-            </button>
-          </section>
-        ) : (
-          <Join api={api} initialCode={route.name === 'join' ? route.code : ''} onJoined={() => setJoined(true)} />
-        )}
-      </main>
+      <main>{screen}</main>
     </>
   )
 }
@@ -57,15 +80,38 @@ function App() {
   })
   const signedIn = useSyncExternalStore(session.subscribe, session.isSignedIn)
   const restoring = useSyncExternalStore(session.subscribe, session.isRestoring)
+  const route = useRoute()
+  const invitedByLink = route.name === 'join' && route.code !== ''
 
   const config = 'config' in setup ? setup.config : null
   useEffect(() => {
     if (config) void session.restore(config)
   }, [config])
 
-  if (!config) return <Misconfigured missing={'missing' in setup ? setup.missing : []} />
-  if (restoring) return <main className="card"><p>One moment…</p></main>
-  return signedIn ? <Signed config={config} /> : <SignIn config={config} />
+  let screen
+  let onLanding = false
+  if (!config) screen = <Misconfigured missing={'missing' in setup ? setup.missing : []} />
+  else if (restoring) screen = <main><section className="dw-card shell"><p>One moment…</p></section></main>
+  else if (signedIn) screen = <Signed config={config} />
+  else if (invitedByLink || route.name === 'signin') screen = <SignIn config={config} invited={invitedByLink} />
+  else {
+    screen = <Landing />
+    onLanding = true
+  }
+
+  return (
+    <>
+      <Stars />
+      <Snow />
+      {!onLanding && (
+        <>
+          <Pines className="ground" />
+          <Sleigh className="drift" />
+        </>
+      )}
+      <div className="app">{screen}</div>
+    </>
+  )
 }
 
 export default App

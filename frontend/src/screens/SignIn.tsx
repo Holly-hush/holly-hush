@@ -1,15 +1,18 @@
 import { useState, type FormEvent } from 'react'
 import { cognitoMessage } from '../api/errors.ts'
+import { navigate } from '../router.ts'
 import { CognitoError, confirmSignUp, passwordProblem, resendCode, signIn, signUp } from '../auth/cognito.ts'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
+import { KnitHem, LightString, SantaHat } from './DrawKit.tsx'
+import './draw-kit.css'
 
 type Mode = 'signin' | 'signup' | 'confirm'
 
 const errorCode = (err: unknown): string => (err instanceof CognitoError ? err.code : 'Unknown')
 
 /** Sign in, create an account, and confirm the emailed code. The password is held in memory only. */
-export function SignIn({ config }: { config: AppConfig }) {
+export function SignIn({ config, invited = false }: { config: AppConfig; invited?: boolean }) {
   const [mode, setMode] = useState<Mode>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -81,10 +84,14 @@ export function SignIn({ config }: { config: AppConfig }) {
   const title = mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create your account' : 'Confirm your email'
 
   return (
-    <main className="card">
+    <main>
+      <section className="dw-card shell">
+      <LightString />
+      <SantaHat className="dw-hat hat-corner" />
       <h1>Holly Hush</h1>
       <p className="tagline">Secret Santa, Sorted.</p>
       <h2>{title}</h2>
+      {invited && <p className="note">You have been invited to a Secret Santa. Sign in or create an account, and you can join with one tap.</p>}
       <form onSubmit={submit} noValidate>
         <label>
           Email
@@ -139,6 +146,15 @@ export function SignIn({ config }: { config: AppConfig }) {
           </>
         )}
       </p>
+      {!invited && (
+        <p className="switch">
+          <button type="button" className="link" onClick={() => navigate('')}>
+            ← Back to the start
+          </button>
+        </p>
+      )}
+      <KnitHem />
+      </section>
     </main>
   )
 }

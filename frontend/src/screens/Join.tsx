@@ -5,6 +5,8 @@ import type { Api } from '../api/client.ts'
 import { formatInviteInput, isCompleteInvite } from '../invite.ts'
 import { clearInviteFromAddress } from '../router.ts'
 import { rememberGroupId } from '../storage.ts'
+import { KnitHem, LightString, SantaHat } from './DrawKit.tsx'
+import './draw-kit.css'
 
 /** Join a group with an invite code. A link with the code in it fills the box in. */
 export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: string; onJoined: (groupId: string) => void }) {
@@ -12,6 +14,8 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
   const [name, setName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // Coming from an invite link, the code is already filled in, so only the name is asked for.
+  const [typeCode, setTypeCode] = useState(!isCompleteInvite(initialCode))
 
   useEffect(() => {
     if (initialCode) clearInviteFromAddress()
@@ -30,15 +34,20 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
       onJoined(joined.groupId)
     } catch (err) {
       setError(apiMessage(err instanceof ApiError ? err : { status: 0, code: 'UNKNOWN' }))
+      if (err instanceof ApiError && err.code === 'INVITE_INVALID') setTypeCode(true)
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <section className="card">
-      <h2>Join a group</h2>
+    <section className="dw-card shell">
+      <LightString />
+      <SantaHat className="dw-hat hat-corner" />
+      <h2>{typeCode ? 'Join a group' : "You are invited"}</h2>
+      {!typeCode && <p>Pick the name the others will see, then join. You came here with an invite link.</p>}
       <form onSubmit={submit} noValidate>
+        {typeCode && (
         <label>
           Invite code
           <input
@@ -50,8 +59,9 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
             spellCheck={false}
             required
           />
-          <small>Ask the host for the invite code: 12 letters and numbers.</small>
+          <small>Ask the host for the invite link or code (12 letters and numbers).</small>
         </label>
+        )}
         <label>
           Your name
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={LIMITS.displayNameLength.max} autoComplete="given-name" required />
@@ -66,6 +76,7 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
           {busy ? 'Joining…' : 'Join group'}
         </button>
       </form>
+      <KnitHem />
     </section>
   )
 }

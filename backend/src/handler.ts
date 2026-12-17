@@ -20,10 +20,20 @@ function json(statusCode: number, body: unknown): HttpApiResult {
 }
 
 /**
+ * Lambda calls the handler as handler(event, context). The second argument is therefore the
+ * Lambda context in production, and only a test passes its own dependencies there. An object
+ * counts as injected dependencies only if it carries a repository; a context never does.
+ */
+function injectedDeps(second: unknown): Deps | undefined {
+  return typeof second === 'object' && second !== null && 'repo' in second ? (second as Deps) : undefined
+}
+
+/**
  * Single router Lambda. The JWT authorizer on the API rejects unsigned requests
  * before this runs, so every request here has a verified token.
  */
-export async function handler(event: HttpApiEvent, deps?: Deps): Promise<HttpApiResult> {
+export async function handler(event: HttpApiEvent, secondArgument?: Deps): Promise<HttpApiResult> {
+  const deps = injectedDeps(secondArgument)
   const { method, path } = event.requestContext.http
   if (method === 'GET' && path === '/health') {
     const body: HealthResponse = { ok: true }

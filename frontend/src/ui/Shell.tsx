@@ -14,7 +14,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { label: 'Home', icon: '/art/nav/home.png', path: '', names: ['home'], iw: 103 },
-  { label: 'My groups', icon: '/art/nav/groups.png', path: '/groups', names: ['groups', 'group', 'exclusions', 'dashboard', 'integrity'], iw: 102 },
+  { label: 'My groups', icon: '/art/nav/groups.png', path: '/groups', names: ['groups', 'group', 'exclusions', 'dashboard', 'integrity', 'reveal'], iw: 102 },
   { label: 'Start a group', icon: '/art/nav/start.png', path: '/create', names: ['create'], iw: 85 },
   { label: 'Join a group', icon: '/art/nav/join.png', path: '/join', names: ['join'], iw: 93 },
   { label: 'Playground', icon: '/art/nav/play.png', path: '/playground', names: ['playground'], iw: 90 },
@@ -97,7 +97,7 @@ export function Sidebar({ route, subs = [] }: { route: Route; subs?: SubItem[] }
                   <span className="sb-label">{item.label}</span>
                   {active && <span className="sb-spark" aria-hidden="true">✦</span>}
                 </button>
-                {item.label === 'My groups' && subs.length > 0 && (
+                {item.label === 'My groups' && active && subs.length > 0 && (
                   <div className="sb-sub">
                     {subs.map((sub) => {
                       const on = route.name === sub.name

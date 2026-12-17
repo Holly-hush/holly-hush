@@ -2,6 +2,7 @@ import type { GroupState } from '@holly-hush/shared'
 import { useEffect, useRef, useState } from 'react'
 import type { Api } from '../api/client.ts'
 import { apiMessage, ApiError } from '../api/errors.ts'
+import { ideaUrl, shopSearchUrl, suggestIdeas } from '../gifts.ts'
 import { formatBudget, formatExchangeDate, initialStep, revealBody, revealReducer, type RevealEvent, type RevealStep } from '../reveal.ts'
 import { KnitHem, LightString, SantaHat } from './DrawKit.tsx'
 import { RevealScene } from './RevealScene.tsx'
@@ -120,16 +121,59 @@ export function Reveal({
 
           <h3 className="rv-sub">Their wishlist</h3>
           {step.wishlist.length > 0 ? (
+            <>
             <ul className="rv-wishes">
-              {step.wishlist.map((item, i) => (
-                <li key={i} className="dw-chip">
-                  {item}
-                </li>
-              ))}
+              {step.wishlist.map((item, i) => {
+                const link = shopSearchUrl(item)
+                return (
+                  <li key={i} className="dw-chip rv-wish">
+                    <span>{item}</span>
+                    {link && (
+                      <a
+                        className="rv-shop"
+                        href={link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Search for ${item} on Amazon.in (opens in a new tab)`}
+                        title="Search on Amazon.in"
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                          <circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" strokeWidth="2.4" />
+                          <path d="M15 15 L21 21" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                        </svg>
+                      </a>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
+            {step.wishlist.some((item) => shopSearchUrl(item) !== null) && (
+              <p className="rv-shop-note">The magnifier opens an Amazon.in search for just that gift idea, in a new tab.</p>
+            )}
+            </>
           ) : (
             <p className="rv-empty">No wishlist yet. A thoughtful surprise works just as well.</p>
           )}
+
+          <h3 className="rv-sub rv-ideas-title">Santa's little ideas</h3>
+          <ul className="rv-ideas">
+            {suggestIdeas(step.wishlist, budgetInr).map((idea) => (
+              <li key={idea.id}>
+                <a
+                  className="rv-idea"
+                  href={ideaUrl(idea)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${idea.title}, about ${formatBudget(idea.priceInr)}. Search on Amazon.in (opens in a new tab)`}
+                >
+                  <span className="rv-idea-icon" aria-hidden="true">{idea.icon}</span>
+                  <span className="rv-idea-title">{idea.title}</span>
+                  <span className="rv-idea-price">about {formatBudget(idea.priceInr)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="rv-shop-note">Example ideas with made-up prices. Each one opens an Amazon.in search in a new tab.</p>
 
           {(budgetInr !== undefined || exchangeDate) && (
             <p className="rv-credits">

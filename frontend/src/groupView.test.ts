@@ -4,7 +4,7 @@ import { goneNotice, groupView, leaveWarning } from './groupView.ts'
 
 const status = (state: GroupState, role: Role) => ({
   state,
-  me: { memberId: 'm_1', role, hasWishlist: false, matchUpdated: false },
+  me: { memberId: 'm_1', role, hasWishlist: false, matchUpdated: false, ready: false },
 })
 
 describe('what the group page offers', () => {

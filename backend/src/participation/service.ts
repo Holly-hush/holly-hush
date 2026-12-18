@@ -1,6 +1,9 @@
 import {
   LIMITS,
   cryptoRandomInt,
+  pairsAreOpen,
+  readyCount,
+  revealWindow,
   type CreateGroupResponse,
   type CreateInviteResponse,
   type GroupStatus,
@@ -130,6 +133,9 @@ export async function getGroupStatus(deps: Deps, claims: Claims, groupId: string
   const group = await load(deps.repo, groupId)
   const me = requireMember(group, sub)
   const isHost = me.memberId === group.hostMemberId
+  const flags = group.members.map((m) => m.ready === true)
+  const now = clock(deps)
+  const window = revealWindow(group.exchangeDate, now)
   return {
     groupId: group.groupId,
     name: group.name,
@@ -148,6 +154,15 @@ export async function getGroupStatus(deps: Deps, claims: Claims, groupId: string
       role: isHost ? 'HOST' : 'MEMBER',
       hasWishlist: me.wishlist.length > 0,
       matchUpdated: me.matchUpdated,
+      ready: me.ready === true,
+    },
+    // Counts only: how many have ticked, never who.
+    reveal: {
+      opensOn: group.exchangeDate,
+      autoOpensOn: window.autoOpensOn,
+      dayReached: window.dayReached,
+      readyCount: readyCount(flags),
+      pairsOpen: pairsAreOpen({ state: group.state, ready: flags, exchangeDate: group.exchangeDate, now }),
     },
     ...(isHost ? { blocks: group.blocks.map((b) => ({ memberAId: b.memberAId, memberBId: b.memberBId })) } : {}),
   }

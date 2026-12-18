@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import type { Api } from '../api/client.ts'
 import { apiMessage, ApiError } from '../api/errors.ts'
 import { formatBudget, initialStep, revealBody, revealReducer, type RevealEvent, type RevealStep } from '../reveal.ts'
+import { dayView, type DayView } from '../finalReveal.ts'
 import { ideaUrl, shopSearchUrl, suggestIdeas, type GiftIdea } from '../gifts.ts'
 import { HollyBranch, HollyFlourish } from '../ui/Ornaments.tsx'
 import { useGroup } from '../useGroup.ts'
@@ -53,12 +54,14 @@ export function Reveal({
   onScene,
   onState,
   onBack,
+  onPairs,
 }: {
   api: Api
   groupId: string
   onScene?: (scene: RevealScene) => void
   onState?: (state: GroupState | null) => void
   onBack: () => void
+  onPairs?: () => void
 }) {
   const { status, error } = useGroup(api, groupId)
   useEffect(() => {
@@ -72,23 +75,27 @@ export function Reveal({
       </p>
     ) : null
   }
-  return <RevealBody api={api} groupId={groupId} groupState={status.state} budgetInr={status.budgetInr} onScene={onScene} onBack={onBack} />
+  return <RevealBody api={api} groupId={groupId} groupState={status.state} day={dayView(status)} budgetInr={status.budgetInr} onScene={onScene} onBack={onBack} onPairs={onPairs} />
 }
 
 function RevealBody({
   api,
   groupId,
   groupState,
+  day,
   budgetInr,
   onScene,
   onBack,
+  onPairs,
 }: {
   api: Api
   groupId: string
   groupState: GroupState
+  day: DayView
   budgetInr?: number
   onScene?: (scene: RevealScene) => void
   onBack: () => void
+  onPairs?: () => void
 }) {
   const [step, setStep] = useState<RevealStep>(() => initialStep(groupState))
   const [gifts, setGifts] = useState(false)
@@ -186,15 +193,17 @@ function RevealBody({
           Keep it secret. This page forgets the name as soon as you leave it.
         </p>
         <div className="rv-row">
-          <button type="button" className="rv-btn" onClick={() => {
-              setGifts(false)
-              setStep({ kind: 'ready', needsConfirm: false })
-            }}>
+          <button type="button" className="rv-btn" onClick={() => { setGifts(false); setStep({ kind: 'ready', needsConfirm: false }) }}>
             Hide my match
           </button>
           <button type="button" className="rv-pill small" onClick={() => setGifts(true)}>
             Find a gift
           </button>
+          {onPairs && groupState === 'LOCKED' && (
+            <button type="button" className="rv-pill small" onClick={onPairs}>
+              {day.kind === 'open' ? 'Everyone’s pairs' : 'Reveal day'}
+            </button>
+          )}
           <button type="button" className="rv-pill small" onClick={onBack}>
             Back to the group
           </button>

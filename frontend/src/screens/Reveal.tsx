@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import type { Api } from '../api/client.ts'
 import { apiMessage, ApiError } from '../api/errors.ts'
 import { initialStep, revealBody, revealReducer, type RevealEvent, type RevealStep } from '../reveal.ts'
+import { dayView, type DayView } from '../finalReveal.ts'
 import { useGroup } from '../useGroup.ts'
 
 /** Which picture sits beside the screen. */
@@ -51,12 +52,14 @@ export function Reveal({
   onScene,
   onState,
   onBack,
+  onPairs,
 }: {
   api: Api
   groupId: string
   onScene?: (scene: RevealScene) => void
   onState?: (state: GroupState | null) => void
   onBack: () => void
+  onPairs?: () => void
 }) {
   const { status, error } = useGroup(api, groupId)
   useEffect(() => {
@@ -70,21 +73,25 @@ export function Reveal({
       </p>
     ) : null
   }
-  return <RevealBody api={api} groupId={groupId} groupState={status.state} onScene={onScene} onBack={onBack} />
+  return <RevealBody api={api} groupId={groupId} groupState={status.state} day={dayView(status)} onScene={onScene} onBack={onBack} onPairs={onPairs} />
 }
 
 function RevealBody({
   api,
   groupId,
   groupState,
+  day,
   onScene,
   onBack,
+  onPairs,
 }: {
   api: Api
   groupId: string
   groupState: GroupState
+  day: DayView
   onScene?: (scene: RevealScene) => void
   onBack: () => void
+  onPairs?: () => void
 }) {
   const [step, setStep] = useState<RevealStep>(() => initialStep(groupState))
   const alive = useRef(true)
@@ -180,6 +187,11 @@ function RevealBody({
           <button type="button" className="rv-btn" onClick={() => setStep({ kind: 'ready', needsConfirm: false })}>
             Hide my match
           </button>
+          {onPairs && groupState === 'LOCKED' && (
+            <button type="button" className="rv-pill small" onClick={onPairs}>
+              {day.kind === 'open' ? 'Everyone’s pairs' : 'Reveal day'}
+            </button>
+          )}
           <button type="button" className="rv-pill small" onClick={onBack}>
             Back to the group
           </button>
@@ -245,3 +257,4 @@ function RevealBody({
     </div>
   )
 }
+

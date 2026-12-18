@@ -9,11 +9,14 @@ import { Home } from './screens/Home.tsx'
 import { Join } from './screens/Join.tsx'
 import { Landing } from './screens/Landing.tsx'
 import { MyGroups } from './screens/MyGroups.tsx'
+import { Dashboard } from './screens/Dashboard.tsx'
 import { Playground, type PlayScene } from './screens/Playground.tsx'
 import { Exclusions } from './screens/Exclusions.tsx'
 import { Reveal, type RevealScene } from './screens/Reveal.tsx'
+import { Integrity } from './screens/Integrity.tsx'
+import { Pairs } from './screens/Pairs.tsx'
 import { SignIn } from './screens/SignIn.tsx'
-import { forgetGroupId, rememberedGroupId } from './storage.ts'
+import { forgetGroupId, rememberGroupId, rememberedGroupId } from './storage.ts'
 import { Shell } from './ui/Shell.tsx'
 import { ART } from './ui/art.ts'
 import { Logo } from './ui/Logo.tsx'
@@ -51,13 +54,15 @@ function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' |
     case 'playground':
       return playScene === 'draw' ? { src: ART.drawScene, ratio: 0.9 } : { src: ART.playScene, ratio: 0.676, rock: true }
     case 'dashboard':
-      return { src: ART.hallTree, ratio: 0.774 }
+      return { src: ART.hallTree, ratio: 0.667 }
     case 'exclusions':
-      return { src: ART.snowmenLights, ratio: 0.728 }
+      return { src: ART.snowmenLights, ratio: 0.665 }
     case 'integrity':
       return { src: ART.balconyQuiet, ratio: 0.774 }
+    case 'pairs':
+      return { src: ART.clockSquare, ratio: 0.76, position: 'center 22%' }
     case 'reveal':
-      return revealScene === 'globe' ? { src: ART.globe, ratio: 0.806 } : revealScene === 'quiet' ? { src: ART.balconyQuiet, ratio: 0.774 } : { src: ART.balcony, ratio: 0.763 }
+      return revealScene === 'globe' ? { src: ART.globe, ratio: 0.806 } : revealScene === 'quiet' ? { src: ART.balconyQuiet, ratio: 0.774 } : { src: ART.balconyWrapped, ratio: 0.95, position: 'center top' }
     default:
       return { src: ART.sleighMoon, position: 'center 30%' }
   }
@@ -96,10 +101,13 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   let screen
   if (route.name === 'join') screen = <Join api={api} initialCode={route.code} onJoined={enter} />
   else if (route.name === 'create') screen = <Create api={api} onDone={enter} onMade={setGroupMade} />
-  else if (route.name === 'groups') screen = <MyGroups api={api} groupId={groupId} />
+  else if (route.name === 'groups') screen = <MyGroups api={api} groupId={groupId} onOpen={(id) => { rememberGroupId(id); enter(id) }} />
+  else if (route.name === 'dashboard' && groupId) screen = <Dashboard api={api} groupId={groupId} onState={setGroupState} onBack={() => navigate('/group')} />
   else if (route.name === 'playground') screen = <Playground onScene={setPlayScene} />
   else if (route.name === 'exclusions' && groupId) screen = <Exclusions api={api} groupId={groupId} onState={setGroupState} onHost={setGroupHost} onBack={() => navigate('/group')} />
-  else if (route.name === 'reveal' && groupId) screen = <Reveal api={api} groupId={groupId} onScene={setRevealScene} onState={setGroupState} onBack={() => navigate('/group')} />
+  else if (route.name === 'reveal' && groupId) screen = <Reveal api={api} groupId={groupId} onScene={setRevealScene} onState={setGroupState} onBack={() => navigate('/group')} onPairs={() => navigate('/pairs')} />
+  else if (route.name === 'integrity' && groupId) screen = <Integrity api={api} groupId={groupId} onState={setGroupState} onHost={setGroupHost} onBack={() => navigate('/group')} onReveal={() => navigate('/reveal')} />
+  else if (route.name === 'pairs' && groupId) screen = <Pairs api={api} groupId={groupId} onState={setGroupState} onBack={() => navigate('/group')} />
   else if (route.name === 'group' && groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} onState={setGroupState} onHost={setGroupHost} />
   else screen = <Home notice={notice} hasGroup={groupId !== null} />
 
@@ -132,7 +140,7 @@ function useDemo(): Api | null {
     if (!params.has('demo')) return
     const state = (params.get('demo') ?? '').toUpperCase()
     void import('./demo/demoApi.ts').then((m) =>
-      setApi(m.createDemoApi({ state: state === 'DRAWN' || state === 'LOCKED' ? state : 'OPEN', asHost: params.get('as') !== 'member', integrityFails: params.get('check') === 'fail' })),
+      setApi(m.createDemoApi({ state: state === 'DRAWN' || state === 'LOCKED' ? state : 'OPEN', asHost: params.get('as') !== 'member', integrityFails: params.get('check') === 'fail', revealDay: params.get('day') === '1', pairsOpen: params.get('open') === '1', people: Number(params.get('n')) || undefined })),
     )
   }, [])
   return api

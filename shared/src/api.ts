@@ -21,6 +21,22 @@ export interface GroupMe {
   hasWishlist: boolean
   /** True if a repair changed this person's recipient (private notice). */
   matchUpdated: boolean
+  /** Final reveal: has this person ticked "I am ready to reveal my pair"? */
+  ready: boolean
+}
+
+/** Final reveal, counts only. Never who else has ticked. See docs/contract.md, section 2a. */
+export interface RevealInfo {
+  /** The exchange date: ticking opens on this day (India time). */
+  opensOn: string
+  /** The first day the pairs open on their own, ticked or not. */
+  autoOpensOn: string
+  /** The server's date has reached `opensOn`. */
+  dayReached: boolean
+  /** How many members have ticked, out of `memberCount`. */
+  readyCount: number
+  /** The pairs board is open to the group: everyone ticked, or the wait is over. */
+  pairsOpen: boolean
 }
 
 export interface GroupStatus {
@@ -34,6 +50,7 @@ export interface GroupStatus {
   memberCount: number
   members: Member[]
   me: GroupMe
+  reveal: RevealInfo
   /** Host only. Omitted for everyone else. */
   blocks?: Block[]
 }
@@ -143,4 +160,41 @@ export interface RemoveMemberResponse {
   /** Present only when the group was DRAWN and a repair ran. */
   repair?: RepairCounts
   version: number
+}
+
+export interface SetReadyRequest {
+  ready: boolean
+}
+
+/** Counts only. */
+export interface SetReadyResponse {
+  ready: boolean
+  readyCount: number
+  memberCount: number
+  /** True when this tick was the last one, or the wait is over: the pairs board is open. */
+  pairsOpen: boolean
+  version: number
+}
+
+/** The whole group's pairs, first names only. The one response that holds the full list. */
+export interface PairsResponse {
+  pairs: { giverName: string; receiverName: string }[]
+}
+
+/** One row of "my groups". Only what the person already sees inside the group; no ids of people, no pairs. */
+export interface GroupListItem {
+  groupId: string
+  name: string
+  role: 'HOST' | 'MEMBER'
+  state: GroupState
+  exchangeDate: string
+  memberCount: number
+  /** The host's display name. */
+  hostName: string
+  /** False once the pairs have opened or the wait after the exchange day is over: history, not counted towards the limit. */
+  active: boolean
+}
+
+export interface ListGroupsResponse {
+  groups: GroupListItem[]
 }

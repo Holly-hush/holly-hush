@@ -128,6 +128,12 @@ describe('revealRecipient', () => {
       get: (id) => repo.get(id),
       removeMember: (id, req) => repo.removeMember(id, req),
       readRecipient: (id, m) => repo.readRecipient(id, m),
+      inspectDraw: (id, inspect) => repo.inspectDraw(id, inspect),
+      readPairs: (id, allow) => repo.readPairs(id, allow),
+      indexGroup: (s, g) => repo.indexGroup(s, g),
+      unindexGroup: (s, g) => repo.unindexGroup(s, g),
+      listIndexedGroupIds: (s) => repo.listIndexedGroupIds(s),
+      getMany: (ids) => repo.getMany(ids),
       commit: async (id, change: GroupChange): Promise<CommitResult> => {
         if (change.kind === 'FIRST_REVEAL' && !injected) {
           injected = true
@@ -152,6 +158,12 @@ describe('revealRecipient', () => {
       get: (id) => repo.get(id),
       removeMember: (id, req) => repo.removeMember(id, req),
       readRecipient: (id, m) => repo.readRecipient(id, m),
+      inspectDraw: (id, inspect) => repo.inspectDraw(id, inspect),
+      readPairs: (id, allow) => repo.readPairs(id, allow),
+      indexGroup: (s, g) => repo.indexGroup(s, g),
+      unindexGroup: (s, g) => repo.unindexGroup(s, g),
+      listIndexedGroupIds: (s) => repo.listIndexedGroupIds(s),
+      getMany: (ids) => repo.getMany(ids),
       commit: async (id, change) => {
         if (change.kind === 'FIRST_REVEAL') {
           tries++

@@ -6,6 +6,8 @@ import type {
   IntegrityResponse,
   JoinRequest,
   JoinResponse,
+  ListGroupsResponse,
+  PairsResponse,
   RemoveMemberRequest,
   RemoveMemberResponse,
   RevealRequest,
@@ -14,6 +16,8 @@ import type {
   RevealResponse,
   SetExclusionsRequest,
   SetExclusionsResponse,
+  SetReadyRequest,
+  SetReadyResponse,
   WishlistRequest,
   WishlistResponse,
 } from '@holly-hush/shared'
@@ -23,6 +27,8 @@ import { ApiError } from './errors.ts'
 import { drawPath, readBlockedIds, readDraw } from '../dashboard.ts'
 import { exclusionsPath, readExclusions } from '../exclusions.ts'
 import { integrityPath, readIntegrity } from '../integrity.ts'
+import { pairsPath, readPairs, readSetReady, readyPath } from '../finalReveal.ts'
+import { groupsPath, readListGroups } from '../myGroups.ts'
 import { readReveal, revealPath } from '../reveal.ts'
 
 /**
@@ -33,6 +39,8 @@ import { readReveal, revealPath } from '../reveal.ts'
 export interface Api {
   join(request: JoinRequest): Promise<JoinResponse>
   createGroup(request: CreateGroupRequest): Promise<CreateGroupResponse>
+  /** Every group the person hosts or was invited to. */
+  listGroups(): Promise<ListGroupsResponse>
   getGroup(groupId: string): Promise<GroupStatus>
   createInvite(groupId: string): Promise<CreateInviteResponse>
   getWishlist(groupId: string): Promise<WishlistResponse>
@@ -45,6 +53,10 @@ export interface Api {
   setExclusions(groupId: string, request: SetExclusionsRequest): Promise<SetExclusionsResponse>
   /** Draws the names (host only, state OPEN). The answer holds no pairings. */
   draw(groupId: string, request: DrawRequest): Promise<DrawResponse>
+  /** Final reveal: the caller's own "I am ready to reveal my pair" tick. The answer holds counts only. */
+  setReady(groupId: string, request: SetReadyRequest): Promise<SetReadyResponse>
+  /** Final reveal: everyone's pairs, first names only. Refused until the pairs are open. */
+  pairs(groupId: string): Promise<PairsResponse>
 }
 
 /** Gives the id token. With `renew` true it must fetch a fresh one (the old one was just refused). */
@@ -108,6 +120,11 @@ export function createApi(config: AppConfig): Api {
   return {
     join: (req) => call<JoinResponse>('POST', '/join', req),
     createGroup: (req) => call<CreateGroupResponse>('POST', '/groups', req),
+    listGroups: async () => {
+      const answer = readListGroups(await call<unknown>('GET', groupsPath))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
     getGroup: (id) => call<GroupStatus>('GET', group(id)),
     createInvite: (id) => call<CreateInviteResponse>('POST', `${group(id)}/invite`),
     getWishlist: (id) => call<WishlistResponse>('GET', `${group(id)}/me/wishlist`),
@@ -126,6 +143,16 @@ export function createApi(config: AppConfig): Api {
     },
     draw: async (groupId, req) => {
       const answer = readDraw(await call<unknown>('POST', drawPath(groupId), req))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
+    setReady: async (groupId, req) => {
+      const answer = readSetReady(await call<unknown>('PUT', readyPath(groupId), req))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
+    pairs: async (groupId) => {
+      const answer = readPairs(await call<unknown>('GET', pairsPath(groupId)))
       if (!answer) throw new ApiError(0, 'UNKNOWN')
       return answer
     },

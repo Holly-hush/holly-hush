@@ -6052,7 +6052,24 @@ button.float-back:hover:not(:disabled) .leaf {
 
 /* Subtle holly: small sprigs, as in the design */
 .orn-flourish {
-  width: calc(var(--uw) * 150);
+  width: calc(var(--uw) * 140);
+}
+.page button.hc .hc-title {
+  font-size: calc(var(--uw) * 33);
+}
+.page button.hc {
+  gap: calc(var(--uw) * 12);
+  padding-inline: calc(var(--uw) * 20);
+}
+/* Home: the whole moon shows, to the right of the cards */
+.art img[src$="home-sleigh.webp"] {
+  scale: 0.84;
+  translate: calc(var(--uw) * 70) 0;
+  transform-origin: 100% 40%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%), linear-gradient(180deg, transparent 0, #000 14%, #000 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 22%), linear-gradient(180deg, transparent 0, #000 14%, #000 88%, transparent 100%);
+  mask-composite: intersect;
 }
 .orn-branch {
   width: calc(var(--uw) * 62);
@@ -7735,7 +7752,8 @@ button.float-back:hover:not(:disabled) .leaf {
   left: 50%;
   top: 50%;
   width: max(100%, calc((100vh - var(--header-h)) * 0.6762));
-  transform: translate(-50%, -50%);
+  top: 40%;
+  transform: translate(-50%, -40%);
 }
 .art .art-frame img {
   position: absolute;
@@ -8156,3 +8174,171 @@ button.float-back:hover:not(:disabled) .leaf {
 .sb-sub::before { content: ''; position: absolute; left: calc(var(--u) * 44); top: calc(var(--u) * -12); bottom: calc(var(--u) * 14); width: 0; height: auto; border-left: 1.5px solid rgba(224, 168, 58, 0.55); border-bottom: 0; border-radius: 0; }
 .sb button.sb-item.small { position: relative; }
 .sb button.sb-item.small::before { content: ''; position: absolute; left: calc(var(--u) * -14); top: 50%; width: calc(var(--u) * 14); border-top: 1.5px solid rgba(224, 168, 58, 0.55); }
+
+.mg-badge.member { background: rgba(255, 255, 255, 0.08); color: #efe6d2; border-color: rgba(239, 230, 210, 0.45); }
+
+/* Several groups in the list: slimmer cards with a little air between them */
+.mg-card.compact { margin-top: calc(var(--u) * 14); padding-top: 0; padding-bottom: 0; }
+.mg-card.compact .mg-bauble { width: calc(var(--uw) * 130); }
+.mg-card.compact button.mg-open { height: calc(var(--u) * 46); font-size: calc(var(--u) * 26); }
+.mg-card.compact .mg-meta { margin: calc(var(--u) * 4) 0 calc(var(--u) * 10); }
+.mg-card.compact { margin-top: calc(var(--u) * 20); padding-top: calc(var(--u) * 12); padding-bottom: calc(var(--u) * 12); }
+.mg-card.compact + .mg-actions, .mg-card.compact ~ .mg-actions { margin-top: calc(var(--u) * 28); }
+
+/* Plain ornament pictures are small and square-ish: no soft mask, a little glow instead. */
+.mg-card.compact.finished { opacity: 0.78; }
+
+
+/* Home, on the new design: a headline, one wide card for the group you are in, and two smaller cards */
+.home-title {
+  margin: 0 0 calc(var(--uw) * 14);
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: calc(var(--uw) * 84);
+  line-height: 1.05;
+  white-space: nowrap;
+  color: #fbf3e2;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+}
+.home-sub {
+  margin: 0 0 calc(var(--uw) * 34);
+  font-size: calc(var(--uw) * 27);
+  color: #f1e8d4;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8);
+}
+.home-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--uw) * 20);
+  max-width: calc(var(--uw) * 836);
+}
+.hc {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--uw) * 18);
+  overflow: hidden;
+  text-align: left;
+  color: #fbf3e2;
+  background: linear-gradient(180deg, rgba(14, 26, 58, 0.9), rgba(6, 12, 30, 0.94));
+  border: 1px solid rgba(226, 182, 110, 0.9);
+  border-radius: calc(var(--uw) * 22);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  animation: wayIn 0.7s var(--ease) both;
+  transition: transform 0.3s var(--ease), border-color 0.3s, box-shadow 0.3s;
+}
+.hc.wide {
+  grid-column: 1 / -1;
+  min-height: calc(var(--uw) * 288);
+  padding: calc(var(--uw) * 30) calc(var(--uw) * 40);
+  justify-content: space-between;
+}
+.page button.hc {
+  min-height: calc(var(--uw) * 214);
+  padding: calc(var(--uw) * 20) calc(var(--uw) * 26);
+  justify-content: flex-start;
+  cursor: pointer;
+}
+.page button.hc::after {
+  display: none !important;
+}
+.page button.hc:hover:not(:disabled) {
+  transform: translateY(-3px);
+  border-color: rgba(240, 207, 126, 0.9);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45), 0 0 26px rgba(233, 196, 106, 0.2);
+}
+.hc-words {
+  display: grid;
+  gap: calc(var(--uw) * 8);
+  align-content: center;
+  flex: 1;
+  min-width: 0;
+}
+.hc-title {
+  font-family: var(--display);
+  font-size: calc(var(--uw) * 36);
+  font-weight: 500;
+  line-height: 1.1;
+}
+.hc.wide .hc-title {
+  font-size: calc(var(--uw) * 46);
+}
+.hc-text {
+  font-family: var(--display);
+  font-size: calc(var(--uw) * 22);
+  line-height: 1.3;
+  color: #efe5cf;
+}
+.hc-go {
+  justify-self: start;
+  margin-top: calc(var(--uw) * 22);
+  padding: calc(var(--uw) * 12) calc(var(--uw) * 44);
+  font-family: var(--display);
+  font-size: calc(var(--uw) * 29);
+  color: #fff7ea;
+  background: linear-gradient(180deg, #b8153f, #7d0b2b);
+  border: 1px solid rgba(255, 190, 170, 0.45);
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(120, 8, 40, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+}
+.hc-art {
+  flex: none;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+  transition: transform 0.5s var(--ease);
+}
+.hc:hover .hc-art {
+  transform: scale(1.05) rotate(-1.5deg);
+}
+.hc.wide .hc-art {
+  width: calc(var(--uw) * 430);
+  margin: calc(var(--uw) * -30) calc(var(--uw) * -40) calc(var(--uw) * -30) 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%), linear-gradient(180deg, #000 80%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 12%), linear-gradient(180deg, #000 80%, transparent 100%);
+  mask-composite: intersect;
+}
+.page button.hc .hc-art {
+  width: calc(var(--uw) * 150);
+}
+
+/* The snow globe is squarer than the old icon, so it is drawn a little smaller to stay clear of the sub-items */
+.sb-icon img[src$="nav/globe.png"] {
+  transform: scale(0.74);
+  transform-origin: 50% 28%;
+}
+
+/* The star on top of the arch: larger and brighter so it reads as the tree-top star */
+.sb-flake {
+  top: calc(var(--u) * -46);
+  width: calc(var(--u) * 58);
+  z-index: 3;
+  filter: drop-shadow(0 0 calc(var(--u) * 6) rgba(255, 226, 150, 0.95)) drop-shadow(0 0 calc(var(--u) * 16) rgba(255, 190, 90, 0.6)) brightness(1.25);
+}
+
+
+/* Host dashboard picture: soft top edge, so a short window never shows a hard line above the sky */
+.art .art-frame img[src$="dash-tree.webp"] {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 6%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 6%);
+}
+
+/* The page you are on stays red when the pointer rests on it. Before, the hover tint replaced the red, so a click left the item pale until the pointer moved away. */
+.sb button.sb-item {
+  transition: background-color 0.3s, transform 0.3s var(--ease);
+}
+.sb button.sb-item.on:hover:not(:disabled) {
+  background-color: transparent;
+  background-image: linear-gradient(180deg, #c41d3b 0%, #8d0f26 55%, #690a1c 100%), linear-gradient(160deg, #ffe7a3, #b8862c 50%, #ffe7a3);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: 0 6px 18px rgba(170, 16, 44, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transform: none;
+}
+
+/* Sidebar steps: a little more room, clear of the snow globe above them, and the whole sidebar still fits */
+.sb-sub { gap: calc(var(--u) * 10); padding-top: calc(var(--u) * 20); padding-bottom: calc(var(--u) * 10); }
+.sb button.sb-item.small, .sb button.sb-item.small.on { height: calc(var(--u) * 46); padding-right: calc(var(--u) * 14); gap: calc(var(--u) * 10); }
+.sb-sub::before { top: calc(var(--u) * 10); bottom: calc(var(--u) * 30); }

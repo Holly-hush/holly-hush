@@ -17,6 +17,8 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
   let blocks = [{ memberAId: 'm1', memberBId: 'm2' }, { memberAId: 'm0', memberBId: 'm3' }]
   let members = names.map((displayName, i) => ({ memberId: `m${i}`, displayName, hasWishlist: i !== 3 }))
   const meId = options.asHost ? 'm0' : 'm1'
+  // Groups made in this demo session, so "My groups" shows what was just created.
+  const made: { groupId: string; name: string; exchangeDate: string }[] = []
   // Final reveal, pretend: the other people tick one by one every few seconds once you have, so the count moves.
   let ready = options.pairsOpen === true
   let others = options.pairsOpen === true ? members.length - 1 : 1
@@ -42,7 +44,21 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
 
   return {
     join: () => delay({ groupId: 'demo', memberId: meId }),
-    createGroup: () => delay({ groupId: 'demo', state: 'OPEN' as const, version, ...invite }),
+    createGroup: (req) => {
+      made.push({ groupId: `demo-made-${made.length + 1}`, name: req.name, exchangeDate: req.exchangeDate })
+      return delay({ groupId: 'demo', state: 'OPEN' as const, version, ...invite })
+    },
+    // Like the real route: every group you host or were invited to. The demo has one real group and two stand-ins.
+    listGroups: () =>
+      delay({
+        groups: [
+          { groupId: 'demo', name: 'Christmas Crew', role: options.asHost ? ('HOST' as const) : ('MEMBER' as const), state, exchangeDate: '2026-12-25', memberCount: members.length, hostName: 'Mia', active: true },
+          { groupId: 'demo-office', name: 'Office Swap', role: 'MEMBER' as const, state: 'OPEN' as const, exchangeDate: '2026-12-20', memberCount: 8, hostName: 'Priya', active: true },
+          { groupId: 'demo-family', name: 'Family Gifts', role: 'HOST' as const, state: 'DRAWN' as const, exchangeDate: '2026-12-31', memberCount: 6, hostName: 'Mia', active: true },
+          { groupId: 'demo-old', name: 'Last Year', role: 'MEMBER' as const, state: 'LOCKED' as const, exchangeDate: '2025-12-25', memberCount: 5, hostName: 'Ravi', active: false },
+          ...made.map((m) => ({ groupId: m.groupId, name: m.name, role: 'HOST' as const, state: 'OPEN' as const, exchangeDate: m.exchangeDate, memberCount: 1, hostName: 'Mia', active: true })),
+        ].sort((a, b) => (a.exchangeDate < b.exchangeDate ? 1 : -1)),
+      }),
     getGroup: () => delay(status()),
     createInvite: () => delay(invite),
     getWishlist: () => delay({ items: [...wishlist] }),

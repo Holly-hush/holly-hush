@@ -16,7 +16,7 @@ import { Reveal, type RevealScene } from './screens/Reveal.tsx'
 import { Integrity } from './screens/Integrity.tsx'
 import { Pairs } from './screens/Pairs.tsx'
 import { SignIn } from './screens/SignIn.tsx'
-import { forgetGroupId, rememberedGroupId } from './storage.ts'
+import { forgetGroupId, rememberGroupId, rememberedGroupId } from './storage.ts'
 import { Shell } from './ui/Shell.tsx'
 import { ART } from './ui/art.ts'
 import { Logo } from './ui/Logo.tsx'
@@ -54,9 +54,9 @@ function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' |
     case 'playground':
       return playScene === 'draw' ? { src: ART.drawScene, ratio: 0.9 } : { src: ART.playScene, ratio: 0.676, rock: true }
     case 'dashboard':
-      return { src: ART.tree, position: '60% top', ratio: 0.62 }
+      return { src: ART.hallTree, ratio: 0.667 }
     case 'exclusions':
-      return { src: ART.snowmenLights, ratio: 0.728 }
+      return { src: ART.snowmenLights, ratio: 0.665 }
     case 'integrity':
       return { src: ART.balconyQuiet, ratio: 0.774 }
     case 'pairs':
@@ -101,7 +101,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   let screen
   if (route.name === 'join') screen = <Join api={api} initialCode={route.code} onJoined={enter} />
   else if (route.name === 'create') screen = <Create api={api} onDone={enter} onMade={setGroupMade} />
-  else if (route.name === 'groups') screen = <MyGroups api={api} groupId={groupId} />
+  else if (route.name === 'groups') screen = <MyGroups api={api} groupId={groupId} onOpen={(id) => { rememberGroupId(id); enter(id) }} />
   else if (route.name === 'dashboard' && groupId) screen = <Dashboard api={api} groupId={groupId} onState={setGroupState} onBack={() => navigate('/group')} />
   else if (route.name === 'playground') screen = <Playground onScene={setPlayScene} />
   else if (route.name === 'exclusions' && groupId) screen = <Exclusions api={api} groupId={groupId} onState={setGroupState} onHost={setGroupHost} onBack={() => navigate('/group')} />

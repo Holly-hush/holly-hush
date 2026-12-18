@@ -15,7 +15,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { label: 'Home', icon: '/art/nav/home.png', path: '', names: ['home'], iw: 103 },
-  { label: 'My groups', icon: '/art/nav/groups.png', path: '/groups', names: ['groups', 'group', 'exclusions', 'dashboard', 'integrity', 'reveal', 'pairs'], iw: 102 },
+  { label: 'My groups', icon: '/art/nav/globe.png', path: '/groups', names: ['groups', 'group', 'exclusions', 'dashboard', 'integrity', 'reveal', 'pairs'], iw: 102 },
   { label: 'Start a group', icon: '/art/nav/start.png', path: '/create', names: ['create'], iw: 85 },
   { label: 'Join a group', icon: '/art/nav/join.png', path: '/join', names: ['join'], iw: 93 },
   { label: 'Playground', icon: '/art/nav/play.png', path: '/playground', names: ['playground'], iw: 90 },
@@ -34,19 +34,19 @@ export function subItems(groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null, isHost:
   if (groupState === 'OPEN') {
     return isHost
       ? [
-          { label: 'Host dashboard', icon: '/art/nav/groups.png', path: '/dashboard', name: 'dashboard' },
-          { label: 'Pairs to avoid', icon: '/art/nav/join.png', path: '/exclusions', name: 'exclusions' },
+          { label: 'Host dashboard', icon: '/art/nav/tree.png', path: '/dashboard', name: 'dashboard' },
+          { label: 'Pairs to avoid', icon: '/art/nav/scarf.png', path: '/exclusions', name: 'exclusions' },
         ]
       : []
   }
   // Drawn or locked: everyone can reveal and check. The host keeps the dashboard, where a dropout can still be removed until someone has looked.
   const mine: SubItem[] = [
-    { label: 'Reveal my match', icon: '/art/nav/start.png', path: '/reveal', name: 'reveal' },
-    { label: 'Check the draw', icon: '/art/nav/join.png', path: '/integrity', name: 'integrity' },
+    { label: 'Reveal my match', icon: '/art/nav/gift.png', path: '/reveal', name: 'reveal' },
+    { label: 'Check the draw', icon: '/art/nav/book.png', path: '/integrity', name: 'integrity' },
     // The board is only readable once everyone has ticked (or the wait is over); the page explains it until then.
-    ...(groupState === 'LOCKED' ? [{ label: 'Reveal day', icon: '/art/nav/groups.png', path: '/pairs', name: 'pairs' as const }] : []),
+    ...(groupState === 'LOCKED' ? [{ label: 'Reveal day', icon: '/art/nav/fox.png', path: '/pairs', name: 'pairs' as const }] : []),
   ]
-  return isHost ? [{ label: 'Host dashboard', icon: '/art/nav/groups.png', path: '/dashboard', name: 'dashboard' }, ...mine] : mine
+  return isHost ? [{ label: 'Host dashboard', icon: '/art/nav/tree.png', path: '/dashboard', name: 'dashboard' }, ...mine] : mine
 }
 
 /** A string of warm lights along the top of the arch, sagging between bulbs. They twinkle in turn. */
@@ -145,7 +145,7 @@ const HORSE = { bg: '/art/play-scene-bg.webp', fg: '/art/play-horse.webp', aspec
 
 export function Art({ src, position = 'center', ratio, fx, rock = false }: { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean }) {
   // With a ratio, the box takes the picture's own shape (width over height), so a tall picture is not zoomed in.
-  const style = ratio ? { width: `min(68vw, calc((100vh - var(--header-h)) * ${ratio} * 1.16))` } : undefined
+  const style = ratio ? { width: `min(68vw, max(36vw, calc((100vh - var(--header-h)) * ${ratio} * 1.16)))` } : undefined
   const scene = SCENES[src]
   if (scene) {
     const aspect = scene.w / scene.h

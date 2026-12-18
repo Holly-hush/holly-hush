@@ -244,7 +244,7 @@ export function Shell({
     <div className="shell-app scene-shell">
       <TopBar onSignOut={onSignOut} />
       {route.name === 'home' && <Snowfall />}
-      <Sidebar route={route} subs={subItems(groupState, isHost || route.name === 'dashboard' || route.name === 'exclusions')} />
+      <Sidebar route={route} subs={route.name === 'groups' ? [] : subItems(groupState, isHost || route.name === 'dashboard' || route.name === 'exclusions')} />
       <div className="stage">
         <Art src={art} position={artPosition} ratio={artRatio} fx={artFx} rock={artRock} />
         <main key={route.name} className="page">

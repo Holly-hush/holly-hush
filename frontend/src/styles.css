@@ -7638,7 +7638,8 @@ button.float-back:hover:not(:disabled) .leaf {
   left: 50%;
   top: 50%;
   width: max(100%, calc((100vh - var(--header-h)) * 0.6762));
-  transform: translate(-50%, -50%);
+  top: 40%;
+  transform: translate(-50%, -40%);
 }
 .art .art-frame img {
   position: absolute;

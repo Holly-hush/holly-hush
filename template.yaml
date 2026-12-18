@@ -163,6 +163,12 @@ Resources:
             ApiId: !Ref Api
             Path: /groups/{groupId}/reveal
             Method: POST
+        Integrity:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /groups/{groupId}/integrity
+            Method: GET
         RemoveMember:
           Type: HttpApi
           Properties:

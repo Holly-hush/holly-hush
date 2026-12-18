@@ -13,6 +13,7 @@ import { Dashboard } from './screens/Dashboard.tsx'
 import { Playground, type PlayScene } from './screens/Playground.tsx'
 import { Exclusions } from './screens/Exclusions.tsx'
 import { Reveal, type RevealScene } from './screens/Reveal.tsx'
+import { Integrity } from './screens/Integrity.tsx'
 import { SignIn } from './screens/SignIn.tsx'
 import { forgetGroupId, rememberedGroupId } from './storage.ts'
 import { Shell } from './ui/Shell.tsx'
@@ -102,6 +103,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   else if (route.name === 'playground') screen = <Playground onScene={setPlayScene} />
   else if (route.name === 'exclusions' && groupId) screen = <Exclusions api={api} groupId={groupId} onState={setGroupState} onHost={setGroupHost} onBack={() => navigate('/group')} />
   else if (route.name === 'reveal' && groupId) screen = <Reveal api={api} groupId={groupId} onScene={setRevealScene} onState={setGroupState} onBack={() => navigate('/group')} />
+  else if (route.name === 'integrity' && groupId) screen = <Integrity api={api} groupId={groupId} onState={setGroupState} onHost={setGroupHost} onBack={() => navigate('/group')} onReveal={() => navigate('/reveal')} />
   else if (route.name === 'group' && groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} onState={setGroupState} onHost={setGroupHost} />
   else screen = <Home notice={notice} hasGroup={groupId !== null} />
 

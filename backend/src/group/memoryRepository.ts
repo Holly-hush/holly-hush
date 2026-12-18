@@ -1,6 +1,7 @@
 import type { Assignment } from '@holly-hush/shared'
 import type {
   CommitResult,
+  DrawView,
   GroupChange,
   GroupCore,
   GroupRepository,
@@ -168,6 +169,18 @@ export class InMemoryGroupRepository implements GroupRepository {
     const recipient = row.core.members.find((m) => m.memberId === recipientId)
     if (!recipient) return null
     return { receiverName: recipient.displayName, wishlist: [...recipient.wishlist] }
+  }
+
+  async inspectDraw<T>(groupId: string, inspect: (view: DrawView) => T): Promise<T | null> {
+    await Promise.resolve()
+    const row = this.rows.get(groupId)
+    if (!row || !row.assignment) return null
+    return inspect({
+      state: row.core.state,
+      members: row.core.members.map((m) => m.memberId),
+      blocked: row.core.blocks.map((b) => [b.memberAId, b.memberBId] as const),
+      assignment: new Map(row.assignment),
+    })
   }
 
   // ---- Test helpers. Not part of GroupRepository; production code cannot reach them. ----

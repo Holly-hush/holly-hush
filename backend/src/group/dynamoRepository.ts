@@ -3,6 +3,7 @@ import { GetCommand, PutCommand, TransactWriteCommand, UpdateCommand } from '@aw
 import type { GroupState } from '@holly-hush/shared'
 import type {
   CommitResult,
+  DrawView,
   GroupChange,
   GroupCore,
   GroupRepository,
@@ -381,6 +382,34 @@ export class DynamoGroupRepository implements GroupRepository {
     return counts
       ? { ok: true, version: request.expectedVersion + 1, repair: counts }
       : { ok: true, version: request.expectedVersion + 1 }
+  }
+
+  async inspectDraw<T>(groupId: string, inspect: (view: DrawView) => T): Promise<T | null> {
+    // ONE read, so the roster, the blocks and the assignment agree. The map is handed to `inspect` and never returned.
+    const read = (await this.client.send(
+      new GetCommand({
+        TableName: this.tableName,
+        Key: { pk: pkOf(groupId) },
+        ConsistentRead: true,
+        ProjectionExpression: '#state, blocks, assignment, members',
+        ExpressionAttributeNames: { '#state': 'state' },
+      }),
+    )) as {
+      Item?: {
+        state: GroupState
+        blocks: { memberAId: string; memberBId: string }[]
+        assignment?: Record<string, string>
+        members: Record<string, unknown>
+      }
+    }
+    const item = read.Item
+    if (!item || !item.assignment) return null
+    return inspect({
+      state: item.state,
+      members: Object.keys(item.members),
+      blocked: item.blocks.map((b) => [b.memberAId, b.memberBId] as const),
+      assignment: new Map(Object.entries(item.assignment)),
+    })
   }
 
   async readRecipient(groupId: string, memberId: string): Promise<RevealedRecipient | null> {

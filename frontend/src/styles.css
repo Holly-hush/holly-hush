@@ -7436,24 +7436,29 @@ button.float-back:hover:not(:disabled) .leaf {
   gap: calc(var(--u) * 8);
   margin: calc(var(--u) * 16) 0 calc(var(--u) * 6);
 }
-.td-stressbtn {
+.td .td-stressbtn {
+  position: relative;
   min-height: 0;
-  height: calc(var(--u) * 50);
-  padding: 0 calc(var(--u) * 34);
+  height: calc(var(--u) * 54);
+  padding: 0 calc(var(--u) * 40);
   font-family: var(--display);
   font-style: italic;
-  font-size: calc(var(--u) * 28);
-  font-weight: 500;
-  color: #fbf3e2;
+  font-size: calc(var(--u) * 30);
+  font-weight: 600;
+  color: #fff1e0;
   background: linear-gradient(180deg, #c4162f, #7b0d1f);
   border: max(1px, calc(var(--u) * 2)) solid rgba(240, 206, 140, 0.9);
   border-radius: 999px;
-  box-shadow: none;
+  box-shadow: 0 0 calc(var(--u) * 18) rgba(233, 196, 106, 0.22);
 }
-.td-stressbtn:disabled {
+.td .td-stressbtn:hover:not(:disabled) {
+  box-shadow: 0 0 calc(var(--u) * 26) rgba(233, 196, 106, 0.5);
+}
+.td .td-stressbtn:disabled {
   background: rgba(90, 94, 104, 0.6);
   border-color: rgba(150, 154, 166, 0.7);
   color: #b9bcc6;
+  box-shadow: none;
   opacity: 1;
 }
 .td-stresshelp {
@@ -7464,17 +7469,28 @@ button.float-back:hover:not(:disabled) .leaf {
   color: #efe3c8;
 }
 .td-stressreport {
-  margin: calc(var(--u) * 12) 0 0;
-  padding: calc(var(--u) * 14) calc(var(--u) * 22);
-  background: rgba(8, 16, 38, 0.7);
+  position: relative;
+  margin: calc(var(--u) * 14) 0 0;
+  padding: calc(var(--u) * 18) calc(var(--u) * 26) calc(var(--u) * 14);
+  background: rgba(8, 16, 38, 0.78);
   border: max(1px, calc(var(--u) * 1.5)) solid rgba(240, 206, 140, 0.5);
   border-radius: calc(var(--u) * 14);
+  animation: td-stress-in 0.5s ease both;
+}
+.td-stressreport::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--u) * 30) auto;
+  height: max(1px, calc(var(--u) * 2));
+  background: var(--gold-line);
 }
 .td-stressreport h3 {
   margin: 0;
   font-family: var(--display);
-  font-size: calc(var(--u) * 30);
-  color: #fbf3e2;
+  font-style: italic;
+  font-size: calc(var(--u) * 34);
+  font-weight: 500;
+  color: var(--gold);
 }
 .td-stresssum,
 .td-stressstop {
@@ -7483,22 +7499,34 @@ button.float-back:hover:not(:disabled) .leaf {
   font-size: calc(var(--u) * 24);
   color: #fbf0de;
 }
+.td-stressstop {
+  font-family: var(--display);
+  font-style: italic;
+  color: #efe3c8;
+}
 .td-stresssteps {
   display: grid;
-  gap: calc(var(--u) * 4);
-  margin: calc(var(--u) * 10) 0 0;
-  padding: 0;
+  gap: calc(var(--u) * 6);
+  margin: calc(var(--u) * 12) 0 calc(var(--u) * 6);
+  padding: 0 calc(var(--u) * 6) 0 0;
   list-style: none;
   max-height: calc(var(--u) * 260);
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-soft) transparent;
 }
 .td-stresssteps li {
   display: flex;
   align-items: baseline;
-  gap: calc(var(--u) * 12);
+  gap: calc(var(--u) * 14);
+  padding: calc(var(--u) * 4) calc(var(--u) * 14);
   font-family: var(--body);
   font-size: calc(var(--u) * 24);
   color: #fbf3e2;
+  background: rgba(240, 206, 140, 0.06);
+  border-radius: calc(var(--u) * 10);
+  animation: td-stress-row 0.45s ease both;
+  animation-delay: calc(var(--i, 0) * 0.28s);
 }
 .td-stresssteps li > span:first-child {
   color: #8be8a8;
@@ -7512,4 +7540,22 @@ button.float-back:hover:not(:disabled) .leaf {
 .td-stepcount {
   color: #efe3c8;
   white-space: nowrap;
+}
+@keyframes td-stress-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 10));
+  }
+}
+@keyframes td-stress-row {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--u) * -14));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .td-stressreport,
+  .td-stresssteps li {
+    animation: none;
+  }
 }

@@ -80,14 +80,14 @@ function Lights() {
 }
 
 /** The side panel from the design: the arch of pages with lights and a snowflake on top. */
-export function Sidebar({ route, subs = [] }: { route: Route; subs?: SubItem[] }) {
+export function Sidebar({ route, subs = [], guest = false }: { route: Route; subs?: SubItem[]; guest?: boolean }) {
   return (
     <aside className="sb">
       <nav className="sb-arch" aria-label="Main">
         <img className="sb-flake" src="/art/nav/flake.png" alt="" />
         <Lights />
         <ul>
-          {NAV.map((item) => {
+          {(guest ? NAV.filter((item) => item.names.includes('playground')) : NAV).map((item) => {
             const active = item.names.includes(route.name)
             return (
               <li key={item.label}>
@@ -203,14 +203,14 @@ export function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
 }
 
 /** The header on every signed-in page, as in the design: the logo, Sign out, and a gold line underneath. */
-export function TopBar({ onSignOut }: { onSignOut: () => void }) {
+export function TopBar({ onSignOut, guest = false }: { onSignOut: () => void; guest?: boolean }) {
   return (
     <header className="hh-top">
       <button type="button" className="hh-logo" onClick={() => navigate('')} aria-label="Holly Hush, home">
         <img src="/art/logo.png" alt="" />
       </button>
-      <button type="button" className="hh-signout" onClick={onSignOut}>
-        Sign out
+      <button type="button" className="hh-signout" onClick={guest ? () => navigate('/signin') : onSignOut}>
+        {guest ? 'Sign in' : 'Sign out'}
       </button>
     </header>
   )
@@ -226,6 +226,7 @@ export function Shell({
   artRock = false,
   groupState = null,
   isHost = false,
+  guest = false,
   onSignOut,
   children,
 }: {
@@ -237,14 +238,16 @@ export function Shell({
   artRock?: boolean
   groupState?: 'OPEN' | 'DRAWN' | 'LOCKED' | null
   isHost?: boolean
+  /** A visitor who is not signed in: only the Playground is offered, and the button says Sign in. */
+  guest?: boolean
   onSignOut: () => void
   children: ReactNode
 }) {
   return (
     <div className="shell-app scene-shell">
-      <TopBar onSignOut={onSignOut} />
+      <TopBar onSignOut={onSignOut} guest={guest} />
       {route.name === 'home' && <Snowfall />}
-      <Sidebar route={route} subs={subItems(groupState, isHost || route.name === 'dashboard' || route.name === 'exclusions')} />
+      <Sidebar route={route} guest={guest} subs={guest ? [] : subItems(groupState, isHost || route.name === 'dashboard' || route.name === 'exclusions')} />
       <div className="stage">
         <Art src={art} position={artPosition} ratio={artRatio} fx={artFx} rock={artRock} />
         <main key={route.name} className="page">

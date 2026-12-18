@@ -1,5 +1,5 @@
 import { LIMITS } from '@holly-hush/shared'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { choices, describeProblem, labelsFor, nameOf, pairKey } from '../exclusions.ts'
 import {
@@ -250,8 +250,8 @@ export function TryDraw({ onBack }: { onBack: () => void }) {
               </p>
               {report.steps.length > 0 && (
                 <ol className="td-stresssteps" aria-label="Each drop-out">
-                  {report.steps.map((step) => (
-                    <li key={`${step.remaining}-${step.name}`} className={step.checksPass ? 'ok' : 'bad'}>
+                  {report.steps.map((step, i) => (
+                    <li key={`${step.remaining}-${step.name}`} className={step.checksPass ? 'ok' : 'bad'} style={{ '--i': i } as CSSProperties}>
                       <span aria-hidden="true">{step.checksPass ? '✓' : '✕'}</span>
                       <span className="td-stepname">{step.name} left</span>
                       <span className="td-stepcount">

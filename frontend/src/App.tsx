@@ -111,6 +111,18 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   )
 }
 
+/** The Playground needs no account: a visitor who is not signed in sees it with only that page offered and a Sign in button. */
+function GuestPlayground() {
+  const route = useRoute()
+  const [playScene, setPlayScene] = useState<PlayScene>('room')
+  const art = artFor(route, false, null, 'wrapped', playScene)
+  return (
+    <Shell guest route={route} art={art.src} artPosition={art.position} artRatio={art.ratio} artFx={art.fx} artRock={art.rock} onSignOut={() => navigate('/signin')}>
+      <Playground onScene={setPlayScene} />
+    </Shell>
+  )
+}
+
 /** Development only: `?demo` shows the signed-in screens with made-up data, so a design can be reviewed without a login. */
 function useDemo(): Api | null {
   const [api, setApi] = useState<Api | null>(null)
@@ -152,6 +164,7 @@ function App() {
   else if (!config) screen = <Misconfigured missing={'missing' in setup ? setup.missing : []} />
   else if (restoring) screen = <div className="public"><div className="auth" style={{ gridTemplateColumns: '1fr' }}><p className="lead center">One moment…</p></div></div>
   else if (signedIn && api) screen = <Signed api={api} onSignOut={() => session.end()} />
+  else if (route.name === 'playground') screen = <GuestPlayground />
   else if (invitedByLink || route.name === 'signin') screen = <SignIn config={config} invited={invitedByLink} />
   else screen = <Landing />
 

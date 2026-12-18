@@ -8178,5 +8178,7 @@ button.float-back:hover:not(:disabled) .leaf {
   border-radius: 1.5cqw;
 }
 
-.paper .code-note { margin: 1.2cqw 0 0.6cqw; font-size: 3.8cqw; }
+.paper .code-note { margin: 3.2cqw 0 2.4cqw; font-size: 3.4cqw; white-space: nowrap; }
 .paper .code-boxes input { height: 10cqw; }
+
+.paper .code-field { margin-bottom: 2.3cqw; }

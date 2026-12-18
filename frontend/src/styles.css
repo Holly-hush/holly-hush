@@ -5583,3 +5583,8 @@ button.float-back:hover:not(:disabled) .leaf {
 .mg-card.compact .mg-meta { margin: calc(var(--u) * 4) 0 calc(var(--u) * 10); }
 .mg-card.compact { margin-top: calc(var(--u) * 20); padding-top: calc(var(--u) * 12); padding-bottom: calc(var(--u) * 12); }
 .mg-card.compact + .mg-actions, .mg-card.compact ~ .mg-actions { margin-top: calc(var(--u) * 28); }
+
+/* Plain ornament pictures are small and square-ish: no soft mask, a little glow instead. */
+.mg-bauble.plain { -webkit-mask-image: none; mask-image: none; filter: drop-shadow(0 0 calc(var(--u) * 10) rgba(255, 190, 110, 0.35)); }
+.mg-card.compact.finished { opacity: 0.78; }
+.mg-card.compact .mg-bauble.plain { width: calc(var(--uw) * 130); box-sizing: border-box; padding: 0 calc(var(--uw) * 14); object-fit: contain; }

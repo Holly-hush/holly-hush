@@ -27,11 +27,12 @@ export function readListGroups(json: unknown): ListGroupsResponse | null {
       g['memberCount'] < 1 ||
       g['memberCount'] > LIMITS.members.max ||
       typeof g['hostName'] !== 'string' ||
-      g['hostName'].length > LIMITS.displayNameLength.max
+      g['hostName'].length > LIMITS.displayNameLength.max ||
+      typeof g['active'] !== 'boolean'
     ) {
       return null
     }
-    clean.push({ groupId: g['groupId'], name: g['name'], role: g['role'], state, exchangeDate: g['exchangeDate'], memberCount: g['memberCount'], hostName: g['hostName'] })
+    clean.push({ groupId: g['groupId'], name: g['name'], role: g['role'], state, exchangeDate: g['exchangeDate'], memberCount: g['memberCount'], hostName: g['hostName'], active: g['active'] })
   }
   return { groups: clean }
 }

@@ -1,4 +1,4 @@
-import type { GroupListItem } from '@holly-hush/shared'
+import { LIMITS, type GroupListItem } from '@holly-hush/shared'
 import { useEffect, useState } from 'react'
 import type { Api } from '../api/client.ts'
 import { apiMessage, ApiError } from '../api/errors.ts'
@@ -57,15 +57,20 @@ function GroupCard({ api, groupId }: { api: Api; groupId: string }) {
   )
 }
 
-function ListCard({ group, onOpen }: { group: GroupListItem; onOpen: (id: string) => void }) {
+/** Five ornaments, so the groups in a list do not all look alike. Taken in order from the top of the list. */
+const ORNAMENTS = ['/art/mg-bauble.webp', '/art/baubles/red.png', '/art/baubles/green.png', '/art/baubles/gold.png', '/art/baubles/cream.png'] as const
+
+function ListCard({ group, onOpen, index }: { group: GroupListItem; onOpen: (id: string) => void; index: number }) {
+  const ornament = ORNAMENTS[index % ORNAMENTS.length] as string
   return (
-    <section className="mg-card compact">
-      <img className="mg-bauble" src="/art/mg-bauble.webp" alt="" />
+    <section className={group.active ? 'mg-card compact' : 'mg-card compact finished'}>
+      <img className={ornament.endsWith('.png') ? 'mg-bauble plain' : 'mg-bauble'} src={ornament} alt="" />
       <div className="mg-body">
         <h2 className="mg-name">
           {group.name}
           <span className={`mg-badge ${group.state.toLowerCase()}`}>{BADGE[group.state]}</span>
           <span className={group.role === 'HOST' ? 'mg-badge host' : 'mg-badge member'}>{group.role === 'HOST' ? 'Host' : 'Invited'}</span>
+          {!group.active && <span className="mg-badge member">Finished</span>}
         </h2>
         <p className="mg-meta">
           <span>
@@ -125,8 +130,13 @@ export function MyGroups({ api, groupId, onOpen }: { api: Api; groupId: string |
           {groupId && <GroupCard api={api} groupId={groupId} />}
         </>
       )}
-      {groups?.map((g) => (
-        <ListCard key={g.groupId} group={g} onOpen={onOpen} />
+      {groups !== null && groups.length > 0 && (
+        <p className="mg-note">
+          {groups.filter((g) => g.active).length} of {LIMITS.activeGroupsMax} active groups
+        </p>
+      )}
+      {groups?.map((g, i) => (
+        <ListCard key={g.groupId} group={g} onOpen={onOpen} index={i} />
       ))}
       {remembered && groupId && <GroupCard api={api} groupId={groupId} />}
       {none ? (

@@ -3,10 +3,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { apiMessage, ApiError } from '../api/errors.ts'
 import type { Api } from '../api/client.ts'
 import { formatInviteInput, isCompleteInvite } from '../invite.ts'
-import { clearInviteFromAddress } from '../router.ts'
+import { clearInviteFromAddress, navigate } from '../router.ts'
 import { rememberGroupId } from '../storage.ts'
-import { KnitHem, LightString, SantaHat } from './DrawKit.tsx'
-import './draw-kit.css'
 
 /** Join a group with an invite code. A link with the code in it fills the box in. */
 export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: string; onJoined: (groupId: string) => void }) {
@@ -41,42 +39,42 @@ export function Join({ api, initialCode, onJoined }: { api: Api; initialCode: st
   }
 
   return (
-    <section className="dw-card shell">
-      <LightString />
-      <SantaHat className="dw-hat hat-corner" />
-      <h2>{typeCode ? 'Join a group' : "You are invited"}</h2>
-      {!typeCode && <p>Pick the name the others will see, then join. You came here with an invite link.</p>}
-      <form onSubmit={submit} noValidate>
-        {typeCode && (
-        <label>
-          Invite code
+    <div className="sg">
+      <h1 className="sg-title">{typeCode ? 'Join a group' : 'You are invited'}</h1>
+      <form className="sg-form" onSubmit={submit} noValidate>
+        <label className="sg-field sg-wide sg-first">
+          <span>Invite code</span>
           <input
             value={code}
             onChange={(e) => setCode(formatInviteInput(e.target.value))}
+            readOnly={!typeCode}
             placeholder="XXXX-XXXX-XXXX"
             autoCapitalize="characters"
             autoComplete="off"
             spellCheck={false}
             required
           />
-          <small>Ask the host for the invite link or code (12 letters and numbers).</small>
         </label>
-        )}
-        <label>
-          Your name
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={LIMITS.displayNameLength.max} autoComplete="given-name" required />
-          <small>This is the name the other people in the group will see. It is not the group's name.</small>
+        <label className="sg-field sg-wide sg-gap">
+          <span>Your name</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={LIMITS.displayNameLength.max} autoComplete="given-name" autoFocus={!typeCode} required />
         </label>
-        {error && (
-          <p className="message error" role="alert">
-            {error}
+        <p className="sg-help">Others will see this name.</p>
+        {(error || busy) && (
+          <p className={error ? 'message error sg-error' : 'message sg-error'} role={error ? 'alert' : 'status'}>
+            {error ?? 'Joining…'}
           </p>
         )}
-        <button type="submit" disabled={busy}>
-          {busy ? 'Joining…' : 'Join group'}
-        </button>
+        <div className="sg-rule" aria-hidden="true" />
+        <div className="sg-actions">
+          <button type="submit" className="sg-cta" disabled={busy}>
+            {busy ? 'Joining…' : 'Join group'}
+          </button>
+          <button type="button" className="sg-join" onClick={() => navigate('/create')}>
+            Start a group instead
+          </button>
+        </div>
       </form>
-      <KnitHem />
-    </section>
+    </div>
   )
 }

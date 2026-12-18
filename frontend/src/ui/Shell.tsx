@@ -209,7 +209,7 @@ export function TopBar({ onSignOut }: { onSignOut: () => void }) {
   return (
     <header className="hh-top">
       <button type="button" className="hh-logo" onClick={() => navigate('')} aria-label="Holly Hush, home">
-        <img src="/art/logo-start.png" alt="" />
+        <img src="/art/logo.png" alt="" />
       </button>
       <button type="button" className="hh-signout" onClick={onSignOut}>
         Sign out

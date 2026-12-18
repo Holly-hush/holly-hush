@@ -63,7 +63,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   const route = useRoute()
   const [groupId, setGroupId] = useState<string | null>(() => (demo ? 'demo' : rememberedGroupId()))
   const [notice, setNotice] = useState<string | null>(null)
-  const [groupMade] = useState(false)
+  const [groupMade, setGroupMade] = useState(false)
   const [groupState, setGroupState] = useState<'OPEN' | 'DRAWN' | 'LOCKED' | null>(null)
   const [groupHost, setGroupHost] = useState(false)
 
@@ -89,7 +89,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
 
   let screen
   if (route.name === 'join') screen = <Join api={api} initialCode={route.code} onJoined={enter} />
-  else if (route.name === 'create') screen = <Create api={api} onDone={enter} />
+  else if (route.name === 'create') screen = <Create api={api} onDone={enter} onMade={setGroupMade} />
   else if (route.name === 'group' && groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} />
   else screen = <Home notice={notice} />
 

@@ -21,28 +21,38 @@ const NAV: NavItem[] = [
   { label: 'Playground', icon: '/art/nav/play.png', path: '/playground', names: ['playground'], iw: 90 },
 ]
 
-interface SubItem {
+export interface SubItem {
   label: string
   icon: string
   path: string
   name: Route['name']
+  /** Set while the step is not open yet: when it unlocks. */
+  wait?: string
 }
 
-/** The small pages that belong to the group you are in. The group page itself is the host's board too, so it has no entry of its own. */
-export function subItems(groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null, isHost: boolean): SubItem[] {
+type GroupState = 'OPEN' | 'DRAWN' | 'LOCKED'
+
+/**
+ * The steps of a group, in the order they are needed. A step that is not open yet is still listed, with when it unlocks, so people can see
+ * what comes next. The group page itself is the host's board too, so it has no entry of its own.
+ */
+export function subSteps(groupState: GroupState | null, isHost: boolean): SubItem[] {
   if (groupState === null) return []
-  if (groupState === 'OPEN') {
-    return isHost
-      ? [{ label: 'Pairs to avoid', icon: '/art/nav/scarf.png', path: '/exclusions', name: 'exclusions' }]
-      : []
-  }
-  // Drawn or locked: everyone can reveal and check.
+  const drawn = groupState !== 'OPEN'
   return [
-    { label: 'Reveal my match', icon: '/art/nav/gift.png', path: '/reveal', name: 'reveal' },
-    { label: 'Check the draw', icon: '/art/nav/book.png', path: '/integrity', name: 'integrity' },
-    // The board is only readable once everyone has ticked (or the wait is over); the page explains it until then.
-    ...(groupState === 'LOCKED' ? [{ label: 'Reveal day', icon: '/art/nav/fox.png', path: '/pairs', name: 'pairs' as const }] : []),
+    // Before the draw, and only for the host.
+    ...(isHost && groupState === 'OPEN' ? [{ label: 'Pairs to avoid', icon: '/art/nav/scarf.png', path: '/exclusions', name: 'exclusions' as const }] : []),
+    // After the draw, everyone can reveal and check.
+    { label: 'Reveal my match', icon: '/art/nav/gift.png', path: '/reveal', name: 'reveal' as const, ...(drawn ? {} : { wait: 'After the draw' }) },
+    { label: 'Check the draw', icon: '/art/nav/book.png', path: '/integrity', name: 'integrity' as const, ...(drawn ? {} : { wait: 'After the draw' }) },
+    // The board is readable once everyone has ticked (or the wait is over); the page explains it until then.
+    { label: 'Reveal day', icon: '/art/nav/fox.png', path: '/pairs', name: 'pairs' as const, ...(groupState === 'LOCKED' ? {} : { wait: 'After the first reveal' }) },
   ]
+}
+
+/** The steps that are open now. */
+export function subItems(groupState: GroupState | null, isHost: boolean): SubItem[] {
+  return subSteps(groupState, isHost).filter((s) => s.wait === undefined)
 }
 
 /** A string of warm lights along the top of the arch, sagging between bulbs. They twinkle in turn. */
@@ -103,11 +113,22 @@ export function Sidebar({ route, subs = [] }: { route: Route; subs?: SubItem[] }
                     {subs.map((sub) => {
                       const on = route.name === sub.name
                       return (
-                        <button key={sub.path} type="button" className={on ? 'sb-item small on' : 'sb-item small'} aria-current={on ? 'page' : undefined} onClick={() => navigate(sub.path)}>
+                        <button
+                          key={sub.path}
+                          type="button"
+                          className={on ? 'sb-item small on' : sub.wait ? 'sb-item small wait' : 'sb-item small'}
+                          aria-current={on ? 'page' : undefined}
+                          disabled={sub.wait !== undefined}
+                          title={sub.wait}
+                          onClick={() => navigate(sub.path)}
+                        >
                           <span className="sb-icon" aria-hidden="true">
                             <img src={sub.icon} alt="" />
                           </span>
-                          <span className="sb-label">{sub.label}</span>
+                          <span className="sb-label">
+                            {sub.label}
+                            {sub.wait && <small className="sb-wait">{sub.wait}</small>}
+                          </span>
                         </button>
                       )
                     })}
@@ -244,7 +265,7 @@ export function Shell({
     <div className="shell-app scene-shell">
       <TopBar onSignOut={onSignOut} />
       {route.name === 'home' && <Snowfall />}
-      <Sidebar route={route} subs={route.name === 'groups' ? [] : subItems(groupState, isHost || route.name === 'dashboard' || route.name === 'exclusions')} />
+      <Sidebar route={route} subs={route.name === 'groups' ? [] : subSteps(groupState, isHost || route.name === 'dashboard' || route.name === 'exclusions')} />
       <div className="stage">
         <Art src={art} position={artPosition} ratio={artRatio} fx={artFx} rock={artRock} />
         <main key={route.name} className="page">

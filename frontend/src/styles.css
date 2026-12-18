@@ -8122,3 +8122,28 @@ button.float-back:hover:not(:disabled) .leaf {
 .hd .gp-members {
   min-height: 0;
 }
+
+/* A step that is not open yet: dimmed, with when it opens */
+.sb button.sb-item.small.wait {
+  opacity: 0.55;
+  cursor: default;
+  background: none;
+  background-image: none;
+  border: 1.5px dashed rgba(233, 196, 106, 0.4);
+  box-shadow: none;
+  transform: none;
+}
+.sb button.sb-item.small.wait .sb-icon img {
+  filter: grayscale(0.7) brightness(0.8);
+  transform: none;
+}
+.sb-item.small .sb-label {
+  display: grid;
+  line-height: 1.1;
+}
+.sb-item.small .sb-wait {
+  font-size: 0.7em;
+  font-weight: 500;
+  opacity: 0.8;
+  letter-spacing: 0.02em;
+}

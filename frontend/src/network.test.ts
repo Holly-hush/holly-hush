@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { request } from './api/client.ts'
 import { ApiError } from './api/errors.ts'
-import { CognitoError, refreshSession, signIn } from './auth/cognito.ts'
+import { CognitoError, confirmForgotPassword, forgotPassword, refreshSession, signIn } from './auth/cognito.ts'
 import type { AppConfig } from './config.ts'
 
 const config: AppConfig = { apiUrl: 'https://api.example.test', region: 'ap-south-1', clientId: 'client-1' }
@@ -128,5 +128,30 @@ describe('Cognito client', () => {
   it('reports a network failure as its own error', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('failed') }))
     await expect(signIn(config, 'a@example.test', 'pw')).rejects.toMatchObject({ code: 'NetworkError' })
+  })
+
+  it('starts a password reset with the ForgotPassword call', async () => {
+    const fetchMock = respond(200, { CodeDeliveryDetails: {} })
+    vi.stubGlobal('fetch', fetchMock)
+    await forgotPassword(config, 'a@example.test')
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    expect((init.headers as Record<string, string>)['x-amz-target']).toBe('AWSCognitoIdentityProviderService.ForgotPassword')
+    expect(JSON.parse(init.body as string)).toEqual({ ClientId: 'client-1', Username: 'a@example.test' })
+  })
+
+  it('finishes a password reset with the code and the new password', async () => {
+    const fetchMock = respond(200, {})
+    vi.stubGlobal('fetch', fetchMock)
+    await confirmForgotPassword(config, 'a@example.test', '123456', 'new-password-1')
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    expect((init.headers as Record<string, string>)['x-amz-target']).toBe('AWSCognitoIdentityProviderService.ConfirmForgotPassword')
+    expect(JSON.parse(init.body as string)).toEqual({ ClientId: 'client-1', Username: 'a@example.test', ConfirmationCode: '123456', Password: 'new-password-1' })
+  })
+
+  it('reports a wrong reset code by its type only', async () => {
+    vi.stubGlobal('fetch', respond(400, { __type: 'CodeMismatchException', message: 'Invalid code for a@example.test' }))
+    const err = await confirmForgotPassword(config, 'a@example.test', '000000', 'new-password-1').catch((e: unknown) => e)
+    expect((err as CognitoError).code).toBe('CodeMismatchException')
+    expect((err as Error).message).not.toContain('a@example.test')
   })
 })

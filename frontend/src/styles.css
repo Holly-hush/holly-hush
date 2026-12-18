@@ -3640,6 +3640,7 @@ button.float-back:hover:not(:disabled) .leaf {
 }
 .sg-share {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: calc(var(--u) * 14);
   margin: calc(var(--u) * 26) 0 0;
@@ -3651,8 +3652,25 @@ button.float-back:hover:not(:disabled) .leaf {
   color: #f2dca3;
   text-underline-offset: calc(var(--u) * 5);
 }
-.sg-share a:hover {
+.sg-share a:hover,
+.sg-share .sg-textbtn:hover {
   color: #fff;
+}
+.sg-share .sg-textbtn {
+  padding: 0;
+  font: inherit;
+  color: #f2dca3;
+  text-decoration: underline;
+  text-underline-offset: calc(var(--u) * 5);
+  min-height: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+.sg-share .sg-textbtn::after {
+  display: none;
 }
 
 /* Calibrated against the design's own measurements: one title size for every page, and form spacing. */

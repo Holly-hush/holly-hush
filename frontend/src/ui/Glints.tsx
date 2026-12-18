@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 type Kind = 'bulb' | 'win' | 'lantern' | 'body' | 'spark'
 /** One light or glint: where it sits in the picture (pixels of the picture), and optionally its width as a share of the picture. */
 type Item = { k: Kind; x: number; y: number; s?: number }
-type Scene = { w: number; h: number; items: Item[]; snow?: { x: number; y: number; w: number; h: number; round?: boolean } | 'all' }
+type Scene = { w: number; h: number; items: Item[]; snow?: { x: number; y: number; w: number; h: number; round?: boolean } | 'all'; river?: { x: number; y: number; w: number; h: number } }
 
 const bulbs = (pts: [number, number][], s?: number): Item[] => pts.map(([x, y]) => ({ k: 'bulb', x, y, s }))
 const wins = (pts: [number, number][], s?: number): Item[] => pts.map(([x, y]) => ({ k: 'win', x, y, s }))
@@ -43,6 +43,7 @@ export const SCENES: Record<string, Scene> = {
   '/art/start-scene.webp': {
     w: 1672,
     h: 940,
+    river: { x: 640, y: 645, w: 165, h: 135 },
     items: [
       { k: 'body', x: 784, y: 91, s: 13 },
       ...bulbs([[599, 136], [611, 139], [637, 130], [640, 141], [647, 120], [656, 138], [664, 126], [676, 138], [679, 122], [690, 135]], 1.8),
@@ -103,6 +104,13 @@ export function SceneGlints({ src }: { src: string }) {
           }}
         />
       ))}
+      {sc.river && (
+        <div className="river" style={{ left: `${(sc.river.x / sc.w) * 100}%`, top: `${(sc.river.y / sc.h) * 100}%`, width: `${(sc.river.w / sc.w) * 100}%`, height: `${(sc.river.h / sc.h) * 100}%` }}>
+          {[8, 22, 36, 50, 63, 76, 88].map((top, i) => (
+            <i key={top} style={{ top: `${top}%`, left: `${(i * 37) % 50}%`, width: `${28 + ((i * 13) % 5) * 8}%`, animationDelay: `${-i * 1.1}s`, animationDuration: `${5 + (i % 3) * 1.3}s` }} />
+          ))}
+        </div>
+      )}
       {sc.snow === 'all' && <Flakes count={22} />}
       {sc.snow && sc.snow !== 'all' && (
         <div className="globe-snow" style={{ left: `${(sc.snow.x / sc.w) * 100}%`, top: `${(sc.snow.y / sc.h) * 100}%`, width: `${(sc.snow.w / sc.w) * 100}%`, height: `${(sc.snow.h / sc.h) * 100}%` }}>

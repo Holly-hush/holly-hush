@@ -76,8 +76,19 @@ describe('sharing an invite', () => {
     expect(message).toContain('Family Christmas')
     expect(message).toContain('₹1,500')
     expect(message).toContain('25 December 2026')
-    expect(message).toContain('Open this link')
-    expect(message).toContain(details.link)
+    expect(message).toContain('Group: *Family Christmas*')
+    expect(message).toContain('Budget: ₹1,500')
+    expect(message).toContain('Gifts on: 25 December 2026')
+    expect(message).toContain('48 hours')
+    expect(message).toContain('🎅')
+    // like the reference note: the label, then the link on its own line
+    expect(message).toContain('Link:\n' + details.link)
+  })
+
+  it('leaves the bold marks out of the mail copy', () => {
+    const plain = inviteMessage(details, { bold: false })
+    expect(plain).toContain('Group: Family Christmas')
+    expect(plain).not.toContain('*')
   })
 
   it('builds links that open WhatsApp and the mail app with the text encoded', () => {

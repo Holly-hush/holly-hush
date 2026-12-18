@@ -5,7 +5,7 @@ export function Home({ notice, hasGroup }: { notice?: string | null; hasGroup: b
   return (
     <div className="home">
       <h1 className="home-title">Christmas spirit is real.</h1>
-      <p className="home-sub">Only you can see your match. Even the host can only see their own.</p>
+      <p className="home-sub">Only you can see your match until reveal day. Even the host sees only their own.</p>
       {notice && (
         <p className="message" role="status">
           {notice}

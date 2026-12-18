@@ -1,5 +1,5 @@
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb'
-import { GetCommand, PutCommand, TransactWriteCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
+import { BatchGetCommand, GetCommand, PutCommand, TransactWriteCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
 import type { GroupState } from '@holly-hush/shared'
 import type {
   CommitResult,
@@ -50,6 +50,7 @@ interface GroupItem {
 
 const pkOf = (groupId: string): string => `GROUP#${groupId}`
 const invitePkOf = (inviteHash: string): string => `INVITE#${inviteHash}`
+const userPkOf = (sub: string): string => `USER#${sub}`
 
 /**
  * Every read of the whole group names its attributes, and `assignment` is not
@@ -129,6 +130,56 @@ export class DynamoGroupRepository implements GroupRepository {
       members,
     }
     return item
+  }
+
+  async indexGroup(sub: string, groupId: string): Promise<void> {
+    // ADD to a string set: idempotent, and never a read-modify-write, so two joins at once cannot lose one.
+    await this.client.send(
+      new UpdateCommand({
+        TableName: this.tableName,
+        Key: { pk: userPkOf(sub) },
+        UpdateExpression: 'ADD groupIds :g',
+        ExpressionAttributeValues: { ':g': new Set([groupId]) },
+      }),
+    )
+  }
+
+  async unindexGroup(sub: string, groupId: string): Promise<void> {
+    await this.client.send(
+      new UpdateCommand({
+        TableName: this.tableName,
+        Key: { pk: userPkOf(sub) },
+        UpdateExpression: 'DELETE groupIds :g',
+        ExpressionAttributeValues: { ':g': new Set([groupId]) },
+      }),
+    )
+  }
+
+  async listIndexedGroupIds(sub: string): Promise<string[]> {
+    const read = (await this.client.send(
+      new GetCommand({ TableName: this.tableName, Key: { pk: userPkOf(sub) }, ConsistentRead: true, ProjectionExpression: 'groupIds' }),
+    )) as { Item?: { groupIds?: Set<string> | string[] } }
+    const ids = read.Item?.groupIds
+    return ids ? [...ids] : []
+  }
+
+  async getMany(groupIds: readonly string[]): Promise<GroupCore[]> {
+    if (groupIds.length === 0) return []
+    const out: GroupCore[] = []
+    // BatchGet takes up to 100 keys; the list is capped far below that. Unprocessed keys are retried a few times.
+    let keys: { pk: string }[] = groupIds.map((id) => ({ pk: pkOf(id) }))
+    for (let attempt = 0; attempt < 3 && keys.length > 0; attempt++) {
+      const res = (await this.client.send(
+        new BatchGetCommand({
+          RequestItems: {
+            [this.tableName]: { Keys: keys, ConsistentRead: true, ProjectionExpression: GROUP_PROJECTION, ExpressionAttributeNames: GROUP_NAMES },
+          },
+        }),
+      )) as { Responses?: Record<string, GroupItem[]>; UnprocessedKeys?: Record<string, { Keys: { pk: string }[] }> }
+      for (const item of res.Responses?.[this.tableName] ?? []) out.push(toCore(item))
+      keys = res.UnprocessedKeys?.[this.tableName]?.Keys ?? []
+    }
+    return out
   }
 
   async create(group: GroupCore): Promise<void> {

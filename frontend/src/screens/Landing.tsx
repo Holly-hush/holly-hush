@@ -64,7 +64,8 @@ export function Landing() {
             </button>
           </p>
           <p className="start-play">
-            <button type="button" className="link" onClick={() => navigate('/playground')}>
+            <button type="button" className="start-play-btn" onClick={() => navigate('/playground')}>
+              <span className="start-play-star" aria-hidden="true">✦</span>
               Just looking? Try the playground
             </button>
           </p>

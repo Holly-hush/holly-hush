@@ -126,10 +126,10 @@ function Smoke() {
   return (
     <div className="smoke-fx" aria-hidden="true">
       {[0, 1.6, 3.2, 4.8].map((d) => (
-        <span key={d} className="puff" style={{ animationDelay: `s` }} />
+        <span key={d} className="puff" style={{ animationDelay: `${d}s` }} />
       ))}
       {[0, 2.4].map((d) => (
-        <span key={d} className="steam" style={{ animationDelay: `s` }} />
+        <span key={d} className="steam" style={{ animationDelay: `${d}s` }} />
       ))}
     </div>
   )

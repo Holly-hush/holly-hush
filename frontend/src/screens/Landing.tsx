@@ -63,10 +63,10 @@ export function Landing() {
               Sign in
             </button>
           </p>
-          <p className="start-signin start-try">
-            Just looking?{' '}
-            <button type="button" className="link" onClick={() => navigate('/playground')}>
-              Try a draw, no sign-in
+          <p className="start-play">
+            <button type="button" className="start-play-btn" onClick={() => navigate('/playground')}>
+              <span className="start-play-star" aria-hidden="true">✦</span>
+              Just looking? Try the playground
             </button>
           </p>
         </main>

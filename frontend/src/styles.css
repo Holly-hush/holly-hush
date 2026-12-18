@@ -7617,6 +7617,105 @@ button.float-back:hover:not(:disabled) .leaf {
   top: 41.2cqw;
   font-size: 1.95cqw;
 }
+/* A way to the playground for people who are not signed in: it needs no account. */
+.start-play {
+  position: absolute;
+  left: 9.75cqw;
+  top: min(44.2cqw, calc(100vh - 4cqw));
+  width: 30cqw;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+}
+.start .start-play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8cqw;
+  min-height: 0;
+  padding: 0.5cqw 2cqw;
+  font-family: var(--body);
+  font-size: 1.5cqw;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #f6ecd4;
+  text-decoration: none;
+  background: rgba(8, 16, 38, 0.55);
+  border: max(1px, 0.14cqw) solid rgba(240, 206, 140, 0.55);
+  border-radius: 999px;
+  box-shadow: 0 0 1.4cqw rgba(233, 196, 106, 0.14);
+  backdrop-filter: blur(3px);
+  transition: color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.start .start-play-btn:hover {
+  color: #fff4d6;
+  background: rgba(8, 16, 38, 0.7);
+  border-color: #f0cf7e;
+  box-shadow: 0 0 2.2cqw rgba(233, 196, 106, 0.4);
+  transform: translateY(-0.15cqw);
+  text-decoration: none;
+}
+.start-play-star {
+  color: #f0cf7e;
+  font-size: 1.3cqw;
+  animation: start-play-twinkle 2.6s ease-in-out infinite;
+}
+.start .start-play-btn {
+  position: relative;
+  overflow: hidden;
+  animation: start-play-breathe 4s ease-in-out infinite;
+}
+/* A soft gleam passes across the chip every few seconds. */
+.start .start-play-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -40%;
+  width: 30%;
+  background: linear-gradient(100deg, transparent, rgba(255, 240, 184, 0.32), transparent);
+  transform: skewX(-18deg);
+  animation: start-play-gleam 5.5s ease-in-out infinite 1.5s;
+  pointer-events: none;
+}
+.start .start-play-btn:hover {
+  animation-play-state: paused;
+}
+@keyframes start-play-breathe {
+  50% {
+    box-shadow: 0 0 2.4cqw rgba(233, 196, 106, 0.38);
+    border-color: rgba(240, 206, 140, 0.85);
+  }
+}
+@keyframes start-play-gleam {
+  0%,
+  60% {
+    left: -40%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+@keyframes start-play-twinkle {
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start-play-star,
+  .start .start-play-btn,
+  .start .start-play-btn::after {
+    animation: none;
+  }
+}
+@media (max-width: 820px) {
+  .start-play {
+    position: static;
+    width: auto;
+  }
+  .start .start-play-btn {
+    font-size: 16px;
+    padding: 8px 22px;
+  }
+}
 
 /* The rocking horse: the room stays still, the horse rocks on its curve */
 .art-frame {
@@ -7879,3 +7978,134 @@ button.float-back:hover:not(:disabled) .leaf {
 .sb-sub::before { content: ''; position: absolute; left: calc(var(--u) * 44); top: calc(var(--u) * -12); bottom: calc(var(--u) * 14); width: 0; height: auto; border-left: 1.5px solid rgba(224, 168, 58, 0.55); border-bottom: 0; border-radius: 0; }
 .sb button.sb-item.small { position: relative; }
 .sb button.sb-item.small::before { content: ''; position: absolute; left: calc(var(--u) * -14); top: 50%; width: calc(var(--u) * 14); border-top: 1.5px solid rgba(224, 168, 58, 0.55); }
+/* Stress it: drop people out one by one and see counts and checks each time. Counts only, never pairings. */
+.td-stress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 8);
+  margin: calc(var(--u) * 16) 0 calc(var(--u) * 6);
+}
+.td .td-stressbtn {
+  position: relative;
+  min-height: 0;
+  height: calc(var(--u) * 54);
+  padding: 0 calc(var(--u) * 40);
+  font-family: var(--display);
+  font-style: italic;
+  font-size: calc(var(--u) * 30);
+  font-weight: 600;
+  color: #fff1e0;
+  background: linear-gradient(180deg, #c4162f, #7b0d1f);
+  border: max(1px, calc(var(--u) * 2)) solid rgba(240, 206, 140, 0.9);
+  border-radius: 999px;
+  box-shadow: 0 0 calc(var(--u) * 18) rgba(233, 196, 106, 0.22);
+}
+.td .td-stressbtn:hover:not(:disabled) {
+  box-shadow: 0 0 calc(var(--u) * 26) rgba(233, 196, 106, 0.5);
+}
+.td .td-stressbtn:disabled {
+  background: rgba(90, 94, 104, 0.6);
+  border-color: rgba(150, 154, 166, 0.7);
+  color: #b9bcc6;
+  box-shadow: none;
+  opacity: 1;
+}
+.td-stresshelp {
+  margin: 0;
+  text-align: center;
+  font-family: var(--body);
+  font-size: calc(var(--u) * 22);
+  color: #efe3c8;
+}
+.td-stressreport {
+  position: relative;
+  margin: calc(var(--u) * 14) 0 0;
+  padding: calc(var(--u) * 18) calc(var(--u) * 26) calc(var(--u) * 14);
+  background: rgba(8, 16, 38, 0.78);
+  border: max(1px, calc(var(--u) * 1.5)) solid rgba(240, 206, 140, 0.5);
+  border-radius: calc(var(--u) * 14);
+  animation: td-stress-in 0.5s ease both;
+}
+.td-stressreport::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--u) * 30) auto;
+  height: max(1px, calc(var(--u) * 2));
+  background: var(--gold-line);
+}
+.td-stressreport h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: calc(var(--u) * 34);
+  font-weight: 500;
+  color: var(--gold);
+}
+.td-stresssum,
+.td-stressstop {
+  margin: calc(var(--u) * 6) 0 0;
+  font-family: var(--body);
+  font-size: calc(var(--u) * 24);
+  color: #fbf0de;
+}
+.td-stressstop {
+  font-family: var(--display);
+  font-style: italic;
+  color: #efe3c8;
+}
+.td-stresssteps {
+  display: grid;
+  gap: calc(var(--u) * 6);
+  margin: calc(var(--u) * 12) 0 calc(var(--u) * 6);
+  padding: 0 calc(var(--u) * 6) 0 0;
+  list-style: none;
+  max-height: calc(var(--u) * 260);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gold-soft) transparent;
+}
+.td-stresssteps li {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 14);
+  padding: calc(var(--u) * 4) calc(var(--u) * 14);
+  font-family: var(--body);
+  font-size: calc(var(--u) * 24);
+  color: #fbf3e2;
+  background: rgba(240, 206, 140, 0.06);
+  border-radius: calc(var(--u) * 10);
+  animation: td-stress-row 0.45s ease both;
+  animation-delay: calc(var(--i, 0) * 0.28s);
+}
+.td-stresssteps li > span:first-child {
+  color: #8be8a8;
+}
+.td-stresssteps li.bad > span:first-child {
+  color: #ff8a98;
+}
+.td-stepname {
+  flex: 1;
+}
+.td-stepcount {
+  color: #efe3c8;
+  white-space: nowrap;
+}
+@keyframes td-stress-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--u) * 10));
+  }
+}
+@keyframes td-stress-row {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--u) * -14));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .td-stressreport,
+  .td-stresssteps li {
+    animation: none;
+  }
+}

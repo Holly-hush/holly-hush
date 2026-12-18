@@ -1,5 +1,5 @@
 import { LIMITS } from '@holly-hush/shared'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { choices, describeProblem, labelsFor, nameOf, pairKey } from '../exclusions.ts'
 import {
@@ -21,6 +21,7 @@ import {
   type PlayState,
   type PresetName,
 } from '../playground.ts'
+import { canStress, describeStop, stressHelp, stressIt, summarize, type StressResult } from '../stress.ts'
 import { HollyBranch, HollyFlourish } from '../ui/Ornaments.tsx'
 
 const STAGES: { phase: Phase; label: string }[] = [
@@ -39,13 +40,25 @@ const CHECK_TEXT = ['Everyone gives once', 'Everyone receives once', 'Nobody dre
  */
 export function TryDraw({ onBack }: { onBack: () => void }) {
   const [state, setState] = useState<PlayState>(() => initialPlayground())
+  // The last stress run: names and counts only, never who got whom. Any other action clears it.
+  const [report, setReport] = useState<Pick<StressResult, 'steps' | 'stopped'> | null>(null)
   const labels = labelsFor(state.people)
   const open = state.phase === 'OPEN'
   const stuck = new Set(state.notice?.kind === 'impossible' ? state.notice.stuck : [])
   const view = peekView(state)
   const current = STAGES.findIndex((s) => s.phase === state.phase)
   // Randomness is used here, in the handlers, never inside a state updater.
-  const run = (next: PlayState) => setState(next)
+  const run = (next: PlayState) => {
+    setReport(null)
+    setState(next)
+  }
+  const stress = () => {
+    const out = stressIt(state)
+    setState(out.state)
+    setReport({ steps: out.steps, stopped: out.stopped })
+  }
+  const stressOff = stressHelp(state)
+  const totals = report ? summarize(report.steps) : null
   const reset = (preset: PresetName) => run(initialPlayground(preset))
   const notice = state.notice && state.notice.kind !== 'drawn' ? state.notice : null
   const bad = notice !== null && notice.kind !== 'repaired'
@@ -219,7 +232,41 @@ export function TryDraw({ onBack }: { onBack: () => void }) {
             ))}
           </ul>
 
-          {state.notice?.kind === 'repaired' && (
+          {state.phase === 'DRAWN' && (
+            <div className="td-stress">
+              <button type="button" className="td-stressbtn" disabled={!canStress(state)} onClick={stress}>
+                Stress it
+              </button>
+              <p className="td-stresshelp">{stressOff ?? 'Drops people out one at a time and checks the draw after each one.'}</p>
+            </div>
+          )}
+          {report && totals && (
+            <section className="td-stressreport" role="status" aria-label="Stress test result">
+              <h3>Stress test</h3>
+              <p className="td-stresssum">
+                {totals.removed === 0
+                  ? 'Nobody could be removed.'
+                  : `${totals.removed} ${totals.removed === 1 ? 'person' : 'people'} dropped out, ${totals.changed} ${totals.changed === 1 ? 'match' : 'matches'} changed. ${totals.allPassed ? 'All four checks passed every time.' : 'A check failed.'}`}
+              </p>
+              {report.steps.length > 0 && (
+                <ol className="td-stresssteps" aria-label="Each drop-out">
+                  {report.steps.map((step, i) => (
+                    <li key={`${step.remaining}-${step.name}`} className={step.checksPass ? 'ok' : 'bad'} style={{ '--i': i } as CSSProperties}>
+                      <span aria-hidden="true">{step.checksPass ? '✓' : '✕'}</span>
+                      <span className="td-stepname">{step.name} left</span>
+                      <span className="td-stepcount">
+                        {step.changed} changed, {step.preserved} kept
+                      </span>
+                      <span className="sr-only">{step.checksPass ? ': checks passed' : ': a check failed'}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <p className="td-stressstop">{describeStop(report.stopped)}</p>
+            </section>
+          )}
+
+          {state.notice?.kind === 'repaired' && !report && (
             <div className="td-status repaired" role="status">
               <h3>Repaired</h3>
               <HollyFlourish id="rp" />

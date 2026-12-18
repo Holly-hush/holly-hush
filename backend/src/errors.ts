@@ -14,6 +14,7 @@ const MESSAGES: Record<ErrorCode, string> = {
   VERSION_CONFLICT: 'The group changed. Reload and try again',
   ALREADY_MEMBER: 'You already joined this group',
   GROUP_FULL: 'This group is full',
+  TOO_MANY_GROUPS: 'You are already in 5 active groups',
   LOCK_CONFIRMATION_REQUIRED: 'Revealing locks the group. Confirm to continue',
   LOCKED: 'The group is locked because a result was revealed',
   HOST_CANNOT_LEAVE: 'The host cannot leave the group',

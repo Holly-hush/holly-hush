@@ -36,6 +36,34 @@ function copyCore(core: GroupCore): GroupCore {
 export class InMemoryGroupRepository implements GroupRepository {
   private readonly rows = new Map<string, Row>()
   private readonly invites = new Map<string, InviteRecord>()
+  private readonly userIndex = new Map<string, Set<string>>()
+
+  async indexGroup(sub: string, groupId: string): Promise<void> {
+    await Promise.resolve()
+    const set = this.userIndex.get(sub) ?? new Set<string>()
+    set.add(groupId)
+    this.userIndex.set(sub, set)
+  }
+
+  async unindexGroup(sub: string, groupId: string): Promise<void> {
+    await Promise.resolve()
+    this.userIndex.get(sub)?.delete(groupId)
+  }
+
+  async listIndexedGroupIds(sub: string): Promise<string[]> {
+    await Promise.resolve()
+    return [...(this.userIndex.get(sub) ?? [])]
+  }
+
+  async getMany(groupIds: readonly string[]): Promise<GroupCore[]> {
+    await Promise.resolve()
+    const out: GroupCore[] = []
+    for (const id of groupIds) {
+      const row = this.rows.get(id)
+      if (row) out.push(copyCore(row.core))
+    }
+    return out
+  }
 
   async create(group: GroupCore): Promise<void> {
     await Promise.resolve()

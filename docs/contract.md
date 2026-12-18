@@ -65,6 +65,8 @@ After the gift exchange the group can see the pairs. Nobody sees them early, and
 | Budget | whole number, 1 to 100000 | soft |
 | Blocked pairs | up to 50 | soft |
 | Invite code | 12 characters, valid 48 hours, one active invite per group | soft |
+| Active groups per person | up to 5 (a group stops counting once its pairs have opened, or the wait after the exchange day is over) | soft |
+| Groups listed per person | up to 50 | soft |
 | Stored group item size | 400 KB maximum (DynamoDB item limit) | hard (platform) |
 
 **Soft** limits can change, but only through a contract pull request that also updates the single limits definition in `shared/`, the validation and the tests. **Hard** limits come from the platform and cannot change. Define each limit once in `shared/` and have the frontend, backend and tests read it from there.
@@ -74,7 +76,7 @@ The group is stored as one small DynamoDB item, and every limit above keeps it f
 **Storage notes (they shape the routes):**
 - One group item per group, with a version. A repository layer returns only allowlisted fields, so no read can ever hand back the whole assignment map. Add a test for this.
 - `POST /join` receives only an invite code, so the server finds the group through a small `INVITE#<hash>` lookup item with an expiry (TTL). It is written in the same transaction as group creation, and replaced when the host makes a new invite.
-- A "list my groups" route is not part of the core. The app remembers the `groupId` from create and join. Adding that route later would need a user-to-groups item and a contract change first.
+- `GET /groups` ("my groups") reads a small `USER#<sub>` item that holds a set of group ids. Create, join and every status read add the id (idempotent), so groups made before this existed appear once opened. The list never trusts the item: it reads each group and keeps only those where the caller is still a member, and drops stale ids. The item is an index, not a source of truth, so a failed or missing write can hide a group but never expose one.
 
 ## 4. Error codes
 
@@ -89,6 +91,7 @@ The group is stored as one small DynamoDB item, and every limit above keeps it f
 | 409 | `VERSION_CONFLICT` | `expectedVersion` is stale |
 | 409 | `ALREADY_MEMBER` | Caller already joined |
 | 409 | `GROUP_FULL` | 20 members already |
+| 409 | `TOO_MANY_GROUPS` | The caller is already in 5 active groups and tries to create or join another |
 | 409 | `LOCK_CONFIRMATION_REQUIRED` | First reveal without `confirmLock: true` |
 | 409 | `LOCKED` | Removal after any reveal |
 | 409 | `REVEAL_DAY_NOT_REACHED` | *Final reveal:* a tick before the exchange date (India time) |
@@ -147,7 +150,7 @@ Signed in: `200 { "ok": true }`. Not signed in: `401`, returned by the API gatew
 { "groupId": "g_Q7x2", "state": "OPEN", "version": 1,
   "inviteCode": "K7M2-9QXA-4TLE", "inviteExpiresAt": "2026-12-27T00:00:00Z" }
 ```
-The caller becomes host and first member. The invite code is shown **once**; only its hash is stored. Codes are 12 characters from an unambiguous alphabet (about 60 bits), they expire after 48 hours, and `POST /join` is rate-limited. The server finds the group through the `INVITE#<hash>` lookup item (section 3).
+The caller becomes host and first member. Errors: `TOO_MANY_GROUPS` (already in 5 active groups). The invite code is shown **once**; only its hash is stored. Codes are 12 characters from an unambiguous alphabet (about 60 bits), they expire after 48 hours, and `POST /join` is rate-limited. The server finds the group through the `INVITE#<hash>` lookup item (section 3).
 
 ### `POST /groups/{groupId}/invite` (host, state OPEN)
 Creates a new invite (valid 48 hours) and invalidates the old one, so a group has one active invite. `201 { "inviteCode": "...", "inviteExpiresAt": "..." }`. Does not bump `version`.
@@ -159,7 +162,18 @@ Creates a new invite (valid 48 hours) and invalidates the old one, so a group ha
 // 200
 { "groupId": "g_Q7x2", "memberId": "m_8f3k" }
 ```
-Errors: `INVITE_INVALID`, `WRONG_STATE` (not OPEN), `ALREADY_MEMBER`, `GROUP_FULL`. Bumps `version`.
+Errors: `INVITE_INVALID`, `WRONG_STATE` (not OPEN), `ALREADY_MEMBER`, `GROUP_FULL`, `TOO_MANY_GROUPS`. Bumps `version`.
+
+### `GET /groups` (any signed-in user; *my groups*)
+```jsonc
+// 200: every group the caller is in, as host or invited member. Newest exchange date first.
+{ "groups": [ { "groupId": "g_Q7x2", "name": "Winter Santa 2026", "role": "HOST", "state": "DRAWN",
+                "exchangeDate": "2026-12-25", "memberCount": 5, "hostName": "Asha", "active": true } ] }
+```
+- Only the caller's own groups. No `sub`, no member ids, no wishlists, no assignment, no pairs, no invite. `hostName` is the host's display name, which every member already sees in the group.
+- Every group the person is in appears, empty or not, as soon as it exists: there is no rule that hides a group with one member or no shared link. `active` is false once the group's pairs have opened or the wait after the exchange day is over; those stay in the list as history and do not count towards the limit of 5.
+- At most 50 groups. A person in none gets `{ "groups": [] }`.
+- Errors: only the gateway's `401`.
 
 ### `GET /groups/{groupId}` (member)
 `200` Group status (section 4a). Errors: `NOT_A_MEMBER`, `NOT_FOUND`.
@@ -291,7 +305,7 @@ Rules: validate input (no duplicate ids, no empty ids, no unknown ids in blocks,
 
 | Owner | Routes |
 |---|---|
-| **Participation and cloud side** | `GET /health`, `POST /groups`, `POST /groups/{id}/invite`, `POST /join`, `GET /groups/{id}`, wishlist `PUT` and `GET` |
+| **Participation and cloud side** | `GET /health`, `POST /groups`, `POST /groups/{id}/invite`, `POST /join`, `GET /groups`, `GET /groups/{id}`, wishlist `PUT` and `GET` |
 | **Draw and recovery side** | `PUT /groups/{id}/exclusions`, `POST /groups/{id}/draw`, `POST /groups/{id}/reveal`, `PUT /groups/{id}/me/ready` and `GET /groups/{id}/pairs` (final reveal, draft), `GET /groups/{id}/integrity`, `POST /groups/{id}/members/{memberId}/remove`, and the solver in section 5a |
 | **Draw and recovery side** (auth helper) | The shared auth helper: reads the verified `sub`, membership and host checks. Written and tested locally with mocked claims |
 | **Participation and cloud side** (authorizer) | The Cognito and JWT authorizer configuration in SAM |

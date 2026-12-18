@@ -16,6 +16,10 @@ export const LIMITS = {
   inviteValidHours: 48,
   /** Days after the exchange day the group waits for the last tick; then the pairs open anyway (docs/contract.md, section 2a). */
   finalRevealWaitDays: 3,
+  /** Most active groups one person can be in at a time (create and join are refused beyond this). */
+  activeGroupsMax: 5,
+  /** Most groups one person can see in the "my groups" list, finished ones included. */
+  myGroupsMax: 50,
 } as const
 
 /** Limits that come from the platform and cannot be changed by us. */

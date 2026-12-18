@@ -1,6 +1,6 @@
 import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import { LIMITS, addDays, everyoneReady, indiaDate, pairsAreOpen, readyCount, revealWindow } from './index.ts'
+import { LIMITS, addDays, everyoneReady, groupIsActive, indiaDate, pairsAreOpen, readyCount, revealWindow } from './index.ts'
 
 const at = (iso: string) => new Date(iso)
 
@@ -102,5 +102,17 @@ describe('are the pairs open', () => {
         }
       }),
     )
+  })
+})
+
+describe('groupIsActive', () => {
+  const now = new Date('2026-12-26T06:00:00Z')
+  it('is active before the wait is over', () => {
+    expect(groupIsActive({ state: 'OPEN', ready: [false], exchangeDate: '2026-12-25', now })).toBe(true)
+    expect(groupIsActive({ state: 'LOCKED', ready: [true, false], exchangeDate: '2026-12-25', now })).toBe(true)
+  })
+  it('stops once everyone has ticked, or the wait is over', () => {
+    expect(groupIsActive({ state: 'LOCKED', ready: [true, true], exchangeDate: '2026-12-25', now })).toBe(false)
+    expect(groupIsActive({ state: 'OPEN', ready: [false], exchangeDate: '2026-12-20', now })).toBe(false)
   })
 })

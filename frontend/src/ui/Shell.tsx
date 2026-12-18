@@ -44,7 +44,7 @@ export function subItems(groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null, isHost:
     { label: 'Reveal my match', icon: '/art/nav/start.png', path: '/reveal', name: 'reveal' },
     { label: 'Check the draw', icon: '/art/nav/join.png', path: '/integrity', name: 'integrity' },
     // The board is only readable once everyone has ticked (or the wait is over); the page explains it until then.
-    ...(groupState === 'LOCKED' ? [{ label: 'Everyone’s pairs', icon: '/art/nav/groups.png', path: '/pairs', name: 'pairs' as const }] : []),
+    ...(groupState === 'LOCKED' ? [{ label: 'Reveal day', icon: '/art/nav/groups.png', path: '/pairs', name: 'pairs' as const }] : []),
   ]
   return isHost ? [{ label: 'Host dashboard', icon: '/art/nav/groups.png', path: '/dashboard', name: 'dashboard' }, ...mine] : mine
 }

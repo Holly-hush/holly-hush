@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import type { Api } from '../api/client.ts'
 import { apiMessage, ApiError } from '../api/errors.ts'
 import { initialStep, revealBody, revealReducer, type RevealEvent, type RevealStep } from '../reveal.ts'
-import { dayView, type DayView, notYetLine, readyBody, readyLine, waitLine } from '../finalReveal.ts'
+import { dayView, type DayView } from '../finalReveal.ts'
 import { useGroup } from '../useGroup.ts'
 
 /** Which picture sits beside the screen. */
@@ -61,7 +61,7 @@ export function Reveal({
   onBack: () => void
   onPairs?: () => void
 }) {
-  const { status, error, reload } = useGroup(api, groupId)
+  const { status, error } = useGroup(api, groupId)
   useEffect(() => {
     onState?.(status?.state ?? null)
   }, [status?.state, onState])
@@ -73,7 +73,7 @@ export function Reveal({
       </p>
     ) : null
   }
-  return <RevealBody api={api} groupId={groupId} groupState={status.state} day={dayView(status)} reload={reload} onScene={onScene} onBack={onBack} onPairs={onPairs} />
+  return <RevealBody api={api} groupId={groupId} groupState={status.state} day={dayView(status)} onScene={onScene} onBack={onBack} onPairs={onPairs} />
 }
 
 function RevealBody({
@@ -81,7 +81,6 @@ function RevealBody({
   groupId,
   groupState,
   day,
-  reload,
   onScene,
   onBack,
   onPairs,
@@ -90,7 +89,6 @@ function RevealBody({
   groupId: string
   groupState: GroupState
   day: DayView
-  reload: () => void
   onScene?: (scene: RevealScene) => void
   onBack: () => void
   onPairs?: () => void
@@ -185,11 +183,15 @@ function RevealBody({
           <Padlock className="rv-lock" />
           Keep it secret. This page forgets the name as soon as you leave it.
         </p>
-        <RevealDay api={api} groupId={groupId} day={day} reload={reload} onPairs={onPairs} />
         <div className="rv-row">
           <button type="button" className="rv-btn" onClick={() => setStep({ kind: 'ready', needsConfirm: false })}>
             Hide my match
           </button>
+          {onPairs && groupState === 'LOCKED' && (
+            <button type="button" className="rv-pill small" onClick={onPairs}>
+              {day.kind === 'open' ? 'Everyone’s pairs' : 'Reveal day'}
+            </button>
+          )}
           <button type="button" className="rv-pill small" onClick={onBack}>
             Back to the group
           </button>
@@ -256,53 +258,3 @@ function RevealBody({
   )
 }
 
-/** The reveal-day card under your own match: tick when you are ready, and see everyone's pairs once they are open. Counts only. */
-function RevealDay({ api, groupId, day, reload, onPairs }: { api: Api; groupId: string; day: DayView; reload: () => void; onPairs?: () => void }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<ApiError | null>(null)
-
-  async function tick(ready: boolean) {
-    setBusy(true)
-    setError(null)
-    try {
-      await api.setReady(groupId, readyBody(ready))
-      reload()
-    } catch (err) {
-      setError(err instanceof ApiError ? err : new ApiError(0, 'UNKNOWN'))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <section className="rv-day" aria-label="Reveal day">
-      <h2 className="rv-sub">Reveal day</h2>
-      {day.kind === 'open' && (
-        <>
-          <p className="rv-day-line">Everyone is ready. The pairs are open.</p>
-          <button type="button" className="rv-cta rv-day-open" onClick={onPairs}>
-            See everyone’s pairs
-          </button>
-        </>
-      )}
-      {day.kind === 'not-yet' && <p className="rv-day-line">{notYetLine(day.opensOn)}</p>}
-      {day.kind === 'tick' && (
-        <>
-          <label className="rv-day-tick">
-            <input type="checkbox" checked={day.ready} disabled={busy} onChange={(e) => void tick(e.target.checked)} />
-            <span>I am ready to reveal my pair</span>
-          </label>
-          <p className="rv-day-count" aria-live="polite">
-            {readyLine(day.readyCount, day.memberCount)}
-          </p>
-          <p className="rv-day-line">{waitLine(day.autoOpensOn)}</p>
-        </>
-      )}
-      {error && (
-        <p className="message error" role="alert">
-          {apiMessage(error)}
-        </p>
-      )}
-    </section>
-  )
-}

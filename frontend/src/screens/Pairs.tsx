@@ -2,7 +2,7 @@ import type { GroupState, PairsResponse } from '@holly-hush/shared'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import type { Api } from '../api/client.ts'
 import { apiMessage, ApiError } from '../api/errors.ts'
-import { dayView, notYetLine, readyLine, waitLine } from '../finalReveal.ts'
+import { dayView, notYetLine, readyBody, readyLine, waitLine } from '../finalReveal.ts'
 import { useGroup } from '../useGroup.ts'
 
 const PETS = ['fox', 'bear', 'bunny', 'penguin', 'deer', 'hedgehog', 'raccoon', 'owl'] as const
@@ -48,7 +48,8 @@ function Topper({ holly }: { holly: boolean }) {
  * A small group gets cards, a bigger one a searchable list, so any size from 3 to 20 fits one view.
  */
 export function Pairs({ api, groupId, onState, onBack }: { api: Api; groupId: string; onState?: (state: GroupState | null) => void; onBack: () => void }) {
-  const { status, error: statusError } = useGroup(api, groupId)
+  const { status, error: statusError, reload } = useGroup(api, groupId)
+  const [busy, setBusy] = useState(false)
   const [board, setBoard] = useState<PairsResponse | null>(null)
   const [error, setError] = useState<ApiError | null>(null)
   const [query, setQuery] = useState('')
@@ -85,15 +86,57 @@ export function Pairs({ api, groupId, onState, onBack }: { api: Api; groupId: st
     ) : null
   }
 
+  async function tick(ready: boolean) {
+    setBusy(true)
+    setError(null)
+    try {
+      await api.setReady(groupId, readyBody(ready))
+      await reload()
+    } catch (err) {
+      setError(err instanceof ApiError ? err : new ApiError(0, 'UNKNOWN'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (!open) {
     const day = dayView(status)
     return (
-      <div className="rv quiet pairs-wait">
-        <h1 className="rv-title">Not open yet</h1>
-        <p className="rv-lead">
-          {day.kind === 'not-yet' ? notYetLine(day.opensOn) : day.kind === 'tick' ? `${readyLine(day.readyCount, day.memberCount)}. ${waitLine(day.autoOpensOn)}` : ''}
-        </p>
-        <button type="button" className="rv-pill" onClick={onBack}>
+      <div className="rv pairs-board pairs-day">
+        <p className="rv-kicker">The big reveal</p>
+        <h1 className="rv-title pairs-title">Reveal day</h1>
+        <section className="pairs-daycard" aria-label="Reveal day">
+          <Topper holly={false} />
+          {day.kind === 'not-yet' && (
+            <>
+              <p className="pairs-daytext">{notYetLine(day.opensOn)}</p>
+              <p className="pairs-dayfine">You will see everyone’s pairs here.</p>
+            </>
+          )}
+          {day.kind === 'tick' && (
+            <>
+              <label className="rv-day-tick">
+                <input type="checkbox" checked={day.ready} disabled={busy} onChange={(e) => void tick(e.target.checked)} />
+                <span>I am ready to reveal my pair</span>
+              </label>
+              <div className="pairs-dots" role="img" aria-label={readyLine(day.readyCount, day.memberCount)}>
+                {Array.from({ length: day.memberCount }, (_, i) => (
+                  <img key={i} className={`pairs-pet dot${i < day.readyCount ? ' on' : ''}`} src={`/art/pets/${PETS[i % PETS.length]}.png`} alt="" />
+                ))}
+              </div>
+              <p className="pairs-daycount" aria-live="polite">
+                {readyLine(day.readyCount, day.memberCount)}
+              </p>
+              <p className="pairs-dayfine">{waitLine(day.autoOpensOn)}</p>
+            </>
+          )}
+          {error && (
+            <p className="message error" role="alert">
+              {apiMessage(error)}
+            </p>
+          )}
+        </section>
+        <button type="button" className="rv-pill small pairs-back" onClick={onBack}>
           Back to the group
         </button>
       </div>

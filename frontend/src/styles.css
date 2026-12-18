@@ -5536,3 +5536,21 @@ button.float-back:hover:not(:disabled) .leaf {
 .pairs-rows li.pairs-none { display: block; opacity: 1; color: #efe6d2; padding-top: calc(var(--u) * 14); border: 0; }
 @keyframes pairs-in { from { opacity: 0; transform: translateY(0.6rem) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pairs-cards li, .pairs-rows li { animation: none; opacity: 1; } }
+
+/* Reveal day page: one card, same frame as the pair cards */
+.pairs-daycard { position: relative; width: calc(var(--u) * 520); margin: calc(var(--u) * 44) 0 0; padding: calc(var(--u) * 34) calc(var(--u) * 30) calc(var(--u) * 26); display: grid; gap: calc(var(--u) * 16); justify-items: start; border: 1.5px solid rgba(224, 168, 58, 0.75); border-radius: calc(var(--u) * 16); background: linear-gradient(180deg, rgba(24, 44, 86, 0.78), rgba(8, 20, 48, 0.82)); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 233, 166, 0.12); }
+.pairs-daycard .rv-day-tick { width: 100%; box-sizing: border-box; font-size: calc(var(--u) * 28); }
+.pairs-daytext { margin: 0; font-family: var(--body); font-size: calc(var(--u) * 30); line-height: 1.35; color: #fbf1dc; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.pairs-dayfine { margin: 0; font-family: var(--body); font-size: calc(var(--u) * 22); line-height: 1.35; color: #efe6d2; opacity: 0.9; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.pairs-daycount { margin: 0; font-family: var(--body); font-size: calc(var(--u) * 30); font-weight: 700; color: #ffd98a; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.pairs-dots { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 8); }
+.pairs-pet.dot { width: calc(var(--u) * 40); height: calc(var(--u) * 40); filter: grayscale(1) brightness(0.55); transition: filter 0.4s; }
+.pairs-pet.dot.on { filter: none; }
+
+/* One size for every button on these pages */
+.rv-row button, .pairs-board button.rv-pill, .rv.revealed .rv-row button.rv-pill, .rv.revealed .rv-row .rv-btn { height: calc(var(--u) * 54); box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding-top: 0; padding-bottom: 0; font-size: calc(var(--u) * 28); line-height: 1; }
+
+.rv.revealed .rv-row { flex-wrap: wrap; row-gap: calc(var(--u) * 14); }
+.rv.revealed .rv-row .rv-btn, .rv.revealed .rv-row button.rv-pill { padding-left: calc(var(--u) * 22); padding-right: calc(var(--u) * 22); }
+
+.page .rv.pairs-board button.rv-pill.small.pairs-back { height: calc(var(--u) * 54); padding: 0 calc(var(--u) * 22); font-size: calc(var(--u) * 28); line-height: 1; }

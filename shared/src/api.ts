@@ -191,6 +191,8 @@ export interface GroupListItem {
   memberCount: number
   /** The host's display name. */
   hostName: string
+  /** False once the pairs have opened or the wait after the exchange day is over: history, not counted towards the limit. */
+  active: boolean
 }
 
 export interface ListGroupsResponse {

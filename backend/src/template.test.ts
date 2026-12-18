@@ -38,3 +38,38 @@ describe('confirmation email in template.yaml', () => {
     expect(template).toMatch(/EmailSubject: .+/)
   })
 })
+
+// The demo dashboard is defined in template.yaml too. A body CloudWatch cannot parse is refused only at deploy time,
+// and a log or query widget could put real content on screen in the demo, so both are checked here.
+function dashboardBody(): { widgets: Array<{ type: string; properties: Record<string, unknown> }> } {
+  const match = /DashboardBody: !Sub \|\n((?: {8}.*\n|\n)+)/.exec(template)
+  if (!match?.[1]) throw new Error('DashboardBody block not found in template.yaml')
+  const text = match[1]
+    .split('\n')
+    .map((line) => line.slice(8))
+    .join('\n')
+    .replace(/\$\{[^}]+\}/g, 'placeholder')
+  return JSON.parse(text)
+}
+
+describe('demo dashboard in template.yaml', () => {
+  it('is valid JSON made only of text and metric widgets', () => {
+    const { widgets } = dashboardBody()
+    expect(widgets.length).toBeGreaterThan(0)
+    for (const widget of widgets) expect(['text', 'metric']).toContain(widget.type)
+  })
+
+  it('reads only Lambda and API Gateway metrics, never logs or a query', () => {
+    const { widgets } = dashboardBody()
+    const metricRows = widgets.flatMap((w) => (w.type === 'metric' ? (w.properties['metrics'] as unknown[][]) : []))
+    expect(metricRows.length).toBeGreaterThan(0)
+    for (const row of metricRows) expect(['AWS/Lambda', 'AWS/ApiGateway']).toContain(row[0])
+    const body = JSON.stringify(widgets)
+    expect(body).not.toMatch(/log|query|insights|SOURCE/i)
+  })
+
+  it('covers invocations, errors and latency', () => {
+    const body = JSON.stringify(dashboardBody())
+    for (const name of ['Invocations', 'Errors', 'Duration', 'Latency', '5xx']) expect(body).toContain(`"${name}"`)
+  })
+})

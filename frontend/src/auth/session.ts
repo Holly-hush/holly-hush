@@ -1,6 +1,6 @@
 import type { AppConfig } from '../config.ts'
 import { refreshSession, type Tokens } from './cognito.ts'
-import { jwtExpiry } from './jwt.ts'
+import { jwtExpiry, jwtText } from './jwt.ts'
 
 /**
  * The signed-in session. The id token lives in memory only. The refresh token is kept in session storage,
@@ -51,6 +51,8 @@ export const session = {
     return () => listeners.delete(listener)
   },
   isSignedIn: (): boolean => idToken !== null,
+  /** The signed-in person's own email, read from their token, for showing on their profile menu. Null when signed out. */
+  email: (): string | null => (idToken === null ? null : jwtText(idToken, 'email')),
   isRestoring: (): boolean => restoring,
   start(tokens: Tokens): void {
     adopt(tokens)

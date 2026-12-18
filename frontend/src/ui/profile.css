@@ -1,0 +1,303 @@
+/* The profile button beside Sign out, and the menu it opens. */
+.hh-top .hh-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+/* The menu is placed against the header (not the button), so it lines up with the right edge on every screen width. */
+.profile {
+  position: static;
+}
+.hh-top button.hh-profile {
+  min-height: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: none;
+  border: 2px solid #ead7a4;
+  box-shadow: 0 0 12px rgba(240, 210, 140, 0.35);
+  transition: box-shadow 0.25s;
+}
+.hh-top button.hh-profile::after {
+  display: none !important;
+}
+.hh-top button.hh-profile:hover:not(:disabled),
+.hh-top button.hh-profile[aria-expanded='true'] {
+  box-shadow: 0 0 18px rgba(240, 210, 140, 0.6);
+  transform: none;
+}
+.face {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  line-height: 1;
+}
+.face-small {
+  width: 100%;
+  height: 100%;
+  font-size: 24px;
+}
+.face-large {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  font-size: 38px;
+  border: 2px solid #ead7a4;
+  box-shadow: 0 0 14px rgba(240, 210, 140, 0.4);
+}
+.profile-pop {
+  position: absolute;
+  right: 28px;
+  top: calc(100% + 10px);
+  z-index: 40;
+  width: min(340px, calc(100vw - 24px));
+  max-height: calc(100vh - var(--header-h, 68px) - 24px);
+  overflow-y: auto;
+  padding: 18px;
+  color: #fbf1dc;
+  background: rgba(8, 17, 42, 0.97);
+  border: 1px solid rgba(233, 196, 106, 0.5);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  animation: profileIn 0.22s ease both;
+}
+@keyframes profileIn {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.profile-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.profile-email {
+  margin: 2px 0 0;
+  font-size: 14px;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+.profile-label {
+  margin: 12px 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #f4d58e;
+}
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.profile-pop button.pick {
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.profile-pop button.pick::after,
+.profile-pop button.swatch::after {
+  display: none !important;
+}
+.profile-pop button.pick:hover:not(:disabled) {
+  background: rgba(233, 196, 106, 0.18);
+  transform: none;
+  box-shadow: none;
+}
+.profile-pop button.pick.on {
+  border-color: #f4d58e;
+  background: rgba(233, 196, 106, 0.22);
+}
+.profile-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.profile-pop button.swatch {
+  min-height: 0;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+}
+.profile-pop button.swatch:hover:not(:disabled) {
+  transform: none;
+  box-shadow: 0 0 0 3px rgba(233, 196, 106, 0.35);
+}
+.profile-pop button.swatch.on {
+  border-color: #fff0c8;
+  box-shadow: 0 0 0 3px #f4d58e;
+}
+.profile-note {
+  margin: 14px 0 10px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+.profile-pop button.profile-done {
+  width: 100%;
+  min-height: 42px;
+}
+.hh-top button.hh-profile:focus-visible,
+.profile-pop button:focus-visible {
+  outline: 3px solid #f4d58e;
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .profile-pop {
+    right: 12px;
+  }
+  .hh-top .hh-right {
+    gap: 10px;
+  }
+  .hh-top button.hh-profile {
+    width: 38px;
+    height: 38px;
+  }
+  .face-small {
+    font-size: 20px;
+  }
+  .profile-grid {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+  }
+  .profile-pop button.pick {
+    font-size: 20px;
+  }
+}
+
+/* ---- The initial, the shine, the roles, the picker toggle and Sign out ---- */
+.face {
+  font-family: var(--display, 'Playfair Display', Georgia, serif);
+  font-weight: 600;
+  color: #fff0c8;
+  text-shadow: 0 0 8px rgba(255, 214, 140, 0.7);
+}
+.face.has-character {
+  text-shadow: none;
+  filter: drop-shadow(0 0 5px rgba(255, 224, 150, 0.55));
+}
+.hh-top button.hh-profile {
+  position: relative;
+  overflow: hidden;
+  animation: profileGlow 3.6s ease-in-out infinite;
+}
+/* A slow gold glint that passes over the circle, like light on a bauble. */
+.hh-top button.hh-profile::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 240, 200, 0.55) 50%, transparent 58%);
+  transform: translateX(-120%);
+  animation: profileGlint 5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes profileGlow {
+  50% { box-shadow: 0 0 20px rgba(240, 210, 140, 0.6); }
+}
+@keyframes profileGlint {
+  0%, 60% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hh-top button.hh-profile,
+  .hh-top button.hh-profile::before {
+    animation: none;
+  }
+}
+.profile-title {
+  font-family: var(--display, 'Playfair Display', Georgia, serif);
+  color: #f4d58e;
+}
+.profile-roles {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(233, 196, 106, 0.25);
+  border-radius: 12px;
+}
+.profile-roles .here {
+  color: #f4d58e;
+  font-weight: 700;
+}
+.profile-pop button.profile-pick-toggle {
+  width: 100%;
+  min-height: 0;
+  padding: 10px 14px;
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  text-align: left;
+  font-family: var(--display, 'Playfair Display', Georgia, serif);
+  font-size: 18px;
+  color: #fff0c8;
+  background: linear-gradient(135deg, rgba(233, 196, 106, 0.22), rgba(233, 196, 106, 0.06));
+  border: 1.5px solid rgba(233, 196, 106, 0.6);
+  border-radius: 12px;
+  box-shadow: 0 0 12px rgba(233, 196, 106, 0.2);
+}
+.profile-pop button.profile-pick-toggle small {
+  font-family: var(--body, Georgia, serif);
+  font-size: 14px;
+  font-style: italic;
+  opacity: 0.85;
+}
+.profile-pop button.profile-pick-toggle::after {
+  display: none !important;
+}
+.profile-picker {
+  margin-top: 12px;
+}
+.profile-pop button.profile-initial {
+  min-height: 0;
+  margin-top: 8px;
+  padding: 4px 0;
+  font-size: 14px;
+  color: #f4d58e;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  box-shadow: none;
+}
+.profile-pop button.profile-initial::after {
+  display: none !important;
+}
+.profile-pop button.profile-out {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 14px;
+  color: #ffb3bd;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(233, 196, 106, 0.25);
+  border-radius: 0 0 10px 10px;
+  box-shadow: none;
+  font-family: var(--display, 'Playfair Display', Georgia, serif);
+  font-size: 17px;
+}
+.profile-pop button.profile-out::after {
+  display: none !important;
+}
+.profile-pop button.profile-out:hover:not(:disabled) {
+  background: rgba(255, 179, 189, 0.12);
+  transform: none;
+  box-shadow: none;
+}

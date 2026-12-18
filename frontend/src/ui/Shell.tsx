@@ -2,6 +2,7 @@ import type { MouseEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { navigate, type Route } from '../router.ts'
 import { SceneGlints, SCENES } from './Glints.tsx'
+import { ProfileMenu } from './ProfileMenu.tsx'
 import { Snowfall, Sparkles } from './Sky.tsx'
 
 interface NavItem {
@@ -223,16 +224,24 @@ export function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
   )
 }
 
-/** The header on every signed-in page, as in the design: the logo, Sign out, and a gold line underneath. */
-export function TopBar({ onSignOut, guest = false }: { onSignOut: () => void; guest?: boolean }) {
+type ProfileRoles = () => Promise<{ groupId: string; role: 'HOST' | 'MEMBER' }[]>
+
+/** The header on every signed-in page: the logo, the profile button (Sign out lives in its menu), and a gold line underneath. */
+export function TopBar({ onSignOut, guest = false, loadRoles, openGroupId }: { onSignOut: () => void; guest?: boolean; loadRoles?: ProfileRoles; openGroupId?: string | null }) {
   return (
     <header className="hh-top">
       <button type="button" className="hh-logo" onClick={() => navigate('')} aria-label="Holly Hush, home">
         <img src="/art/logo.png" alt="" />
       </button>
-      <button type="button" className="hh-signout" onClick={guest ? () => navigate('/signin') : onSignOut}>
-        {guest ? 'Sign in' : 'Sign out'}
-      </button>
+      <div className="hh-right">
+        {guest ? (
+          <button type="button" className="hh-signout" onClick={() => navigate('/signin')}>
+            Sign in
+          </button>
+        ) : (
+          <ProfileMenu onSignOut={onSignOut} loadRoles={loadRoles} openGroupId={openGroupId} />
+        )}
+      </div>
     </header>
   )
 }
@@ -248,6 +257,8 @@ export function Shell({
   groupState = null,
   isHost = false,
   guest = false,
+  loadRoles,
+  openGroupId,
   onSignOut,
   children,
 }: {
@@ -261,12 +272,15 @@ export function Shell({
   isHost?: boolean
   /** A visitor who is not signed in: only the Playground is offered, and the button says Sign in. */
   guest?: boolean
+  /** Reads the roles from "my groups" for the profile menu. */
+  loadRoles?: ProfileRoles
+  openGroupId?: string | null
   onSignOut: () => void
   children: ReactNode
 }) {
   return (
     <div className="shell-app scene-shell">
-      <TopBar onSignOut={onSignOut} guest={guest} />
+      <TopBar onSignOut={onSignOut} guest={guest} loadRoles={loadRoles} openGroupId={openGroupId} />
       {route.name === 'home' && <Snowfall />}
       <Sidebar route={route} guest={guest} subs={guest || route.name === 'groups' ? [] : subSteps(groupState, isHost || route.name === 'dashboard' || route.name === 'exclusions')} />
       <div className="stage">

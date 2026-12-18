@@ -232,8 +232,11 @@
   }
 }
 
-/* ---------- Start page ---------- */
-@media (max-width: 820px), (max-height: 520px) and (orientation: landscape) {
+/* ---------- Start page ----------
+   Stacked layout (Santa on top, the copy below) for phones, short landscape screens and any window that is close to square
+   or taller than wide, such as a browser split in half. The wide picture cannot be cropped to those shapes without
+   cutting Santa out and pushing the text onto the artwork. */
+@media (max-width: 820px), (max-aspect-ratio: 5/4), (max-height: 520px) and (orientation: landscape) {
   .start {
     overflow-x: hidden;
     overflow-y: auto;
@@ -342,6 +345,55 @@
   }
   .start-play-star {
     font-size: 14px;
+  }
+}
+
+/* Wide windows keep the full picture. Give the playground chip some air under the "Already have an account?" line, which
+   it touched on shorter windows. */
+@media (min-width: 821px) and (min-aspect-ratio: 5/4) {
+  .start-signin {
+    top: 40.3cqw;
+  }
+  .start-play {
+    top: min(44.6cqw, calc(100vh - 3.4cqw));
+  }
+}
+
+/* The same stacked layout, a little larger on tablets and half-screen windows */
+@media (min-width: 600px) and (max-width: 820px), (min-width: 600px) and (max-aspect-ratio: 5/4) {
+  .start-scene {
+    height: min(62vw, 46vh, 520px);
+    object-position: 80% 30%;
+  }
+  .start-copy {
+    gap: 18px;
+    align-content: center;
+  }
+  .start-ornament,
+  .start-btn,
+  .start-signin,
+  .start-play,
+  .start-btn.red,
+  .start-btn.blue {
+    width: min(100%, 420px);
+  }
+  .start-logo {
+    width: min(60%, 360px);
+  }
+  .start-tag {
+    font-size: 22px;
+  }
+  .start-btn,
+  .start-btn.red,
+  .start-btn.blue {
+    height: 60px;
+    font-size: 20px;
+  }
+  .start-signin {
+    font-size: 17px;
+  }
+  .start .start-play-btn {
+    font-size: 17px;
   }
 }
 

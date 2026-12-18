@@ -232,7 +232,7 @@ describe('invite rotation', () => {
     const oldRecord = (await repo.findInvite(oldHash))!
     await createInvite(deps, asHost, groupId)
     // Simulate a lookup item that outlived its rotation (for example a failed cleanup).
-    const leaky = { ...repo, get: (id: string) => repo.get(id), findInvite: async () => oldRecord, commit: repo.commit.bind(repo) }
+    const leaky = { ...repo, get: (id: string) => repo.get(id), findInvite: async () => oldRecord, commit: repo.commit.bind(repo), indexGroup: repo.indexGroup.bind(repo), listIndexedGroupIds: repo.listIndexedGroupIds.bind(repo), getMany: repo.getMany.bind(repo) }
     expect(await code(join({ ...deps, repo: leaky as unknown as Deps['repo'] }, claimsFor('sub-2'), { inviteCode: first, displayName: 'P' }))).toBe(
       'INVITE_INVALID',
     )

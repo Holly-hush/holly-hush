@@ -2,11 +2,14 @@
 export class ApiError extends Error {
   readonly status: number
   readonly code: string
-  constructor(status: number, code: string) {
+  /** Only for DRAW_IMPOSSIBLE (host only): the opaque ids of members the draw cannot place. Never a pairing. */
+  readonly blockedMemberIds: readonly string[]
+  constructor(status: number, code: string, blockedMemberIds: readonly string[] = []) {
     super(code)
     this.name = 'ApiError'
     this.status = status
     this.code = code
+    this.blockedMemberIds = blockedMemberIds
   }
 }
 
@@ -21,9 +24,11 @@ const API_MESSAGES: Record<string, string> = {
   VERSION_CONFLICT: 'The group changed while you were working. It has been reloaded: please try again.',
   ALREADY_MEMBER: 'You are already in this group.',
   GROUP_FULL: 'This group is full.',
+  TOO_MANY_GROUPS: 'You are already in 5 active groups. Once one has finished, you can start or join another.',
   LOCK_CONFIRMATION_REQUIRED: 'Please confirm before you look at your match.',
   LOCKED: 'Someone has already seen their match, so people can no longer be removed.',
   HOST_CANNOT_LEAVE: 'The host cannot leave their own group.',
+  REVEAL_DAY_NOT_REACHED: 'Not yet: you can tick once the exchange day has come.',
   VALIDATION_FAILED: 'Please check what you entered and try again.',
   TOO_FEW_MEMBERS: 'A group needs at least 3 people.',
   DRAW_IMPOSSIBLE: 'No valid draw exists with the current exclusions.',

@@ -1,35 +1,44 @@
 import { navigate } from '../router.ts'
-import { KnitHem, LightString, SantaHat } from './DrawKit.tsx'
-import './draw-kit.css'
 
-/** Where a signed-in person with no group lands: start a group, or join one with a code. */
-export function Home({ notice }: { notice?: string | null }) {
+/** The first page after sign-in: what you can do, and a way back into the group this device remembers. */
+export function Home({ notice, hasGroup }: { notice?: string | null; hasGroup: boolean }) {
   return (
-    <section className="dw-card shell">
-      <LightString />
-      <SantaHat className="dw-hat hat-corner" />
-      <div className="hero">
-        <h1>
-          Draw names. <span className="mark">Keep the secret.</span>
-        </h1>
-        <p>Everyone gets only their own match. No one in the app can see who has whom, not even the host.</p>
-      </div>
+    <div className="home">
+      <h1 className="home-title">Christmas spirit is real.</h1>
+      <p className="home-sub">Only you can see your match until reveal day. Even the host sees only their own.</p>
       {notice && (
         <p className="message" role="status">
           {notice}
         </p>
       )}
-      <div className="choices">
-        <button type="button" className="choice" onClick={() => navigate('/create')}>
-          <span className="choice-title">Start a group</span>
-          <span className="choice-text">Set a budget and a date, then invite your people.</span>
+      <div className="home-cards">
+        {hasGroup && (
+          <div className="hc wide" style={{ animationDelay: '0.1s' }}>
+            <div className="hc-words">
+              <span className="hc-title">My Secret Santa</span>
+              <span className="hc-text">Check the draw or update your wishlist.</span>
+              <button type="button" className="hc-go" onClick={() => navigate('/group')}>
+                Open my group
+              </button>
+            </div>
+            <img className="hc-art" src="/art/home-ornaments.webp" alt="" />
+          </div>
+        )}
+        <button type="button" className="hc" style={{ animationDelay: '0.2s' }} onClick={() => navigate('/create')}>
+          <img className="hc-art" src="/art/home-gift.webp" alt="" />
+          <span className="hc-words">
+            <span className="hc-title">Start a group</span>
+            <span className="hc-text">Set a date and invite your people.</span>
+          </span>
         </button>
-        <button type="button" className="choice secondary" onClick={() => navigate('/join')}>
-          <span className="choice-title">I have an invite</span>
-          <span className="choice-text">Enter the code the host sent you.</span>
+        <button type="button" className="hc" style={{ animationDelay: '0.3s' }} onClick={() => navigate('/join')}>
+          <img className="hc-art" src="/art/home-letter.webp" alt="" />
+          <span className="hc-words">
+            <span className="hc-title">I have an invite</span>
+            <span className="hc-text">Enter your invite code.</span>
+          </span>
         </button>
       </div>
-      <KnitHem />
-    </section>
+    </div>
   )
 }

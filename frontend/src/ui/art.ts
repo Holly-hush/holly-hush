@@ -24,6 +24,6 @@ export const ART = {
   snowmenPair: '/art/snowmen-pair.webp',
   drawScene: '/art/draw-scene.webp',
   playScene: '/art/play-scene.webp',
-  hallTree: '/art/hall-tree.webp',
+  hallTree: '/art/dash-tree.webp',
   snowmenLights: '/art/snowmen-lights.webp',
 } as const

@@ -1,5 +1,7 @@
 # Holly Hush: API contract
 
+> **DRAFT CHANGE (final reveal): not agreed yet.** Sections marked *final reveal* below add a last stage where, on the exchange day, every member ticks "ready" and then everyone in the group sees all the pairs. It changes the privacy rule that nobody ever gets the full assignment map. No code is written until both people approve this file, `shared/` and the `CLAUDE.md` hard rule.
+
 > This is the contract between the draw and recovery side and the participation and cloud side. It defines routes, response shapes, error codes and rules. **Change this file and `shared/` first, in a small pull request approved by the other person.** Never change a key name only in code. The history of changes is in Git.
 
 ---
@@ -19,11 +21,11 @@
   ```
   `DRAW_IMPOSSIBLE` may add one field, `blockedMemberIds` (see section 5, draw).
 - **Privacy rules (apply to every route, log line and error):**
-  - Nobody, including the host, ever receives the full assignment map.
-  - A response never contains anyone's pairing except the caller's own recipient (the reveal route).
+  - Nobody, including the host, ever receives the full assignment map, **except** from `GET /groups/{groupId}/pairs` once the group is `REVEALED` (every member has agreed, section 2a). That route is the only place the map leaves the repository, and only to members of that group.
+  - Until then a response never contains anyone's pairing except the caller's own recipient (the reveal route).
   - Group status never contains wishlists, assignments or the `sub`.
   - Logs and error messages never contain pairings, wishlists or tokens.
-  - The first reveal is the only place a recipient name is returned.
+  - Before `REVEALED`, the first reveal route is the only place a recipient name is returned.
 
 ## 2. Group states
 
@@ -31,11 +33,31 @@
 |---|---|---|
 | `OPEN` | People can join and edit wishlists; the host sets blocks | join, wishlist, exclusions, draw, remove member (no repair needed) |
 | `DRAWN` | A draw exists, nobody has revealed yet | reveal, remove member (with repair) |
-| `LOCKED` | At least one person has revealed | reveal again, read own wishlist. **Removal is refused** |
+| `LOCKED` | At least one person has revealed | reveal again, read own wishlist, tick or untick ready on and after the exchange day (*final reveal*). **Removal is refused** |
+| `REVEALED` | *Final reveal:* every member ticked ready on or after the exchange day | read the pairs (`GET .../pairs`), reveal again, read own wishlist. Nothing else changes; this is the last state |
 
-Transitions: `OPEN` to `DRAWN` (draw), `DRAWN` to `LOCKED` (first reveal). No way back. Join and wishlist edits are refused after the draw (`WRONG_STATE`).
+Transitions: `OPEN` to `DRAWN` (draw), `DRAWN` to `LOCKED` (first reveal), `LOCKED` to `REVEALED` (the last member's tick, section 2a). No way back. Join and wishlist edits are refused after the draw (`WRONG_STATE`).
 
 The host stays host for the whole exchange. The host role cannot be handed over in the core.
+
+## 2a. Final reveal (draft)
+
+After the gift exchange, the group can choose to show everyone the pairs. Nothing is shown until **every** member agrees.
+
+- **Reveal day.** Ticking is allowed only when the server's date is on or after `exchangeDate`. The date is compared in India time (`Asia/Kolkata`), using the server clock, never a value sent by the browser. Before that day the tick is refused with `409 REVEAL_DAY_NOT_REACHED`.
+- **The tick.** Each member (the host too, who is also a player) ticks "The gifts are exchanged, and I am ready to reveal everyone's pair". A member can untick any time before the group is `REVEALED`.
+- **Unanimity.** When the last current member ticks, in one version-checked write the group becomes `REVEALED`. That write is the point of no return: it cannot be undone and nobody can untick.
+- **Who sees the pairs.** Only members of that group, through `GET /groups/{groupId}/pairs`. Outsiders get `403 NOT_A_MEMBER`. The host has no extra power: the host also needs everyone's tick, and sees nothing before it.
+- **Counts, not names.** Before `REVEALED`, status shows how many members are ready and whether the caller is ready, never who else is.
+- **History.** A `REVEALED` group keeps its pairs, and every member can read them again whenever they open the group. A future "my groups" list (not in this change) would list these groups.
+- **If someone never ticks,** the group stays `LOCKED` and the pairs stay hidden. This is on purpose (secrecy is the default). Open decision: whether the host may close the group after a number of days, see the end of this section.
+- **No removal.** The roster is fixed from the first reveal (`LOCKED`), so "every member" always means the same people.
+
+**Open decisions (both to answer before code):**
+1. If a member never ticks, is waiting forever fine, or may the host reveal after N days past the exchange date?
+2. Show the pairs as first names only (the display names already shown inside the group)?
+3. Confirm India time for "on or after the exchange date".
+4. Rewrite the `CLAUDE.md` hard rule "Never log or return the full assignment map, including to the host" to say: *except from the pairs route once the group is REVEALED; logs still never contain pairings.*
 
 ## 3. Limits
 
@@ -74,6 +96,7 @@ The group is stored as one small DynamoDB item, and every limit above keeps it f
 | 409 | `GROUP_FULL` | 20 members already |
 | 409 | `LOCK_CONFIRMATION_REQUIRED` | First reveal without `confirmLock: true` |
 | 409 | `LOCKED` | Removal after any reveal |
+| 409 | `REVEAL_DAY_NOT_REACHED` | *Final reveal:* a tick before the exchange date (India time) |
 | 409 | `HOST_CANNOT_LEAVE` | The host tries to remove themselves |
 | 422 | `VALIDATION_FAILED` | Field missing, too long, wrong type |
 | 422 | `TOO_FEW_MEMBERS` | Draw with under 3 members, or a removal that would leave under 3 |
@@ -102,7 +125,13 @@ The group is stored as one small DynamoDB item, and every limit above keeps it f
     "memberId": "m_8f3k",
     "role": "HOST",              // "HOST" | "MEMBER"
     "hasWishlist": true,
-    "matchUpdated": false        // true if a repair changed MY recipient (private notice)
+    "matchUpdated": false,       // true if a repair changed MY recipient (private notice)
+    "ready": false               // final reveal: have I ticked "ready to reveal"?
+  },
+  "reveal": {                    // final reveal: counts only, never names
+    "opensOn": "2026-12-25",     // equals exchangeDate
+    "dayReached": false,         // server date (India time) is on or after opensOn
+    "readyCount": 2              // of memberCount; the caller's own flag is me.ready
   },
   "blocks": [ { "memberAId": "m_1", "memberBId": "m_2" } ]   // HOST ONLY, else omitted
 }
@@ -188,6 +217,28 @@ Errors: `NOT_HOST`, `WRONG_STATE`, `VERSION_CONFLICT`, `TOO_FEW_MEMBERS`, `DRAW_
 - The host cannot fetch anyone else's result.
 - The caller's `matchUpdated` flag is cleared at their first reveal.
 
+### `PUT /groups/{groupId}/me/ready` (member, state LOCKED; *final reveal, draft*)
+```jsonc
+// request
+{ "ready": true }
+// 200: counts only. When this was the last tick, state is "REVEALED".
+{ "ready": true, "readyCount": 5, "memberCount": 5, "state": "REVEALED", "version": 12 }
+```
+- Identity comes only from the token. The caller can change only their own flag.
+- Before the exchange date: `409 REVEAL_DAY_NOT_REACHED`. State not `LOCKED` (for example still `DRAWN`, or already `REVEALED`): `409 WRONG_STATE`. A non-member: `403 NOT_A_MEMBER`.
+- Ticking the same value again returns the same result and changes nothing.
+- The flag and the move to `REVEALED` are one version-checked write. The server retries a few times with a fresh read, as the reveal route does, and only then returns `409 VERSION_CONFLICT`. Two people ticking last at the same moment must end with exactly one `REVEALED` and both ticks counted.
+- Bumps `version` only when the group becomes `REVEALED`.
+
+### `GET /groups/{groupId}/pairs` (member, state REVEALED; *final reveal, draft*)
+```jsonc
+// 200: the whole group, first names only. The one place the full map is returned.
+{ "pairs": [ { "giverName": "Asha", "receiverName": "Riya" }, { "giverName": "Riya", "receiverName": "Dev" } ] }
+```
+- Any other state: `409 WRONG_STATE`. A non-member: `403 NOT_A_MEMBER`.
+- No `memberId`, no `sub`, no wishlists. The route is the only code that may read the whole map, and only when the stored state is `REVEALED` (checked in the same read).
+- Reads are not logged with their content. Logs never contain a name pair.
+
 ### `GET /groups/{groupId}/integrity` (member, state DRAWN or LOCKED)
 Lets any member see that the draw is valid without seeing who got whom. The server checks the stored draw with `checkInvariants` and returns **flags and counts only**:
 ```jsonc
@@ -245,7 +296,7 @@ Rules: validate input (no duplicate ids, no empty ids, no unknown ids in blocks,
 | Owner | Routes |
 |---|---|
 | **Participation and cloud side** | `GET /health`, `POST /groups`, `POST /groups/{id}/invite`, `POST /join`, `GET /groups/{id}`, wishlist `PUT` and `GET` |
-| **Draw and recovery side** | `PUT /groups/{id}/exclusions`, `POST /groups/{id}/draw`, `POST /groups/{id}/reveal`, `GET /groups/{id}/integrity`, `POST /groups/{id}/members/{memberId}/remove`, and the solver in section 5a |
+| **Draw and recovery side** | `PUT /groups/{id}/exclusions`, `POST /groups/{id}/draw`, `POST /groups/{id}/reveal`, `PUT /groups/{id}/me/ready` and `GET /groups/{id}/pairs` (final reveal, draft), `GET /groups/{id}/integrity`, `POST /groups/{id}/members/{memberId}/remove`, and the solver in section 5a |
 | **Draw and recovery side** (auth helper) | The shared auth helper: reads the verified `sub`, membership and host checks. Written and tested locally with mocked claims |
 | **Participation and cloud side** (authorizer) | The Cognito and JWT authorizer configuration in SAM |
 

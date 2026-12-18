@@ -1469,6 +1469,21 @@ small {
     grid-template-columns: 1fr;
   }
 }
+.scene-gifts {
+  --scene: url('/art/auth/scene-gifts.webp');
+  --scene-ratio: 1.012;
+}
+.trees-a { left: 29.2%; top: 2.1%; width: 44.4%; }
+.a-tl { left: 3.5%; top: 2.8%; width: 19.4%; }
+.a-tr { left: 79.9%; top: 3.4%; width: 17.4%; }
+.a-bl, .a-br, .b-bl, .b-br { clip-path: inset(16% 0 0 0); }
+.a-bl { left: 4.2%; top: 80.6%; width: 18.75%; }
+.a-br { left: 79.9%; top: 80.6%; width: 17.4%; }
+.trees-b { left: 15.7%; top: 2.9%; width: 70%; }
+.b-tl { left: 5.7%; top: 3.6%; width: 19.3%; }
+.b-tr { left: 75%; top: 3.6%; width: 19.3%; }
+.b-bl { left: 6.4%; top: 84.2%; width: 20.7%; }
+.b-br { left: 74.3%; top: 84.2%; width: 20.7%; }
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -5469,3 +5484,37 @@ button.float-back:hover:not(:disabled) .leaf {
   opacity: 0.9;
 }
 
+/* The six boxes for the emailed code */
+.paper .code-note {
+  margin: 2.4cqw 0 1.6cqw;
+  font-size: 4cqw;
+  font-style: normal;
+}
+.paper .code-field {
+  display: grid;
+  gap: 1.4cqw;
+  margin-top: 1cqw;
+}
+.paper .code-label {
+  font-size: 4.2cqw;
+  font-weight: 600;
+}
+.paper .code-boxes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.8cqw;
+}
+.paper .code-boxes input {
+  height: 11cqw;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  font-size: 5.4cqw;
+  font-weight: 600;
+  border-radius: 1.5cqw;
+}
+
+.paper .code-note { margin: 3.2cqw 0 2.4cqw; font-size: 3.4cqw; white-space: nowrap; }
+.paper .code-boxes input { height: 10cqw; }
+
+.paper .code-field { margin-bottom: 2.3cqw; }

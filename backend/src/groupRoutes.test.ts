@@ -140,6 +140,12 @@ describe('group routes through the handler', () => {
         commit: async () => ({ ok: false, reason: 'STALE' }),
         removeMember: async () => ({ ok: false, reason: 'STALE' }),
         readRecipient: async () => null,
+        inspectDraw: async () => null,
+        readPairs: async () => null,
+        indexGroup: async () => {},
+        unindexGroup: async () => {},
+        listIndexedGroupIds: async () => [],
+        getMany: async () => [],
       },
     }
     const res = await handler(makeEvent('POST', '/groups/g1/draw', 'sub-0', { expectedVersion: 4 }), broken)
@@ -182,5 +188,27 @@ describe('remove route through the handler', () => {
     const locked = await call('POST', '/groups/g1/members/m2/remove', 'sub-0', { expectedVersion: 5 })
     expect(locked.status).toBe(409)
     expect(locked.json['error']).toBe('LOCKED')
+  })
+})
+describe('GET /groups/{id}/integrity through the handler', () => {
+  it('answers a member with flags and counts, and refuses the rest with the contract errors', async () => {
+    const { call } = await world(5)
+    expect((await call('GET', '/groups/g1/integrity', 'sub-1')).json['error']).toBe('WRONG_STATE')
+    await call('POST', '/groups/g1/draw', 'sub-0', { expectedVersion: 4 })
+    const ok = await call('GET', '/groups/g1/integrity', 'sub-1')
+    expect(ok.status).toBe(200)
+    expect(ok.json).toEqual({
+      state: 'DRAWN',
+      ok: true,
+      checks: { everyoneGivesOnce: true, everyoneReceivesOnce: true, noSelfPair: true, noBlockedPair: true },
+      memberCount: 5,
+      assignmentCount: 5,
+    })
+    expect(ok.text).not.toMatch(/sub-|m\d/)
+    expect((await call('GET', '/groups/g1/integrity', 'stranger')).status).toBe(403)
+    expect((await call('GET', '/groups/nope/integrity', 'sub-1')).status).toBe(404)
+    expect((await call('GET', '/groups/g1/integrity', null)).status).toBe(401)
+    // Only GET reads it.
+    expect((await call('POST', '/groups/g1/integrity', 'sub-1', {})).status).toBe(404)
   })
 })

@@ -7,6 +7,7 @@ import type {
   DrawResponse,
   GroupStatus,
   HealthResponse,
+  IntegrityResponse,
   JoinResponse,
   RemoveMemberResponse,
   RevealResponse,
@@ -61,6 +62,7 @@ export type NonRevealResponses =
   | GroupStatus
   | ApiError
   | DrawImpossibleError
+  | IntegrityResponse
 
 // Compile-time checks: `tsc` (npm run typecheck) fails if any of these stop being true.
 export type NoPairingOrSubInNonReveal = Assert<HasNoForbiddenKey<NonRevealResponses>>
@@ -87,7 +89,8 @@ describe('public response shapes', () => {
       version: 1,
       memberCount: 1,
       members: [{ memberId: 'm_1', displayName: 'Asha', hasWishlist: false }],
-      me: { memberId: 'm_1', role: 'HOST', hasWishlist: false, matchUpdated: false },
+      me: { memberId: 'm_1', role: 'HOST', hasWishlist: false, matchUpdated: false, ready: false },
+      reveal: { opensOn: '2026-12-25', autoOpensOn: '2026-12-28', dayReached: false, readyCount: 0, pairsOpen: false },
     }
     const json = JSON.stringify(status)
     expect(json).not.toMatch(/"sub"|assignment|pairing/)
@@ -96,5 +99,17 @@ describe('public response shapes', () => {
   it('the reveal response holds only the caller\'s own result', () => {
     const reveal: RevealResponse = { receiverName: 'Riya', wishlist: ['Mug'], state: 'LOCKED' }
     expect(Object.keys(reveal).sort()).toEqual(['receiverName', 'state', 'wishlist'])
+  })
+
+  it('the integrity response holds flags and counts only, no id or pair', () => {
+    const integrity: IntegrityResponse = {
+      state: 'DRAWN',
+      ok: true,
+      checks: { everyoneGivesOnce: true, everyoneReceivesOnce: true, noSelfPair: true, noBlockedPair: true },
+      memberCount: 5,
+      assignmentCount: 5,
+    }
+    expect(Object.keys(integrity).sort()).toEqual(['assignmentCount', 'checks', 'memberCount', 'ok', 'state'])
+    expect(Object.keys(integrity.checks).sort()).toEqual(['everyoneGivesOnce', 'everyoneReceivesOnce', 'noBlockedPair', 'noSelfPair'])
   })
 })

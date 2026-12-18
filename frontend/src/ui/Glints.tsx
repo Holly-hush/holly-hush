@@ -11,6 +11,21 @@ const sparks = (pts: [number, number][], s?: number): Item[] => pts.map(([x, y])
 
 /** The pictures that come alive, by file. Positions were read off each picture. */
 export const SCENES: Record<string, Scene> = {
+  '/art/dash-tree.webp': {
+    w: 736,
+    h: 952,
+    snow: 'all',
+    items: [
+      { k: 'spark', x: 367, y: 80, s: 12 },
+      { k: 'lantern', x: 90, y: 365, s: 20 },
+      { k: 'lantern', x: 186, y: 525, s: 12 },
+      { k: 'lantern', x: 563, y: 555, s: 10 },
+      { k: 'lantern', x: 707, y: 530, s: 14 },
+      ...bulbs([[300, 215], [435, 275], [335, 355], [455, 470], [255, 565], [520, 570], [300, 635], [410, 625], [215, 655], [370, 150], [395, 420], [340, 520]], 5),
+      ...wins([[620, 415], [556, 420], [676, 415], [622, 600], [125, 250], [155, 255], [125, 330], [155, 335]], 4),
+      ...sparks([[367, 80], [330, 210], [420, 330], [300, 450], [470, 540], [250, 600], [520, 620], [180, 540], [600, 560], [640, 250]], 3),
+    ],
+  },
   '/art/snowmen-pair.webp': {
     w: 614,
     h: 868,

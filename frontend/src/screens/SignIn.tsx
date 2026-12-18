@@ -2,6 +2,7 @@ import { useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEve
 import { cognitoMessage } from '../api/errors.ts'
 import { navigate } from '../router.ts'
 import { CognitoError, confirmForgotPassword, confirmSignUp, forgotPassword, passwordProblem, resendCode, signIn, signUp } from '../auth/cognito.ts'
+import { emailProblem } from '../auth/email.ts'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
 import { Paper } from '../ui/Paper.tsx'
@@ -82,7 +83,8 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
     event.preventDefault()
     setMessage(null)
     const address = email.trim()
-    if (!address) return setMessage({ kind: 'error', text: 'Enter your email.' })
+    const addressProblem = emailProblem(address, { signUp: mode === 'signup' })
+    if (addressProblem) return setMessage({ kind: 'error', text: addressProblem })
     if (mode === 'signup' || mode === 'reset') {
       const problem = passwordProblem(password)
       if (problem) return setMessage({ kind: 'error', text: problem })

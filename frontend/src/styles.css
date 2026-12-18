@@ -5066,6 +5066,45 @@ button.float-back:hover:not(:disabled) .leaf {
   background: radial-gradient(circle, rgba(255, 224, 150, 0.4) 0%, rgba(255, 200, 110, 0.14) 45%, rgba(255, 190, 100, 0) 70%);
   animation: bodyGlow 5.2s ease-in-out infinite;
 }
+/* The river behind Santa: soft streaks of golden light slide slowly across the water and fade. */
+.glints .river {
+  position: absolute;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 45%, transparent 100%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.glints .river i {
+  position: absolute;
+  height: 3.2%;
+  min-height: 1px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255, 224, 150, 0.75), transparent);
+  filter: blur(0.6px);
+  opacity: 0;
+  animation: river-slide 6s ease-in-out infinite;
+}
+@keyframes river-slide {
+  0% {
+    opacity: 0;
+    transform: translateX(-18%);
+  }
+  35%,
+  65% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(32%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glints .river i {
+    animation: none;
+    opacity: 0.35;
+  }
+}
 .glints .spark {
   width: 2.6%;
   aspect-ratio: 1;

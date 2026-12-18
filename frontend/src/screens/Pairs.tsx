@@ -59,7 +59,7 @@ export function Pairs({ api, groupId, onState, onBack }: { api: Api; groupId: st
   return (
     <div className="rv pairs-board">
       <p className="rv-kicker">The big reveal</p>
-      <h1 className="rv-title">Everyone’s Secret Santa</h1>
+      <h1 className="rv-title pairs-title">Everyone’s Secret Santa</h1>
       {error && (
         <p className="message error" role="alert">
           {apiMessage(error)}
@@ -67,7 +67,7 @@ export function Pairs({ api, groupId, onState, onBack }: { api: Api; groupId: st
       )}
       {board === null && !error && <p className="rv-lead">Unwrapping the pairs…</p>}
       {board && (
-        <ul className={`pairs-list${board.pairs.length > 6 ? ' many' : ''}`} style={{ '--rows': Math.ceil(board.pairs.length / 2) } as CSSProperties}>
+        <ul className={`pairs-list${board.pairs.length > 12 ? ' many' : board.pairs.length > 6 ? ' mid' : ''}`} style={{ '--rows': Math.ceil(board.pairs.length / 2) } as CSSProperties}>
           {board.pairs.map((p, i) => (
             <li key={i} style={{ '--i': i } as CSSProperties}>
               <img src={`/art/wish/${PAIR_ICONS[i % PAIR_ICONS.length]}.png`} alt="" />

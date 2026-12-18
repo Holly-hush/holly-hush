@@ -143,6 +143,10 @@ describe('participation routes through the handler', () => {
         readRecipient: async () => null,
         inspectDraw: async () => null,
         readPairs: async () => null,
+        indexGroup: async () => {},
+        unindexGroup: async () => {},
+        listIndexedGroupIds: async () => [],
+        getMany: async () => [],
       },
     }
     const res = await handler(

@@ -180,3 +180,21 @@ export interface SetReadyResponse {
 export interface PairsResponse {
   pairs: { giverName: string; receiverName: string }[]
 }
+
+/** One row of "my groups". Only what the person already sees inside the group; no ids of people, no pairs. */
+export interface GroupListItem {
+  groupId: string
+  name: string
+  role: 'HOST' | 'MEMBER'
+  state: GroupState
+  exchangeDate: string
+  memberCount: number
+  /** The host's display name. */
+  hostName: string
+  /** False once the pairs have opened or the wait after the exchange day is over: history, not counted towards the limit. */
+  active: boolean
+}
+
+export interface ListGroupsResponse {
+  groups: GroupListItem[]
+}

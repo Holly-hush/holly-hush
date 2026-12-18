@@ -195,6 +195,12 @@ Resources:
             ApiId: !Ref Api
             Path: /groups
             Method: POST
+        ListGroups:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /groups
+            Method: GET
         CreateInvite:
           Type: HttpApi
           Properties:

@@ -24,6 +24,7 @@ const API_MESSAGES: Record<string, string> = {
   VERSION_CONFLICT: 'The group changed while you were working. It has been reloaded: please try again.',
   ALREADY_MEMBER: 'You are already in this group.',
   GROUP_FULL: 'This group is full.',
+  TOO_MANY_GROUPS: 'You are already in 5 active groups. Once one has finished, you can start or join another.',
   LOCK_CONFIRMATION_REQUIRED: 'Please confirm before you look at your match.',
   LOCKED: 'Someone has already seen their match, so people can no longer be removed.',
   HOST_CANNOT_LEAVE: 'The host cannot leave their own group.',

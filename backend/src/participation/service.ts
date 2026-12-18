@@ -1,6 +1,7 @@
 import {
   LIMITS,
   cryptoRandomInt,
+  groupIsActive,
   pairsAreOpen,
   readyCount,
   revealWindow,
@@ -8,6 +9,7 @@ import {
   type CreateInviteResponse,
   type GroupStatus,
   type JoinResponse,
+  type ListGroupsResponse,
   type WishlistResponse,
 } from '@holly-hush/shared'
 import { requireHost, requireMember, subFromClaims } from '../auth.ts'
@@ -22,6 +24,33 @@ export const JOIN_ATTEMPTS = 4
 
 const iso = (date: Date): string => date.toISOString().replace(/\.\d{3}Z$/, 'Z')
 const clock = (deps: Deps): Date => (deps.now ? deps.now() : new Date())
+
+/**
+ * Adds the group to the person's "my groups" index. Best effort and idempotent: the index only helps find groups, and the list
+ * re-checks membership on each group, so a failed write here must never fail the request that matters.
+ */
+async function indexBestEffort(repo: GroupRepository, sub: string, groupId: string): Promise<void> {
+  try {
+    await repo.indexGroup(sub, groupId)
+  } catch (err) {
+    // The error type only. Never a message: it could name a group.
+    console.error('index write failed', err instanceof Error ? err.name : 'unknown')
+  }
+}
+
+const isActive = (g: GroupCore, now: Date): boolean =>
+  groupIsActive({ state: g.state, ready: g.members.map((m) => m.ready === true), exchangeDate: g.exchangeDate, now })
+
+/**
+ * The groups this person is in that still count: found through the index, then re-checked on each group. Refuses a create or join once
+ * they are already in `LIMITS.activeGroupsMax`. The index can miss an old group, which can only let someone slip past, never wrongly block them.
+ */
+async function requireRoomForAnotherGroup(deps: Deps, sub: string): Promise<void> {
+  const ids = (await deps.repo.listIndexedGroupIds(sub)).slice(0, 100)
+  const now = clock(deps)
+  const active = (await deps.repo.getMany(ids)).filter((g) => g.members.some((m) => m.sub === sub) && isActive(g, now))
+  if (active.length >= LIMITS.activeGroupsMax) throw new ServiceError('TOO_MANY_GROUPS')
+}
 
 async function load(repo: GroupRepository, groupId: string): Promise<GroupCore> {
   const group = await repo.get(groupId)
@@ -48,6 +77,7 @@ export async function createGroup(
   const exchangeDate = isoDate(request.exchangeDate)
   const displayName = boundedText(request.displayName, LIMITS.displayNameLength)
 
+  await requireRoomForAnotherGroup(deps, sub)
   const randomInt = deps.randomInt ?? cryptoRandomInt
   const groupId = newGroupId(randomInt)
   const host: StoredMember = {
@@ -72,6 +102,7 @@ export async function createGroup(
   const invite = makeInvite(deps, groupId)
   // The group and its invite lookup item are written in one transaction.
   await deps.repo.createWithInvite(group, invite.record)
+  await indexBestEffort(deps.repo, sub, groupId)
   return { groupId, state: 'OPEN', version: 1, inviteCode: invite.code, inviteExpiresAt: invite.record.expiresAt }
 }
 
@@ -102,6 +133,7 @@ export async function join(
   // DynamoDB deletes expired items late, so expiry is checked here too.
   if (!invite || Date.parse(invite.expiresAt) <= clock(deps).getTime()) throw new ServiceError('INVITE_INVALID')
 
+  await requireRoomForAnotherGroup(deps, sub)
   const randomInt = deps.randomInt ?? cryptoRandomInt
   for (let attempt = 0; attempt < JOIN_ATTEMPTS; attempt++) {
     const group = await deps.repo.get(invite.groupId)
@@ -121,7 +153,10 @@ export async function join(
     }
     // Bumps the version, so a draw computed from the old roster is refused.
     const result = await deps.repo.commit(group.groupId, { kind: 'JOIN', expectedVersion: group.version, member })
-    if (result.ok) return { groupId: group.groupId, memberId: member.memberId }
+    if (result.ok) {
+      await indexBestEffort(deps.repo, sub, group.groupId)
+      return { groupId: group.groupId, memberId: member.memberId }
+    }
     // The group changed under us. Read again and recheck everything, including ALREADY_MEMBER.
   }
   throw new ServiceError('VERSION_CONFLICT')
@@ -132,6 +167,8 @@ export async function getGroupStatus(deps: Deps, claims: Claims, groupId: string
   const sub = subFromClaims(claims)
   const group = await load(deps.repo, groupId)
   const me = requireMember(group, sub)
+  // Groups made before the list existed join it the first time their member opens them.
+  await indexBestEffort(deps.repo, sub, groupId)
   const isHost = me.memberId === group.hostMemberId
   const flags = group.members.map((m) => m.ready === true)
   const now = clock(deps)
@@ -191,4 +228,41 @@ export async function getWishlist(deps: Deps, claims: Claims, groupId: string): 
   const group = await load(deps.repo, groupId)
   const me = requireMember(group, sub)
   return { items: [...me.wishlist] }
+}
+
+/**
+ * Every group the caller is in, as host or invited member. The index only says where to look: each group is read and kept
+ * only if the caller is still a member of it, so a stale or missing index entry can hide a group but never show one.
+ * Explicit response objects: no `sub`, no member ids, no wishlists, no assignment.
+ */
+export async function listGroups(deps: Deps, claims: Claims): Promise<ListGroupsResponse> {
+  const sub = subFromClaims(claims)
+  const ids = (await deps.repo.listIndexedGroupIds(sub)).slice(0, 100)
+  const found = await deps.repo.getMany(ids)
+  const mine = found.filter((g) => g.members.some((m) => m.sub === sub))
+  const keep = new Set(mine.map((g) => g.groupId))
+  // Drop entries for groups that are gone or that the caller was removed from. Best effort.
+  for (const id of ids) {
+    if (!keep.has(id)) {
+      try {
+        await deps.repo.unindexGroup(sub, id)
+      } catch (err) {
+        console.error('index cleanup failed', err instanceof Error ? err.name : 'unknown')
+      }
+    }
+  }
+  const groups = mine
+    .map((g) => ({
+      groupId: g.groupId,
+      name: g.name,
+      role: (g.members.find((m) => m.sub === sub)?.memberId === g.hostMemberId ? 'HOST' : 'MEMBER') as 'HOST' | 'MEMBER',
+      state: g.state,
+      exchangeDate: g.exchangeDate,
+      memberCount: g.members.length,
+      hostName: g.members.find((m) => m.memberId === g.hostMemberId)?.displayName ?? '',
+      active: isActive(g, clock(deps)),
+    }))
+    .sort((a, b) => (a.exchangeDate === b.exchangeDate ? a.name.localeCompare(b.name) : a.exchangeDate < b.exchangeDate ? 1 : -1))
+    .slice(0, LIMITS.myGroupsMax)
+  return { groups }
 }

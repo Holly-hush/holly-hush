@@ -1345,6 +1345,21 @@ small {
     grid-template-columns: 1fr;
   }
 }
+.scene-gifts {
+  --scene: url('/art/auth/scene-gifts.webp');
+  --scene-ratio: 1.012;
+}
+.trees-a { left: 29.2%; top: 2.1%; width: 44.4%; }
+.a-tl { left: 3.5%; top: 2.8%; width: 19.4%; }
+.a-tr { left: 79.9%; top: 3.4%; width: 17.4%; }
+.a-bl, .a-br, .b-bl, .b-br { clip-path: inset(16% 0 0 0); }
+.a-bl { left: 4.2%; top: 80.6%; width: 18.75%; }
+.a-br { left: 79.9%; top: 80.6%; width: 17.4%; }
+.trees-b { left: 15.7%; top: 2.9%; width: 70%; }
+.b-tl { left: 5.7%; top: 3.6%; width: 19.3%; }
+.b-tr { left: 75%; top: 3.6%; width: 19.3%; }
+.b-bl { left: 6.4%; top: 84.2%; width: 20.7%; }
+.b-br { left: 74.3%; top: 84.2%; width: 20.7%; }
 
 /* ---------- Paper pages: the sign-in letter and the Join ticket ---------- */
 .authpage {

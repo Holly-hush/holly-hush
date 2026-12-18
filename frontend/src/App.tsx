@@ -57,7 +57,7 @@ function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' |
     case 'integrity':
       return { src: ART.balconyQuiet, ratio: 0.774 }
     case 'pairs':
-      return { src: ART.globe, ratio: 0.806 }
+      return { src: ART.clockSquare, ratio: 0.651 }
     case 'reveal':
       return revealScene === 'globe' ? { src: ART.globe, ratio: 0.806 } : revealScene === 'quiet' ? { src: ART.balconyQuiet, ratio: 0.774 } : { src: ART.balcony, ratio: 0.763 }
     default:

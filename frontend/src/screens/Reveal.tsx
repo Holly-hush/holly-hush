@@ -1,12 +1,11 @@
-import { LIMITS, type GroupState } from '@holly-hush/shared'
+import type { GroupState } from '@holly-hush/shared'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Api } from '../api/client.ts'
 import { apiMessage, ApiError } from '../api/errors.ts'
+import { ideaUrl, shopSearchUrl, suggestIdeas } from '../gifts.ts'
 import { formatBudget, initialStep, revealBody, revealReducer, type RevealEvent, type RevealStep } from '../reveal.ts'
 import { dayView, type DayView } from '../finalReveal.ts'
-import { ideaUrl, shopSearchUrl, suggestIdeas, type GiftIdea } from '../gifts.ts'
-import { HollyBranch, HollyFlourish } from '../ui/Ornaments.tsx'
 import { useGroup } from '../useGroup.ts'
 
 /** Which picture sits beside the screen. */
@@ -98,7 +97,6 @@ function RevealBody({
   onPairs?: () => void
 }) {
   const [step, setStep] = useState<RevealStep>(() => initialStep(groupState))
-  const [gifts, setGifts] = useState(false)
   const alive = useRef(true)
   const heading = useRef<HTMLHeadingElement>(null)
 
@@ -152,10 +150,6 @@ function RevealBody({
     )
   }
 
-  if (step.kind === 'revealed' && gifts) {
-    return <GiftPanels wishlist={step.wishlist} budgetInr={budgetInr} onBack={() => setGifts(false)} />
-  }
-
   if (step.kind === 'revealed') {
     return (
       <div className="rv revealed">
@@ -182,22 +176,53 @@ function RevealBody({
                   •
                 </span>
                 <span className="rv-wish">{item}</span>
+                {shopSearchUrl(item) && (
+                  <a
+                    className="rv-shop"
+                    href={shopSearchUrl(item) ?? undefined}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Search for ${item} on Amazon.in (opens in a new tab)`}
+                    title="Search on Amazon.in"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" strokeWidth="2.4" />
+                      <path d="M15 15 L21 21" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+                    </svg>
+                  </a>
+                )}
               </li>
             ))}
           </ul>
         ) : (
           <p className="rv-empty">No wishlist yet. A thoughtful surprise works just as well.</p>
         )}
+        <h2 className="rv-sub rv-ideas-title">Santa’s little ideas</h2>
+        <ul className="rv-ideas">
+          {suggestIdeas(step.wishlist, budgetInr).map((idea) => (
+            <li key={idea.id}>
+              <a
+                className="rv-idea"
+                href={ideaUrl(idea)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${idea.title}, about ${formatBudget(idea.priceInr)}. Search on Amazon.in (opens in a new tab)`}
+              >
+                <span className="rv-idea-icon" aria-hidden="true">{idea.icon}</span>
+                <span className="rv-idea-title">{idea.title}</span>
+                <span className="rv-idea-price">about {formatBudget(idea.priceInr)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p className="rv-shop-note">Example ideas with made-up prices. Each one opens an Amazon.in search in a new tab.</p>
         <p className="rv-note">
           <Padlock className="rv-lock" />
           Keep it secret. This page forgets the name as soon as you leave it.
         </p>
         <div className="rv-row">
-          <button type="button" className="rv-btn" onClick={() => { setGifts(false); setStep({ kind: 'ready', needsConfirm: false }) }}>
+          <button type="button" className="rv-btn" onClick={() => setStep({ kind: 'ready', needsConfirm: false })}>
             Hide my match
-          </button>
-          <button type="button" className="rv-pill small" onClick={() => setGifts(true)}>
-            Find a gift
           </button>
           {onPairs && groupState === 'LOCKED' && (
             <button type="button" className="rv-pill small" onClick={onPairs}>
@@ -270,68 +295,3 @@ function RevealBody({
   )
 }
 
-const IDEA_PICTURE: Record<string, string> = { scarf: '/art/wish/scarf.png', cocoa: '/art/wish/chocolate.png', book: '/art/wish/book.png' }
-
-function IdeaPicture({ idea }: { idea: GiftIdea }) {
-  const src = IDEA_PICTURE[idea.id]
-  return src ? <img src={src} alt="" /> : <span className="rv-idea-emoji" aria-hidden="true">{idea.icon}</span>
-}
-
-/**
- * Gift ideas and a gift search, opened from the match. Links go to a plain shop search in a new tab. They are built from catalog
- * words or from text typed here, never from a name or a group.
- */
-function GiftPanels({ wishlist, budgetInr, onBack }: { wishlist: readonly string[]; budgetInr?: number; onBack: () => void }) {
-  const [query, setQuery] = useState('')
-  const link = shopSearchUrl(query)
-  return (
-    <div className="rv gifts">
-      <button type="button" className="rv-back-link" onClick={onBack}>
-        <span aria-hidden="true">←</span> <u>Back to my match</u>
-      </button>
-      <section className="rv-panel" aria-labelledby="rv-ideas-h"><HollyBranch side="right" id="gib" />
-        <h1 id="rv-ideas-h" className="rv-panel-title">Gift ideas</h1>
-        <HollyFlourish id="gi" />
-        <ul className="rv-ideas">
-          {suggestIdeas(wishlist, budgetInr, 3).map((idea) => (
-            <li key={idea.id}>
-              <IdeaPicture idea={idea} />
-              <span className="rv-idea-title">
-                {idea.title}
-                <small>about {formatBudget(idea.priceInr)}</small>
-              </span>
-              <a className="rv-shopbtn" href={ideaUrl(idea)} target="_blank" rel="noopener noreferrer" aria-label={`${idea.title}: search Amazon.in (opens in a new tab)`}>
-                Search Amazon
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p className="rv-shop-note">Example ideas with made-up prices.</p>
-      </section>
-      <section className="rv-panel" aria-labelledby="rv-search-h"><HollyBranch side="right" id="gsb" />
-        <h2 id="rv-search-h" className="rv-panel-title">Gift search</h2>
-        <HollyFlourish id="gs" />
-        <form
-          className="rv-search"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (link) window.open(link, '_blank', 'noopener,noreferrer')
-          }}
-        >
-          <label htmlFor="rv-q">Search for a gift</label>
-          <div className="rv-field">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" strokeWidth="2.2" />
-              <path d="M15 15 L21 21" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
-            </svg>
-            <input id="rv-q" value={query} maxLength={LIMITS.wishlistItemLength.max} onChange={(e) => setQuery(e.target.value)} placeholder="e.g. winter scarf" autoComplete="off" />
-          </div>
-          <button type="submit" className="rv-shopbtn big" disabled={link === null}>
-            Search Amazon
-          </button>
-          <p className="rv-shop-note">Opens Amazon in a new tab.</p>
-        </form>
-      </section>
-    </div>
-  )
-}

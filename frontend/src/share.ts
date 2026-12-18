@@ -4,6 +4,8 @@
  * the group's public details (name, budget, date), never any member's name, wishlist or match.
  */
 
+import { LIMITS } from '@holly-hush/shared'
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 export function formatRupees(amount: number): string {
@@ -32,11 +34,26 @@ export interface InviteDetails {
   link: string
 }
 
-export function inviteMessage(d: InviteDetails): string {
+/**
+ * The invitation, written like a friendly note: a greeting, one line on what it is, then labelled lines. WhatsApp
+ * turns *text* into bold. Only the group's public details go in (name, budget, date), never a member's name,
+ * wishlist or match. Mail apps do not turn *text* into bold, so a mail copy passes `bold: false` and gets the plain name.
+ */
+export function inviteMessage(d: InviteDetails, { bold = true }: { bold?: boolean } = {}): string {
+  const group = bold ? `*${d.groupName}*` : d.groupName
   return [
-    `You are invited to a Secret Santa: "${d.groupName}".`,
-    `Budget ${formatRupees(d.budgetInr)}, gifts on ${formatDate(d.exchangeDate)}.`,
-    `Open this link to join (it works for 48 hours): ${d.link}`,
+    'Hello! 🎅🎄',
+    'You are invited to join our Secret Santa on Holly Hush. Kindly join once you see this. 🎁',
+    '',
+    `Group: ${group}`,
+    `Budget: ${formatRupees(d.budgetInr)}`,
+    `Gifts on: ${formatDate(d.exchangeDate)}`,
+    'Link:',
+    d.link,
+    '',
+    'Everyone sees only their own match. No one in the app can see who has whom, not even the host. 🤫',
+    '',
+    `The link works for ${LIMITS.inviteValidHours} hours. Ho ho hush! ❄️`,
   ].join('\n')
 }
 

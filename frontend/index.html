@@ -3,8 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#070b24" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Holly Hush</title>
+    <meta name="description" content="Secret Santa, sorted. Set a budget, send one link, and everyone finds out who they are gifting. Only you can see your own match." />
+    <!-- The card WhatsApp, Messages and Slack show for a shared link. Chat apps read these tags from the page's HTML,
+         without running it, so they are fixed text. They cannot name the group, and the invite code is after the #,
+         which chat apps never fetch. The image address must be absolute: set VITE_SITE_URL (see .env.example). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Holly Hush" />
+    <meta property="og:title" content="You are invited to a Secret Santa 🎅" />
+    <meta property="og:description" content="Join with one tap, add your wishlist, and find out who you are gifting. Everyone sees only their own match." />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Holly Hush: a night sky with Santa's sleigh and Christmas trees" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>

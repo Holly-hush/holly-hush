@@ -13,6 +13,7 @@ import '@fontsource/nunito-sans/500.css'
 import '@fontsource/nunito-sans/600.css'
 import App from './App.tsx'
 import './styles.css'
+import './responsive.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

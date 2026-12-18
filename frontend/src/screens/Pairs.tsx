@@ -5,6 +5,8 @@ import { apiMessage, ApiError } from '../api/errors.ts'
 import { dayView, notYetLine, readyLine, waitLine } from '../finalReveal.ts'
 import { useGroup } from '../useGroup.ts'
 
+const PAIR_ICONS = ['scarf', 'chocolate', 'book'] as const
+
 /**
  * Everyone's pairs, first names only. The server hands the board over only once everyone has ticked "ready" (or the wait is
  * over) and only to members of this group. The board lives in this component's state: never stored, logged or put in a URL.
@@ -65,12 +67,13 @@ export function Pairs({ api, groupId, onState, onBack }: { api: Api; groupId: st
       )}
       {board === null && !error && <p className="rv-lead">Unwrapping the pairs…</p>}
       {board && (
-        <ul className="pairs-list">
+        <ul className={`pairs-list${board.pairs.length > 6 ? ' many' : ''}`} style={{ '--rows': Math.ceil(board.pairs.length / 2) } as CSSProperties}>
           {board.pairs.map((p, i) => (
             <li key={i} style={{ '--i': i } as CSSProperties}>
+              <img src={`/art/wish/${PAIR_ICONS[i % PAIR_ICONS.length]}.png`} alt="" />
               <span className="pairs-giver">{p.giverName}</span>
-              <span className="pairs-arrow" aria-label="was Secret Santa for">
-                ✦ →
+              <span className="pairs-arrow" aria-label="is Secret Santa for">
+                →
               </span>
               <span className="pairs-receiver">{p.receiverName}</span>
             </li>

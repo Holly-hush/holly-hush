@@ -121,7 +121,7 @@ function useDemo(): Api | null {
     if (!params.has('demo')) return
     const state = (params.get('demo') ?? '').toUpperCase()
     void import('./demo/demoApi.ts').then((m) =>
-      setApi(m.createDemoApi({ state: state === 'DRAWN' || state === 'LOCKED' ? state : 'OPEN', asHost: params.get('as') !== 'member', integrityFails: params.get('check') === 'fail', revealDay: params.get('day') === '1', pairsOpen: params.get('open') === '1' })),
+      setApi(m.createDemoApi({ state: state === 'DRAWN' || state === 'LOCKED' ? state : 'OPEN', asHost: params.get('as') !== 'member', integrityFails: params.get('check') === 'fail', revealDay: params.get('day') === '1', pairsOpen: params.get('open') === '1', people: Number(params.get('n')) || undefined })),
     )
   }, [])
   return api

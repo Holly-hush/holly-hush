@@ -8,8 +8,9 @@ import { ApiError } from '../api/errors.ts'
  * Open the app with `?demo`, `?demo=drawn`, `?demo=locked` and add `&as=member` to see a member instead of the host.
  * For the final reveal add `&day=1` (the exchange day has come: ticking works) or `&open=1` (everyone ticked: the pairs board is open).
  */
-export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asHost: boolean; integrityFails?: boolean; revealDay?: boolean; pairsOpen?: boolean }): Api {
-  const names = ['Mia', 'Theo', 'Ivy', 'Ruby']
+export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asHost: boolean; integrityFails?: boolean; revealDay?: boolean; people?: number; pairsOpen?: boolean }): Api {
+  const roster = ['Mia', 'Theo', 'Ivy', 'Ruby', 'Asha', 'Ben', 'Cleo', 'Dev', 'Esha', 'Finn', 'Gia', 'Hugo', 'Iris', 'Jay', 'Kia', 'Leo', 'Mara', 'Noor', 'Omar', 'Pia']
+  const names = roster.slice(0, Math.min(20, Math.max(3, options.people ?? 4)))
   let wishlist = ['Forest green scarf', 'Dark chocolate']
   let state = options.state
   let version = 4

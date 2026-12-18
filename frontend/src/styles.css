@@ -5554,3 +5554,6 @@ button.float-back:hover:not(:disabled) .leaf {
 .rv.revealed .rv-row .rv-btn, .rv.revealed .rv-row button.rv-pill { padding-left: calc(var(--u) * 22); padding-right: calc(var(--u) * 22); }
 
 .page .rv.pairs-board button.rv-pill.small.pairs-back { height: calc(var(--u) * 54); padding: 0 calc(var(--u) * 22); font-size: calc(var(--u) * 28); line-height: 1; }
+
+.pairs-bar-track { width: 100%; height: calc(var(--u) * 20); border: 1.5px solid rgba(224, 168, 58, 0.85); border-radius: 999px; background: rgba(8, 20, 48, 0.8); overflow: hidden; }
+.pairs-bar-track i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #c8892c, #ffe9a6); box-shadow: 0 0 12px rgba(255, 217, 138, 0.6); transition: width 0.6s ease; }

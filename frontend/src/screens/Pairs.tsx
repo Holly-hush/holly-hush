@@ -119,10 +119,8 @@ export function Pairs({ api, groupId, onState, onBack }: { api: Api; groupId: st
                 <input type="checkbox" checked={day.ready} disabled={busy} onChange={(e) => void tick(e.target.checked)} />
                 <span>I am ready to reveal my pair</span>
               </label>
-              <div className="pairs-dots" role="img" aria-label={readyLine(day.readyCount, day.memberCount)}>
-                {Array.from({ length: day.memberCount }, (_, i) => (
-                  <img key={i} className={`pairs-pet dot${i < day.readyCount ? ' on' : ''}`} src={`/art/pets/${PETS[i % PETS.length]}.png`} alt="" />
-                ))}
+              <div className="pairs-bar-track" role="progressbar" aria-valuemin={0} aria-valuemax={day.memberCount} aria-valuenow={day.readyCount} aria-label={readyLine(day.readyCount, day.memberCount)}>
+                <i style={{ width: `${Math.round((day.readyCount / Math.max(1, day.memberCount)) * 100)}%` }} />
               </div>
               <p className="pairs-daycount" aria-live="polite">
                 {readyLine(day.readyCount, day.memberCount)}

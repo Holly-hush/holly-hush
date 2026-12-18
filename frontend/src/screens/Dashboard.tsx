@@ -250,6 +250,19 @@ function Body({ api, status, reload, crumb, onGone }: { api: Api; status: GroupS
             })}
           </ul>
         </section>
+        {isHost && status.state === 'OPEN' && (
+          <section className="gp-card hd-invite">
+            <h2>Need to invite someone?</h2>
+            <button type="button" className="hd-pill" disabled={invite.phase === 'working'} onClick={() => void makeInvite()}>
+              {invite.phase === 'working' ? 'Making…' : 'New invite'}
+            </button>
+            {invite.phase === 'error' && (
+              <p className="message error" role="alert">
+                We could not make a new invite. Please try again.
+              </p>
+            )}
+          </section>
+        )}
         <section className="gp-card gp-leave hd-leave">
           <h2>Leave this group</h2>
           <HollyFlourish id="hlf" />
@@ -274,32 +287,6 @@ function Body({ api, status, reload, crumb, onGone }: { api: Api; status: GroupS
         </div>
 
         <div className="hd-side">
-          {isHost && status.state === 'OPEN' && (
-            <section className="gp-card hd-invite">
-              <h2>Need to invite someone?</h2>
-              <button type="button" className="hd-pill" disabled={invite.phase === 'working'} onClick={() => void makeInvite()}>
-                {invite.phase === 'working' ? 'Making…' : 'New invite'}
-              </button>
-              {invite.phase === 'error' && (
-                <p className="message error" role="alert">
-                  We could not make a new invite. Please try again.
-                </p>
-              )}
-            </section>
-          )}
-          {isHost && status.state === 'OPEN' && (
-            <section className="gp-card hd-excl">
-              <div>
-                <h2>Exclusions</h2>
-                <p>
-                  {blockedCount} blocked {blockedCount === 1 ? 'pair' : 'pairs'}
-                </p>
-              </div>
-              <button type="button" className="hd-pill" onClick={() => navigate('/exclusions')}>
-                Edit exclusions
-              </button>
-            </section>
-          )}
           <section className="gp-card gp-draw hd-draw">
             <h2>Secret Santa draw</h2>
             <p>{status.state === 'OPEN' ? (isHost ? 'Everyone’s match stays private.' : 'Waiting for the host. Everyone’s match stays private.') : status.state === 'DRAWN' ? 'The names are drawn. Everyone’s match stays private.' : 'Names are revealed, and the group is locked.'}</p>
@@ -322,6 +309,19 @@ function Body({ api, status, reload, crumb, onGone }: { api: Api; status: GroupS
             {isHost && status.state === 'OPEN' && blocker && <p className="hd-why">{describeDrawBlocker(blocker, status.memberCount)}</p>}
           </section>
           <Wishlist api={api} groupId={status.groupId} editable={view.canEditWishlist} onSaved={() => void reload()} />
+          {isHost && status.state === 'OPEN' && (
+            <section className="gp-card hd-excl">
+              <div>
+                <h2>Exclusions</h2>
+                <p>
+                  {blockedCount} blocked {blockedCount === 1 ? 'pair' : 'pairs'}
+                </p>
+              </div>
+              <button type="button" className="hd-pill" onClick={() => navigate('/exclusions')}>
+                Edit exclusions
+              </button>
+            </section>
+          )}
         </div>
       </div>
 

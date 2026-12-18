@@ -8092,3 +8092,33 @@ button.float-back:hover:not(:disabled) .leaf {
   color: #8fe0b0;
   opacity: 1;
 }
+
+/* Neater arrangement: members, new invite and leaving on the left; the draw, my wishlist and exclusions on the right */
+.hd-main .gp-card.hd-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 10) calc(var(--u) * 18);
+  padding: calc(var(--u) * 16) calc(var(--u) * 26);
+  text-align: left;
+}
+.hd-main .gp-card.hd-invite h2 {
+  margin: 0;
+  font-size: calc(var(--u) * 27);
+  white-space: nowrap;
+}
+.hd-main .gp-card.hd-invite .hd-pill {
+  margin: 0;
+  min-width: calc(var(--u) * 150);
+}
+.hd-main .gp-card.hd-invite .message {
+  flex-basis: 100%;
+  margin: 0;
+}
+.hd-side .gp-card.hd-excl {
+  padding-block: calc(var(--u) * 14);
+}
+.hd .gp-members {
+  min-height: 0;
+}

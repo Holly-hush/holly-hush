@@ -7299,7 +7299,7 @@ button.float-back:hover:not(:disabled) .leaf {
 .start-play {
   position: absolute;
   left: 9.75cqw;
-  top: 45.8cqw;
+  top: min(44.2cqw, calc(100vh - 4cqw));
   width: 30cqw;
   margin: 0;
   display: flex;
@@ -7310,7 +7310,7 @@ button.float-back:hover:not(:disabled) .leaf {
   align-items: center;
   gap: 0.8cqw;
   min-height: 0;
-  padding: 0.7cqw 2.2cqw;
+  padding: 0.5cqw 2cqw;
   font-family: var(--body);
   font-size: 1.5cqw;
   font-weight: 600;

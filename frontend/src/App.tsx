@@ -9,6 +9,8 @@ import { Home } from './screens/Home.tsx'
 import { Join } from './screens/Join.tsx'
 import { Landing } from './screens/Landing.tsx'
 import { MyGroups } from './screens/MyGroups.tsx'
+import { Dashboard } from './screens/Dashboard.tsx'
+import { Exclusions } from './screens/Exclusions.tsx'
 import { Reveal, type RevealScene } from './screens/Reveal.tsx'
 import { Integrity } from './screens/Integrity.tsx'
 import { Pairs } from './screens/Pairs.tsx'
@@ -98,6 +100,8 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   if (route.name === 'join') screen = <Join api={api} initialCode={route.code} onJoined={enter} />
   else if (route.name === 'create') screen = <Create api={api} onDone={enter} onMade={setGroupMade} />
   else if (route.name === 'groups') screen = <MyGroups api={api} groupId={groupId} onOpen={(id) => { rememberGroupId(id); enter(id) }} />
+  else if (route.name === 'dashboard' && groupId) screen = <Dashboard api={api} groupId={groupId} onState={setGroupState} onBack={() => navigate('/group')} />
+  else if (route.name === 'exclusions' && groupId) screen = <Exclusions api={api} groupId={groupId} onState={setGroupState} onHost={setGroupHost} onBack={() => navigate('/group')} />
   else if (route.name === 'reveal' && groupId) screen = <Reveal api={api} groupId={groupId} onScene={setRevealScene} onState={setGroupState} onBack={() => navigate('/group')} onPairs={() => navigate('/pairs')} />
   else if (route.name === 'integrity' && groupId) screen = <Integrity api={api} groupId={groupId} onState={setGroupState} onHost={setGroupHost} onBack={() => navigate('/group')} onReveal={() => navigate('/reveal')} />
   else if (route.name === 'pairs' && groupId) screen = <Pairs api={api} groupId={groupId} onState={setGroupState} onBack={() => navigate('/group')} />

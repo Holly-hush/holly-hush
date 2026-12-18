@@ -63,6 +63,11 @@ export function Landing() {
               Sign in
             </button>
           </p>
+          <p className="start-play">
+            <button type="button" className="link" onClick={() => navigate('/playground')}>
+              Just looking? Try the playground
+            </button>
+          </p>
         </main>
       </div>
     </div>

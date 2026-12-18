@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react'
 import { cognitoMessage } from '../api/errors.ts'
 import { navigate } from '../router.ts'
 import { CognitoError, confirmForgotPassword, confirmSignUp, forgotPassword, passwordProblem, resendCode, signIn, signUp } from '../auth/cognito.ts'
@@ -10,9 +10,62 @@ type Mode = 'signin' | 'signup' | 'confirm' | 'forgot' | 'reset'
 
 const errorCode = (err: unknown): string => (err instanceof CognitoError ? err.code : 'Unknown')
 
+const CODE_LENGTH = 6
+
+/** Six boxes for the emailed code. Typing moves on, Backspace goes back, and a pasted code fills them all. */
+function CodeBoxes({ value, onChange }: { value: string; onChange: (next: string) => void }) {
+  const boxes = useRef<Array<HTMLInputElement | null>>([])
+  const digits = value.replace(/\D/g, '').slice(0, CODE_LENGTH)
+  const focus = (i: number) => boxes.current[Math.max(0, Math.min(CODE_LENGTH - 1, i))]?.focus()
+
+  function type(i: number, raw: string) {
+    const typed = raw.replace(/\D/g, '')
+    if (!typed) return
+    const next = (digits.slice(0, i) + typed).slice(0, CODE_LENGTH)
+    onChange(next + digits.slice(next.length))
+    focus(next.length)
+  }
+  function key(i: number, e: KeyboardEvent<HTMLInputElement>) {
+    if (e.key === 'Backspace') {
+      e.preventDefault()
+      const at = digits[i] ? i : i - 1
+      if (at >= 0) onChange(digits.slice(0, at) + digits.slice(at + 1))
+      focus(at)
+    } else if (e.key === 'ArrowLeft') focus(i - 1)
+    else if (e.key === 'ArrowRight') focus(i + 1)
+  }
+  function paste(e: ClipboardEvent<HTMLInputElement>) {
+    e.preventDefault()
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, CODE_LENGTH)
+    onChange(pasted)
+    focus(pasted.length)
+  }
+
+  return (
+    <div className="code-boxes" role="group" aria-label="Confirmation code">
+      {Array.from({ length: CODE_LENGTH }, (_, i) => (
+        <input
+          key={i}
+          autoFocus={i === 0}
+          ref={(el) => { boxes.current[i] = el }}
+          inputMode="numeric"
+          autoComplete={i === 0 ? 'one-time-code' : 'off'}
+          maxLength={CODE_LENGTH}
+          aria-label={`Digit ${i + 1} of ${CODE_LENGTH}`}
+          value={digits[i] ?? ''}
+          onChange={(e) => type(i, e.target.value)}
+          onKeyDown={(e) => key(i, e)}
+          onPaste={paste}
+          onFocus={(e) => e.target.select()}
+        />
+      ))}
+    </div>
+  )
+}
+
 /** Sign in, create an account, and confirm the emailed code. The password is held in memory only. */
 export function SignIn({ config, invited = false }: { config: AppConfig; invited?: boolean }) {
-  const [mode, setMode] = useState<Mode>('signin')
+  const [mode, setMode] = useState<Mode>(import.meta.env.DEV && new URLSearchParams(location.search).get('step') === 'confirm' ? 'confirm' : 'signin') // ?step=confirm: dev only, to look at the page
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
@@ -40,26 +93,26 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
         await enter()
       } else if (mode === 'signup') {
         await signUp(config, address, password)
-        setMode('confirm')
-        setMessage({ kind: 'info', text: 'We emailed you a code. Enter it below to finish.' })
+        setMode('confirm') // the note on the letter says the code is on its way
       } else if (mode === 'forgot') {
         await forgotPassword(config, address)
         setMode('reset')
         setMessage({ kind: 'info', text: 'If that email has an account, we sent a code. Enter it with a new password.' })
       } else if (mode === 'reset') {
+        if (code.length !== CODE_LENGTH) return setMessage({ kind: 'error', text: 'Enter the six-digit code from the email.' })
         await confirmForgotPassword(config, address, code.trim(), password)
         setMode('signin')
         setPassword('')
         setCode('')
         setMessage({ kind: 'info', text: 'Your password is changed. Sign in with the new one.' })
       } else {
+        if (code.length !== CODE_LENGTH) return setMessage({ kind: 'error', text: 'Enter the six-digit code from the email.' })
         await confirmSignUp(config, address, code.trim())
         await enter() // the password typed a moment ago is still in memory
       }
     } catch (err) {
       if (mode === 'signin' && errorCode(err) === 'UserNotConfirmedException') {
         setMode('confirm')
-        setMessage({ kind: 'info', text: cognitoMessage('UserNotConfirmedException') })
       } else {
         fail(err)
       }
@@ -102,7 +155,7 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
             ? 'Reset password'
             : 'New password'
   const buttonText =
-    mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send code' : mode === 'reset' ? 'Set new password' : 'Confirm'
+    mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send code' : mode === 'reset' ? 'Set new password' : 'Confirm email'
 
   return (
     <div className="authpage">
@@ -123,13 +176,14 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
           <div className="paper-rule" aria-hidden="true">
             <i>✦</i>
           </div>
+          {mode === 'confirm' && <p className="paper-note code-note">Enter the six-digit code we sent to your email.</p>}
           {invited && <p className="paper-note">You have been invited to a Secret Santa. Sign in or create an account, and you can join with one tap.</p>}
           <form onSubmit={submit} noValidate>
-            {/* On the reset step the address is already known and fixed, so the field is left out to keep the card short. */}
-            {mode !== 'reset' && (
+            {/* The address is already known on the confirm and reset steps, so the field is left out to keep the card short. */}
+            {mode !== 'confirm' && mode !== 'reset' && (
               <label>
                 Email
-                <input type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} disabled={mode === 'confirm'} required />
+                <input type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} required />
               </label>
             )}
             {mode === 'forgot' && <p className="paper-note">Enter your email and we will send you a code to choose a new password.</p>}
@@ -147,10 +201,10 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
               </label>
             )}
             {(mode === 'confirm' || mode === 'reset') && (
-              <label>
-                Code from the email
-                <input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={(e) => setCode(e.target.value)} required />
-              </label>
+              <div className="code-field">
+                <span className="code-label">{mode === 'reset' ? 'Reset code' : 'Confirmation code'}</span>
+                <CodeBoxes value={code} onChange={setCode} />
+              </div>
             )}
             {message && (
               <p className={message.kind === 'error' ? 'message error' : 'message'} role={message.kind === 'error' ? 'alert' : 'status'}>

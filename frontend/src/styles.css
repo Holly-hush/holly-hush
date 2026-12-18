@@ -3048,7 +3048,7 @@ button.float-back:hover:not(:disabled) .leaf {
   margin-top: 18px;
 }
 
-/* ============================================================
+/* =====================================================
    Inside pages scale with the window. One unit, --u, is 1px of the 1672x940 design,
    so every size below is written as u(N) = N pixels of the mockup. Nothing is fixed in pixels.
    ============================================================ */
@@ -7718,3 +7718,38 @@ button.float-back:hover:not(:disabled) .leaf {
     animation: none;
   }
 }
+
+/* The six boxes for the emailed code */
+.paper .code-note {
+  margin: 2.4cqw 0 1.6cqw;
+  font-size: 4cqw;
+  font-style: normal;
+}
+.paper .code-field {
+  display: grid;
+  gap: 1.4cqw;
+  margin-top: 1cqw;
+}
+.paper .code-label {
+  font-size: 4.2cqw;
+  font-weight: 600;
+}
+.paper .code-boxes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.8cqw;
+}
+.paper .code-boxes input {
+  height: 11cqw;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  font-size: 5.4cqw;
+  font-weight: 600;
+  border-radius: 1.5cqw;
+}
+
+.paper .code-note { margin: 3.2cqw 0 2.4cqw; font-size: 3.4cqw; white-space: nowrap; }
+.paper .code-boxes input { height: 10cqw; }
+
+.paper .code-field { margin-bottom: 2.3cqw; }

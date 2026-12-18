@@ -4328,7 +4328,8 @@ button.float-back:hover:not(:disabled) .leaf {
 }
 /* Home: the whole moon shows, to the right of the cards */
 .art img[src$="home-sleigh.webp"] {
-  scale: 0.88;
+  scale: 0.84;
+  translate: calc(var(--uw) * 70) 0;
   transform-origin: 100% 40%;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%), linear-gradient(180deg, transparent 0, #000 14%, #000 88%, transparent 100%);
   -webkit-mask-composite: source-in;
@@ -5636,8 +5637,8 @@ button.float-back:hover:not(:disabled) .leaf {
   overflow: hidden;
   text-align: left;
   color: #fbf3e2;
-  background: linear-gradient(180deg, #0f2253, #091a44);
-  border: 1px solid rgba(233, 196, 106, 0.55);
+  background: linear-gradient(180deg, rgba(14, 26, 58, 0.9), rgba(6, 12, 30, 0.94));
+  border: 1px solid rgba(226, 182, 110, 0.9);
   border-radius: calc(var(--uw) * 22);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   animation: wayIn 0.7s var(--ease) both;
@@ -5702,10 +5703,6 @@ button.float-back:hover:not(:disabled) .leaf {
   flex: none;
   object-fit: contain;
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent);
-  mask-composite: intersect;
   transition: transform 0.5s var(--ease);
 }
 .hc:hover .hc-art {
@@ -5714,6 +5711,10 @@ button.float-back:hover:not(:disabled) .leaf {
 .hc.wide .hc-art {
   width: calc(var(--uw) * 430);
   margin: calc(var(--uw) * -30) calc(var(--uw) * -40) calc(var(--uw) * -30) 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%), linear-gradient(180deg, #000 80%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 12%), linear-gradient(180deg, #000 80%, transparent 100%);
+  mask-composite: intersect;
 }
 .page button.hc .hc-art {
   width: calc(var(--uw) * 150);

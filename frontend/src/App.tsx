@@ -9,6 +9,7 @@ import { Home } from './screens/Home.tsx'
 import { Join } from './screens/Join.tsx'
 import { Landing } from './screens/Landing.tsx'
 import { MyGroups } from './screens/MyGroups.tsx'
+import { Reveal, type RevealScene } from './screens/Reveal.tsx'
 import { SignIn } from './screens/SignIn.tsx'
 import { forgetGroupId, rememberedGroupId } from './storage.ts'
 import { Shell } from './ui/Shell.tsx'
@@ -35,7 +36,7 @@ function Misconfigured({ missing }: { missing: string[] }) {
 }
 
 /** Which picture sits beside each page. */
-function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null, revealScene: 'wrapped' | 'quiet' | 'globe', playScene: 'room' | 'draw'): { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean } {
+function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null, revealScene: RevealScene, playScene: 'room' | 'draw'): { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean } {
   switch (route.name) {
     case 'groups':
       return { src: ART.snowmenPair, ratio: 0.67 }
@@ -67,6 +68,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   const [groupMade, setGroupMade] = useState(false)
   const [groupState, setGroupState] = useState<'OPEN' | 'DRAWN' | 'LOCKED' | null>(null)
   const [groupHost, setGroupHost] = useState(false)
+  const [revealScene, setRevealScene] = useState<RevealScene>('wrapped')
 
   // Signing in from the start page leaves its address behind; go on to where the person was heading (or home).
   const afterSignIn = route.name === 'signin' ? route.next : null
@@ -92,10 +94,11 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   if (route.name === 'join') screen = <Join api={api} initialCode={route.code} onJoined={enter} />
   else if (route.name === 'create') screen = <Create api={api} onDone={enter} onMade={setGroupMade} />
   else if (route.name === 'groups') screen = <MyGroups api={api} groupId={groupId} />
+  else if (route.name === 'reveal' && groupId) screen = <Reveal api={api} groupId={groupId} onScene={setRevealScene} onState={setGroupState} onBack={() => navigate('/group')} />
   else if (route.name === 'group' && groupId) screen = <GroupPage api={api} groupId={groupId} onGone={leaveGroup} onState={setGroupState} onHost={setGroupHost} />
   else screen = <Home notice={notice} hasGroup={groupId !== null} />
 
-  const art = artFor(route, groupMade, groupState, 'wrapped', 'room')
+  const art = artFor(route, groupMade, groupState, revealScene, 'room')
   return (
     <Shell route={route} art={art.src} artPosition={art.position} artRatio={art.ratio} artFx={art.fx} artRock={art.rock} groupState={groupState} isHost={groupHost} onSignOut={onSignOut}>
       {screen}

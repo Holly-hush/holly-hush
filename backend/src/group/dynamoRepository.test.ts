@@ -243,3 +243,34 @@ class DynamicRepo {
     return this.repo.removeMember('g1', { memberId: 'm1', expectedVersion: 5, state: 'DRAWN', repair: repairFn })
   }
 }
+describe('DynamoGroupRepository.inspectDraw', () => {
+  it('reads state, blocks, assignment and member ids in ONE request, and hands them to the callback only', async () => {
+    const rec = new Recorder(() => ({
+      Item: {
+        state: 'DRAWN',
+        blocks: [{ memberAId: 'm1', memberBId: 'm2' }],
+        assignment: { m1: 'm2', m2: 'm1' },
+        members: { m1: { sub: 's1' }, m2: { sub: 's2' } },
+      },
+    }))
+    const repo = new DynamoGroupRepository(rec, 'T')
+    const out = await repo.inspectDraw('g1', (view) => ({ n: view.assignment.size, members: view.members.length, blocked: view.blocked.length, state: view.state }))
+    expect(out).toEqual({ n: 2, members: 2, blocked: 1, state: 'DRAWN' })
+    expect(rec.sent).toHaveLength(1)
+    const input = rec.sent[0]!.input
+    expect(input['ConsistentRead']).toBe(true)
+    expect(input['ProjectionExpression']).toBe('#state, blocks, assignment, members')
+    expect(aliasesMatch(input)).toBe(true)
+  })
+
+  it('returns null when the group is missing or has no assignment, without calling the callback', async () => {
+    let called = false
+    const inspect = () => {
+      called = true
+      return 1
+    }
+    expect(await new DynamoGroupRepository(new Recorder(() => ({})), 'T').inspectDraw('g1', inspect)).toBeNull()
+    expect(await new DynamoGroupRepository(new Recorder(() => ({ Item: { state: 'OPEN', blocks: [], members: {} } })), 'T').inspectDraw('g1', inspect)).toBeNull()
+    expect(called).toBe(false)
+  })
+})

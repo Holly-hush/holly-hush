@@ -96,7 +96,11 @@ async function groupOfSix(call: ReturnType<typeof world>['call']) {
   })
   const drawn = await call('draw', 'POST', `/groups/${groupId}/draw`, subOf('Asha'), { expectedVersion: excl.json['version'] })
   for (const name of NAMES) await call('status', 'GET', `/groups/${groupId}`, subOf(name))
+  for (const name of NAMES) await call('integrity', 'GET', `/groups/${groupId}/integrity`, subOf(name))
   // Refused requests: every one of these is a response too.
+  await call('refused', 'GET', `/groups/${groupId}/integrity`, 'sub-outsider')
+  await call('refused', 'GET', `/groups/${groupId}/integrity`, null)
+  await call('refused', 'GET', '/groups/g_doesnotexist/integrity', subOf('Asha'))
   await call('refused', 'GET', `/groups/${groupId}`, 'sub-outsider')
   await call('refused', 'GET', `/groups/${groupId}/me/wishlist`, 'sub-outsider')
   await call('refused', 'POST', `/groups/${groupId}/reveal`, 'sub-outsider', { confirmLock: true })
@@ -113,6 +117,7 @@ async function groupOfSix(call: ReturnType<typeof world>['call']) {
   await call('refused', 'GET', `/groups/${groupId}`, null)
   for (const name of NAMES) await call('reveal', 'POST', `/groups/${groupId}/reveal`, subOf(name), { confirmLock: true })
   for (const name of NAMES) await call('reveal', 'POST', `/groups/${groupId}/reveal`, subOf(name), {})
+  for (const name of NAMES) await call('integrity', 'GET', `/groups/${groupId}/integrity`, subOf(name))
   await call('refused', 'POST', `/groups/${groupId}/members/${ids['Ravi']}/remove`, subOf('Asha'), { expectedVersion: 99 })
   await call('refused', 'PUT', `/groups/${groupId}/exclusions`, subOf('Asha'), { expectedVersion: 99, blocks: [] })
   return { groupId, ids, code }
@@ -232,17 +237,23 @@ describe('leak scan: a full six-person group and a group with a repair, through 
       else if (r.path.endsWith('/exclusions')) expect(sorted(r.json), tag).toEqual(['blocks', 'version'])
       else if (r.path.endsWith('/draw')) expect(sorted(r.json), tag).toEqual(['state', 'version'])
       else if (r.path.endsWith('/reveal')) expect(sorted(r.json), tag).toEqual(['receiverName', 'state', 'wishlist'])
-      else if (r.path.endsWith('/remove')) {
+      else if (r.path.endsWith('/integrity')) {
+        expect(sorted(r.json), tag).toEqual(['assignmentCount', 'checks', 'memberCount', 'ok', 'state'])
+        expect(sorted(r.json['checks'] as object), tag).toEqual(['everyoneGivesOnce', 'everyoneReceivesOnce', 'noBlockedPair', 'noSelfPair'])
+        expect(r.json['ok'], tag).toBe(true)
+      } else if (r.path.endsWith('/remove')) {
         expect(['removed', 'repair', 'version'].filter((k) => k in r.json).sort(), tag).toEqual(sorted(r.json))
         if ('repair' in r.json) expect(sorted(r.json['repair'] as object), tag).toEqual(['changed', 'preserved'])
       } else {
         // group status
         const status = r.json as { members: object[]; me: object; blocks?: object[] }
         const isHost = (status.me as { role: string }).role === 'HOST'
-        const expected = ['budgetInr', 'exchangeDate', 'groupId', 'me', 'memberCount', 'members', 'name', 'state', 'version', ...(isHost ? ['blocks'] : [])].sort()
+        const expected = ['budgetInr', 'exchangeDate', 'groupId', 'me', 'memberCount', 'members', 'name', 'reveal', 'state', 'version', ...(isHost ? ['blocks'] : [])].sort()
         expect(sorted(r.json), tag).toEqual(expected)
         for (const m of status.members) expect(sorted(m), tag).toEqual(['displayName', 'hasWishlist', 'memberId'])
-        expect(sorted(status.me), tag).toEqual(['hasWishlist', 'matchUpdated', 'memberId', 'role'])
+        expect(sorted(status.me), tag).toEqual(['hasWishlist', 'matchUpdated', 'memberId', 'ready', 'role'])
+        // Final reveal: counts and flags only, never who has ticked.
+        expect(sorted((status as unknown as { reveal: object }).reveal), tag).toEqual(['autoOpensOn', 'dayReached', 'opensOn', 'pairsOpen', 'readyCount'])
         for (const b of status.blocks ?? []) expect(sorted(b), tag).toEqual(['memberAId', 'memberBId'])
       }
     }

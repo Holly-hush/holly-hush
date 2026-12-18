@@ -65,7 +65,7 @@ function CodeBoxes({ value, onChange }: { value: string; onChange: (next: string
 
 /** Sign in, create an account, and confirm the emailed code. The password is held in memory only. */
 export function SignIn({ config, invited = false }: { config: AppConfig; invited?: boolean }) {
-  const [mode, setMode] = useState<Mode>('signin')
+  const [mode, setMode] = useState<Mode>(import.meta.env.DEV && new URLSearchParams(location.search).get('step') === 'confirm' ? 'confirm' : 'signin') // ?step=confirm: dev only, to look at the page
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')

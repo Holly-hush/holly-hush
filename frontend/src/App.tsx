@@ -56,7 +56,7 @@ function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' |
     case 'dashboard':
       return { src: ART.hallTree, ratio: 0.667 }
     case 'exclusions':
-      return { src: ART.snowmenLights, ratio: 0.728 }
+      return { src: ART.snowmenLights, ratio: 0.665 }
     case 'integrity':
       return { src: ART.balconyQuiet, ratio: 0.774 }
     case 'pairs':

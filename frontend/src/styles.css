@@ -5586,3 +5586,9 @@ button.float-back:hover:not(:disabled) .leaf {
 
 /* Plain ornament pictures are small and square-ish: no soft mask, a little glow instead. */
 .mg-card.compact.finished { opacity: 0.78; }
+
+/* Home: the moon is drawn larger and sits further left, so it shows behind the action cards */
+.art img[src$="home-sleigh.webp"] {
+  scale: 1.16;
+  transform-origin: 96% 48%;
+}

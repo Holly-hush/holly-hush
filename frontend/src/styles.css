@@ -5725,3 +5725,11 @@ button.float-back:hover:not(:disabled) .leaf {
   transform: scale(0.82);
   transform-origin: 50% 40%;
 }
+
+/* The star on top of the arch: larger and brighter so it reads as the tree-top star */
+.sb-flake {
+  top: calc(var(--u) * -46);
+  width: calc(var(--u) * 58);
+  z-index: 3;
+  filter: drop-shadow(0 0 calc(var(--u) * 6) rgba(255, 226, 150, 0.95)) drop-shadow(0 0 calc(var(--u) * 16) rgba(255, 190, 90, 0.6)) brightness(1.25);
+}

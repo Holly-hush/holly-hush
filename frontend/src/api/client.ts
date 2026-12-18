@@ -1,7 +1,35 @@
-import type { JoinRequest, JoinResponse } from '@holly-hush/shared'
+import type {
+  CreateGroupRequest,
+  CreateGroupResponse,
+  CreateInviteResponse,
+  GroupStatus,
+  IntegrityResponse,
+  JoinRequest,
+  JoinResponse,
+  ListGroupsResponse,
+  PairsResponse,
+  RemoveMemberRequest,
+  RemoveMemberResponse,
+  RevealRequest,
+  DrawRequest,
+  DrawResponse,
+  RevealResponse,
+  SetExclusionsRequest,
+  SetExclusionsResponse,
+  SetReadyRequest,
+  SetReadyResponse,
+  WishlistRequest,
+  WishlistResponse,
+} from '@holly-hush/shared'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
 import { ApiError } from './errors.ts'
+import { drawPath, readBlockedIds, readDraw } from '../dashboard.ts'
+import { exclusionsPath, readExclusions } from '../exclusions.ts'
+import { integrityPath, readIntegrity } from '../integrity.ts'
+import { pairsPath, readPairs, readSetReady, readyPath } from '../finalReveal.ts'
+import { groupsPath, readListGroups } from '../myGroups.ts'
+import { readReveal, revealPath } from '../reveal.ts'
 
 /**
  * Calls the backend with the signed-in user's id token. Identity is the token alone: nothing here ever sends
@@ -10,6 +38,25 @@ import { ApiError } from './errors.ts'
  */
 export interface Api {
   join(request: JoinRequest): Promise<JoinResponse>
+  createGroup(request: CreateGroupRequest): Promise<CreateGroupResponse>
+  /** Every group the person hosts or was invited to. */
+  listGroups(): Promise<ListGroupsResponse>
+  getGroup(groupId: string): Promise<GroupStatus>
+  createInvite(groupId: string): Promise<CreateInviteResponse>
+  getWishlist(groupId: string): Promise<WishlistResponse>
+  setWishlist(groupId: string, request: WishlistRequest): Promise<WishlistResponse>
+  removeMember(groupId: string, memberId: string, request: RemoveMemberRequest): Promise<RemoveMemberResponse>
+  /** The caller's own recipient. The answer is checked and only its public fields are kept. */
+  reveal(groupId: string, request: RevealRequest): Promise<RevealResponse>
+  /** Flags and counts that say the draw is valid. Never a pair. */
+  integrity(groupId: string): Promise<IntegrityResponse>
+  setExclusions(groupId: string, request: SetExclusionsRequest): Promise<SetExclusionsResponse>
+  /** Draws the names (host only, state OPEN). The answer holds no pairings. */
+  draw(groupId: string, request: DrawRequest): Promise<DrawResponse>
+  /** Final reveal: the caller's own "I am ready to reveal my pair" tick. The answer holds counts only. */
+  setReady(groupId: string, request: SetReadyRequest): Promise<SetReadyResponse>
+  /** Final reveal: everyone's pairs, first names only. Refused until the pairs are open. */
+  pairs(groupId: string): Promise<PairsResponse>
 }
 
 /** Gives the id token. With `renew` true it must fetch a fresh one (the old one was just refused). */
@@ -59,10 +106,12 @@ export async function request<T>(
   }
   if (!res.ok) {
     const code = typeof json === 'object' && json !== null ? (json as Record<string, unknown>)['error'] : undefined
-    throw new ApiError(res.status, typeof code === 'string' ? code : 'UNKNOWN')
+    throw new ApiError(res.status, typeof code === 'string' ? code : 'UNKNOWN', code === 'DRAW_IMPOSSIBLE' ? readBlockedIds(json) : [])
   }
   return json as T
 }
+
+const group = (groupId: string) => `/groups/${encodeURIComponent(groupId)}`
 
 export function createApi(config: AppConfig): Api {
   const getToken: Token = (renew) => session.token(config, renew)
@@ -70,5 +119,47 @@ export function createApi(config: AppConfig): Api {
     request<T>(config, getToken, () => session.end(), method, path, body)
   return {
     join: (req) => call<JoinResponse>('POST', '/join', req),
+    createGroup: (req) => call<CreateGroupResponse>('POST', '/groups', req),
+    listGroups: async () => {
+      const answer = readListGroups(await call<unknown>('GET', groupsPath))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
+    getGroup: (id) => call<GroupStatus>('GET', group(id)),
+    createInvite: (id) => call<CreateInviteResponse>('POST', `${group(id)}/invite`),
+    getWishlist: (id) => call<WishlistResponse>('GET', `${group(id)}/me/wishlist`),
+    setWishlist: (id, req) => call<WishlistResponse>('PUT', `${group(id)}/me/wishlist`, req),
+    removeMember: (id, memberId, req) =>
+      call<RemoveMemberResponse>('POST', `${group(id)}/members/${encodeURIComponent(memberId)}/remove`, req),
+    reveal: async (groupId, req) => {
+      const answer = readReveal(await call<unknown>('POST', revealPath(groupId), req))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
+    integrity: async (groupId) => {
+      const answer = readIntegrity(await call<unknown>('GET', integrityPath(groupId)))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
+    draw: async (groupId, req) => {
+      const answer = readDraw(await call<unknown>('POST', drawPath(groupId), req))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
+    setReady: async (groupId, req) => {
+      const answer = readSetReady(await call<unknown>('PUT', readyPath(groupId), req))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
+    pairs: async (groupId) => {
+      const answer = readPairs(await call<unknown>('GET', pairsPath(groupId)))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
+    setExclusions: async (groupId, req) => {
+      const answer = readExclusions(await call<unknown>('PUT', exclusionsPath(groupId), req))
+      if (!answer) throw new ApiError(0, 'UNKNOWN')
+      return answer
+    },
   }
 }

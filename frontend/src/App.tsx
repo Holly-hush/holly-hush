@@ -13,7 +13,7 @@ import { Reveal, type RevealScene } from './screens/Reveal.tsx'
 import { Integrity } from './screens/Integrity.tsx'
 import { Pairs } from './screens/Pairs.tsx'
 import { SignIn } from './screens/SignIn.tsx'
-import { forgetGroupId, rememberedGroupId } from './storage.ts'
+import { forgetGroupId, rememberGroupId, rememberedGroupId } from './storage.ts'
 import { Shell } from './ui/Shell.tsx'
 import { ART } from './ui/art.ts'
 import { Logo } from './ui/Logo.tsx'
@@ -97,7 +97,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   let screen
   if (route.name === 'join') screen = <Join api={api} initialCode={route.code} onJoined={enter} />
   else if (route.name === 'create') screen = <Create api={api} onDone={enter} onMade={setGroupMade} />
-  else if (route.name === 'groups') screen = <MyGroups api={api} groupId={groupId} />
+  else if (route.name === 'groups') screen = <MyGroups api={api} groupId={groupId} onOpen={(id) => { rememberGroupId(id); enter(id) }} />
   else if (route.name === 'reveal' && groupId) screen = <Reveal api={api} groupId={groupId} onScene={setRevealScene} onState={setGroupState} onBack={() => navigate('/group')} onPairs={() => navigate('/pairs')} />
   else if (route.name === 'integrity' && groupId) screen = <Integrity api={api} groupId={groupId} onState={setGroupState} onHost={setGroupHost} onBack={() => navigate('/group')} onReveal={() => navigate('/reveal')} />
   else if (route.name === 'pairs' && groupId) screen = <Pairs api={api} groupId={groupId} onState={setGroupState} onBack={() => navigate('/group')} />

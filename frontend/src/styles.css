@@ -5573,3 +5573,13 @@ button.float-back:hover:not(:disabled) .leaf {
 .sb-sub::before { content: ''; position: absolute; left: calc(var(--u) * 44); top: calc(var(--u) * -12); bottom: calc(var(--u) * 14); width: 0; height: auto; border-left: 1.5px solid rgba(224, 168, 58, 0.55); border-bottom: 0; border-radius: 0; }
 .sb button.sb-item.small { position: relative; }
 .sb button.sb-item.small::before { content: ''; position: absolute; left: calc(var(--u) * -14); top: 50%; width: calc(var(--u) * 14); border-top: 1.5px solid rgba(224, 168, 58, 0.55); }
+
+.mg-badge.member { background: rgba(255, 255, 255, 0.08); color: #efe6d2; border-color: rgba(239, 230, 210, 0.45); }
+
+/* Several groups in the list: slimmer cards with a little air between them */
+.mg-card.compact { margin-top: calc(var(--u) * 14); padding-top: 0; padding-bottom: 0; }
+.mg-card.compact .mg-bauble { width: calc(var(--uw) * 130); }
+.mg-card.compact button.mg-open { height: calc(var(--u) * 46); font-size: calc(var(--u) * 26); }
+.mg-card.compact .mg-meta { margin: calc(var(--u) * 4) 0 calc(var(--u) * 10); }
+.mg-card.compact { margin-top: calc(var(--u) * 20); padding-top: calc(var(--u) * 12); padding-bottom: calc(var(--u) * 12); }
+.mg-card.compact + .mg-actions, .mg-card.compact ~ .mg-actions { margin-top: calc(var(--u) * 28); }

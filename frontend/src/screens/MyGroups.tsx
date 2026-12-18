@@ -1,5 +1,7 @@
+import type { GroupListItem } from '@holly-hush/shared'
+import { useEffect, useState } from 'react'
 import type { Api } from '../api/client.ts'
-import { apiMessage } from '../api/errors.ts'
+import { apiMessage, ApiError } from '../api/errors.ts'
 import { navigate } from '../router.ts'
 import { formatRupees, formatShortDate } from '../share.ts'
 import { CalendarIcon, CoinsIcon } from '../ui/Ornaments.tsx'
@@ -55,25 +57,79 @@ function GroupCard({ api, groupId }: { api: Api; groupId: string }) {
   )
 }
 
-/** The groups this device knows about. There is no "list my groups" route yet, so it shows the one it remembers. */
-export function MyGroups({ api, groupId }: { api: Api; groupId: string | null }) {
+function ListCard({ group, onOpen }: { group: GroupListItem; onOpen: (id: string) => void }) {
+  return (
+    <section className="mg-card compact">
+      <img className="mg-bauble" src="/art/mg-bauble.webp" alt="" />
+      <div className="mg-body">
+        <h2 className="mg-name">
+          {group.name}
+          <span className={`mg-badge ${group.state.toLowerCase()}`}>{BADGE[group.state]}</span>
+          <span className={group.role === 'HOST' ? 'mg-badge host' : 'mg-badge member'}>{group.role === 'HOST' ? 'Host' : 'Invited'}</span>
+        </h2>
+        <p className="mg-meta">
+          <span>
+            {group.memberCount} {group.memberCount === 1 ? 'member' : 'members'}
+          </span>
+          <span className="mg-sep" aria-hidden="true" />
+          <span>
+            <CalendarIcon /> {formatShortDate(group.exchangeDate)}
+          </span>
+          {group.role === 'MEMBER' && group.hostName !== '' && (
+            <>
+              <span className="mg-sep" aria-hidden="true" />
+              <span>Host: {group.hostName}</span>
+            </>
+          )}
+        </p>
+        <button type="button" className="mg-open" onClick={() => onOpen(group.groupId)}>
+          Open group
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/**
+ * Every group you host or were invited to, newest exchange date first. The group this device last opened is added if the list
+ * does not have it yet (a group made before the list existed shows up there once it has been opened).
+ */
+export function MyGroups({ api, groupId, onOpen }: { api: Api; groupId: string | null; onOpen: (id: string) => void }) {
+  const [groups, setGroups] = useState<GroupListItem[] | null>(null)
+  const [error, setError] = useState<ApiError | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    api.listGroups().then(
+      (r) => alive && setGroups(r.groups),
+      (e: unknown) => alive && setError(e instanceof ApiError ? e : new ApiError(0, 'UNKNOWN')),
+    )
+    return () => {
+      alive = false
+    }
+  }, [api])
+
+  const remembered = groupId !== null && groups !== null && !groups.some((g) => g.groupId === groupId)
+  const none = groups !== null && groups.length === 0 && !groupId
+
   return (
     <>
       <h1 className="mg-title">My groups</h1>
-      {groupId ? (
+      {groups === null && !error && <p className="muted">Loading your groups…</p>}
+      {error && (
         <>
-          <GroupCard api={api} groupId={groupId} />
-          <p className="mg-note">Groups you joined on another device appear here once you open their invite on this one.</p>
-          <div className="mg-actions">
-            <button type="button" className="mg-start" onClick={() => navigate('/create')}>
-              Start a group
-            </button>
-            <button type="button" className="mg-invite" onClick={() => navigate('/join')}>
-              I have an invite
-            </button>
-          </div>
+          {/* The list could not load: still offer the group this device remembers. */}
+          <p className="message error" role="alert">
+            {apiMessage(error)}
+          </p>
+          {groupId && <GroupCard api={api} groupId={groupId} />}
         </>
-      ) : (
+      )}
+      {groups?.map((g) => (
+        <ListCard key={g.groupId} group={g} onOpen={onOpen} />
+      ))}
+      {remembered && groupId && <GroupCard api={api} groupId={groupId} />}
+      {none ? (
         <section className="card empty">
           <span className="big-emoji" aria-hidden="true">⛄</span>
           <h2 style={{ marginBottom: 0 }}>No groups yet</h2>
@@ -83,6 +139,17 @@ export function MyGroups({ api, groupId }: { api: Api; groupId: string | null })
             <button type="button" className="secondary" onClick={() => navigate('/join')}>💌 I have an invite</button>
           </div>
         </section>
+      ) : (
+        (groups !== null || error) && (
+          <div className="mg-actions">
+            <button type="button" className="mg-start" onClick={() => navigate('/create')}>
+              Start a group
+            </button>
+            <button type="button" className="mg-invite" onClick={() => navigate('/join')}>
+              I have an invite
+            </button>
+          </div>
+        )
       )}
     </>
   )

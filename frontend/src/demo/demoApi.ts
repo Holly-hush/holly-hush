@@ -43,6 +43,15 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
   return {
     join: () => delay({ groupId: 'demo', memberId: meId }),
     createGroup: () => delay({ groupId: 'demo', state: 'OPEN' as const, version, ...invite }),
+    // Like the real route: every group you host or were invited to. The demo has one real group and two stand-ins.
+    listGroups: () =>
+      delay({
+        groups: [
+          { groupId: 'demo', name: 'Christmas Crew', role: options.asHost ? ('HOST' as const) : ('MEMBER' as const), state, exchangeDate: '2026-12-25', memberCount: members.length, hostName: 'Mia' },
+          { groupId: 'demo-office', name: 'Office Swap', role: 'MEMBER' as const, state: 'OPEN' as const, exchangeDate: '2026-12-20', memberCount: 8, hostName: 'Priya' },
+          { groupId: 'demo-family', name: 'Family Gifts', role: 'HOST' as const, state: 'DRAWN' as const, exchangeDate: '2026-12-31', memberCount: 6, hostName: 'Mia' },
+        ].sort((a, b) => (a.exchangeDate < b.exchangeDate ? 1 : -1)),
+      }),
     getGroup: () => delay(status()),
     createInvite: () => delay(invite),
     getWishlist: () => delay({ items: [...wishlist] }),

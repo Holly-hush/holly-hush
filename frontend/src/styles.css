@@ -8394,3 +8394,21 @@ button.float-back:hover:not(:disabled) .leaf {
 .paper .code-boxes input { height: 10cqw; }
 
 .paper .code-field { margin-bottom: 2.3cqw; }
+
+/* Shop search: a small magnifier on each wishlist item, and a few example gift cards */
+.rv-wishes li { align-items: center; }
+.rv-shop { display: grid; place-items: center; flex: none; width: calc(var(--u) * 34); height: calc(var(--u) * 34); margin-left: auto; border-radius: 50%; color: #1a1205; background: linear-gradient(180deg, #ffe9a6, #e0a83a); box-shadow: 0 0 calc(var(--u) * 10) rgba(224, 168, 58, 0.4); transition: transform 0.15s ease; }
+.rv-shop svg { width: 56%; height: 56%; }
+.rv-shop:hover { transform: scale(1.1); }
+.rv-shop:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.rv-ideas-title { margin-top: calc(var(--u) * 22); }
+.rv-ideas { list-style: none; margin: calc(var(--u) * 10) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: calc(var(--u) * 12); }
+.rv-idea { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: calc(var(--u) * 12); align-items: center; height: 100%; padding: calc(var(--u) * 10) calc(var(--u) * 14); text-decoration: none; color: #f6ead0; border-radius: calc(var(--u) * 16); background: linear-gradient(180deg, rgba(20, 34, 70, 0.8), rgba(8, 16, 38, 0.85)); border: 1.5px solid rgba(224, 168, 58, 0.6); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.rv-idea:hover { transform: translateY(-2px); box-shadow: 0 0 calc(var(--u) * 14) rgba(255, 205, 120, 0.35); }
+.rv-idea:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.rv-idea-icon { grid-row: 1 / 3; font-size: calc(var(--u) * 34); line-height: 1; }
+.rv-idea-title { font-weight: 700; font-size: calc(var(--u) * 20); line-height: 1.15; }
+.rv-idea-price { font-size: calc(var(--u) * 17); color: #ffd98a; }
+.rv-shop-note { margin: calc(var(--u) * 8) 0 0; font-size: calc(var(--u) * 16); opacity: 0.8; }
+.rv-ideas, .rv-shop-note { max-width: calc(var(--uw) * 476); }
+.rv-idea-title { font-size: calc(var(--u) * 18); }

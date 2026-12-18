@@ -5719,3 +5719,9 @@ button.float-back:hover:not(:disabled) .leaf {
 .page button.hc .hc-art {
   width: calc(var(--uw) * 150);
 }
+
+/* The snow globe is squarer than the old icon, so it is drawn a little smaller to stay clear of the sub-items */
+.sb-icon img[src$="nav/globe.png"] {
+  transform: scale(0.82);
+  transform-origin: 50% 40%;
+}

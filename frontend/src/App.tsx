@@ -121,7 +121,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
 function GuestPlayground() {
   const route = useRoute()
   const [playScene, setPlayScene] = useState<PlayScene>('room')
-  const art = artFor(route, false, null, 'wrapped', playScene)
+  const art = artFor(route, false, 'wrapped', playScene)
   return (
     <Shell guest route={route} art={art.src} artPosition={art.position} artRatio={art.ratio} artFx={art.fx} artRock={art.rock} onSignOut={() => navigate('/signin')}>
       <Playground onScene={setPlayScene} />

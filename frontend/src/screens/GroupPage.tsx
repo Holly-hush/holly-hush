@@ -214,7 +214,7 @@ export function GroupPage({
           <section className="gp-card gp-draw">
             <h2>{status.state === 'DRAWN' ? 'The draw is done' : 'Names are revealed'}</h2>
             <HollyFlourish id="gd" />
-            <p>{status.state === 'DRAWN' ? 'Everyone’s match stays private.' : 'Your match stays private to you.'}</p>
+            <p>{status.state === 'DRAWN' ? 'Everyone’s match stays private until reveal day.' : 'Your match stays private to you until reveal day.'}</p>
             <button type="button" className="gp-cta" onClick={() => navigate('/reveal')}>
               {status.state === 'DRAWN' ? 'Reveal my match' : 'See my match'}
             </button>

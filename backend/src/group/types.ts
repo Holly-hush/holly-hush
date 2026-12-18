@@ -110,6 +110,17 @@ export interface InviteRecord {
 }
 
 export interface GroupRepository {
+  /**
+   * "My groups" index: remember that this person is in this group. Idempotent. An INDEX only: it can be stale or missing, so every
+   * reader must re-check membership on the group itself. It never holds anything but group ids.
+   */
+  indexGroup(sub: string, groupId: string): Promise<void>
+  /** Forget a stale index entry. Idempotent. */
+  unindexGroup(sub: string, groupId: string): Promise<void>
+  /** The group ids indexed for this person. */
+  listIndexedGroupIds(sub: string): Promise<string[]>
+  /** Several groups in one call, never with the assignment. Missing groups are skipped. */
+  getMany(groupIds: readonly string[]): Promise<GroupCore[]>
   /** Fails if the group id already exists. */
   create(group: GroupCore): Promise<void>
   /** Writes the group and its invite lookup item in ONE transaction. Fails if either already exists. */

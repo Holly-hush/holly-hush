@@ -28,25 +28,21 @@ interface SubItem {
   name: Route['name']
 }
 
-/** The small pages that belong to the group you are in. Which ones show depends on the group's state and on whether you host it. */
+/** The small pages that belong to the group you are in. The group page itself is the host's board too, so it has no entry of its own. */
 export function subItems(groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null, isHost: boolean): SubItem[] {
   if (groupState === null) return []
   if (groupState === 'OPEN') {
     return isHost
-      ? [
-          { label: 'Host dashboard', icon: '/art/nav/tree.png', path: '/dashboard', name: 'dashboard' },
-          { label: 'Pairs to avoid', icon: '/art/nav/scarf.png', path: '/exclusions', name: 'exclusions' },
-        ]
+      ? [{ label: 'Pairs to avoid', icon: '/art/nav/scarf.png', path: '/exclusions', name: 'exclusions' }]
       : []
   }
-  // Drawn or locked: everyone can reveal and check. The host keeps the dashboard, where a dropout can still be removed until someone has looked.
-  const mine: SubItem[] = [
+  // Drawn or locked: everyone can reveal and check.
+  return [
     { label: 'Reveal my match', icon: '/art/nav/gift.png', path: '/reveal', name: 'reveal' },
     { label: 'Check the draw', icon: '/art/nav/book.png', path: '/integrity', name: 'integrity' },
     // The board is only readable once everyone has ticked (or the wait is over); the page explains it until then.
     ...(groupState === 'LOCKED' ? [{ label: 'Reveal day', icon: '/art/nav/fox.png', path: '/pairs', name: 'pairs' as const }] : []),
   ]
-  return isHost ? [{ label: 'Host dashboard', icon: '/art/nav/tree.png', path: '/dashboard', name: 'dashboard' }, ...mine] : mine
 }
 
 /** A string of warm lights along the top of the arch, sagging between bulbs. They twinkle in turn. */

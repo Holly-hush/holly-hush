@@ -8057,3 +8057,38 @@ button.float-back:hover:not(:disabled) .leaf {
   box-shadow: 0 6px 18px rgba(170, 16, 44, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   transform: none;
 }
+
+/* The one group page: members and leaving on the left, the host's cards, the draw and my wishlist on the right */
+.hd-main {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 20);
+}
+.hd-side > .card {
+  position: relative;
+  margin: 0;
+  padding: calc(var(--u) * 16) calc(var(--u) * 26) calc(var(--u) * 22);
+  color: #f4ead6;
+  background: linear-gradient(180deg, rgba(13, 26, 56, 0.9), rgba(6, 14, 34, 0.94));
+  border: 1.5px solid rgba(238, 200, 132, 0.85);
+  border-radius: calc(var(--u) * 24);
+  box-shadow: 0 0 8px rgba(255, 190, 110, 0.35), 0 20px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.hd-main .gp-card.hd-leave {
+  padding: calc(var(--u) * 14) calc(var(--u) * 26) calc(var(--u) * 20);
+}
+.hd .gp-check {
+  display: block;
+  margin: calc(var(--u) * 10) auto 0;
+}
+.hd .gp-members li small {
+  display: block;
+  font-size: 0.7em;
+  opacity: 0.75;
+}
+.hd .gp-members li small.yes {
+  color: #8fe0b0;
+  opacity: 1;
+}

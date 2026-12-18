@@ -3250,6 +3250,14 @@ button.float-back:hover:not(:disabled) .leaf {
   left: calc((100vw - min(100vw, 100vh * 16 / 9)) / 2);
   width: min(100vw, calc(100vh * 16 / 9));
 }
+/* Behind the picture: a soft, blurred copy of the same scene, so the sides of a wide window are filled with the night, not left blank. */
+.start::before {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  background: url('/art/start-scene.webp') center / cover no-repeat;
+  filter: blur(40px) brightness(0.55) saturate(1.05);
+}
 @media (min-aspect-ratio: 16/9) {
   .start-scene {
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);

@@ -105,6 +105,7 @@ export function GroupPage({
     if (!status || !removing) return
     setBusy(true)
     setRemoveError(null)
+    setRemoved(null)
     try {
       const res = await api.removeMember(groupId, removing.memberId, { expectedVersion: status.version })
       setRemoved(res.repair ? { name: removing.displayName, repair: { changed: res.repair.changed, preserved: res.repair.preserved } } : { name: removing.displayName })
@@ -125,7 +126,7 @@ export function GroupPage({
         <button type="button" className="crumb" onClick={() => navigate('/groups')}>
           <span aria-hidden="true">←</span> <u>My groups</u>
         </button>
-        {isHost && status.state === 'OPEN' && (
+        {isHost && (
           <button type="button" className="crumb crumb-side" onClick={() => navigate('/dashboard')}>
             <u>Host dashboard</u>
           </button>

@@ -14,6 +14,8 @@ export interface StoredMember {
   revealed: boolean
   /** True if a repair changed this person's recipient and they have not revealed since. */
   matchUpdated: boolean
+  /** Final reveal: ticked "I am ready to reveal my pair". Missing on older stored members, which counts as false. */
+  ready?: boolean
 }
 
 /**
@@ -53,6 +55,8 @@ export type GroupChange =
   | { kind: 'JOIN'; expectedVersion: number; member: StoredMember }
   /** The caller's own wishlist. Does not bump the version. Only while the group is OPEN. */
   | { kind: 'SET_WISHLIST'; memberId: string; items: readonly string[] }
+  /** Final reveal: one member's tick. Version-checked and only while LOCKED, so the last tick and an untick cannot cross. Bumps the version. */
+  | { kind: 'SET_READY'; expectedVersion: number; memberId: string; ready: boolean }
 
 export type CommitResult =
   | { ok: true; state: GroupState; version: number }
@@ -79,6 +83,23 @@ export type RemoveOutcome =
       repair?: { changed: number; preserved: number }
     }
   | { ok: false; reason: 'NOT_FOUND' | 'STALE' | 'TOO_FEW_MEMBERS' | 'REPAIR_IMPOSSIBLE' }
+
+/**
+ * What the integrity check sees: the roster, the blocks and the stored assignment, read together so they agree.
+ * It exists only inside the callback handed to `inspectDraw`. The callback returns flags and counts; the map never leaves.
+ */
+export interface DrawView {
+  state: GroupState
+  members: readonly string[]
+  blocked: readonly (readonly [string, string])[]
+  assignment: Assignment
+}
+
+/** One pair, by first name. Only ever produced by `readPairs`, and only when the group's pairs are open. */
+export interface PairNames {
+  giverName: string
+  receiverName: string
+}
 
 /** The lookup item that lets `POST /join` find a group from a code alone. Only the hash is stored. */
 export interface InviteRecord {
@@ -115,4 +136,15 @@ export interface GroupRepository {
    * There is no way to read more than one pairing.
    */
   readRecipient(groupId: string, memberId: string): Promise<RevealedRecipient | null>
+  /**
+   * Runs `inspect` on the stored draw (state, roster, blocks and assignment from ONE read) and returns what it returns.
+   * `inspect` must return flags and counts only. Null when the group is missing or has no assignment.
+   */
+  inspectDraw<T>(groupId: string, inspect: (view: DrawView) => T): Promise<T | null>
+  /**
+   * The whole group's pairs, by name, and ONLY when `allow` says the pairs are open. `allow` sees the group (never the map)
+   * from the same read, so the answer and the data agree. When `allow` is false nothing is returned but `open: false`.
+   * This is the one method that can return more than one pairing. Null when the group is missing.
+   */
+  readPairs(groupId: string, allow: (group: GroupCore) => boolean): Promise<{ open: false } | { open: true; pairs: PairNames[] } | null>
 }

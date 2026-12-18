@@ -89,7 +89,8 @@ describe('public response shapes', () => {
       version: 1,
       memberCount: 1,
       members: [{ memberId: 'm_1', displayName: 'Asha', hasWishlist: false }],
-      me: { memberId: 'm_1', role: 'HOST', hasWishlist: false, matchUpdated: false },
+      me: { memberId: 'm_1', role: 'HOST', hasWishlist: false, matchUpdated: false, ready: false },
+      reveal: { opensOn: '2026-12-25', autoOpensOn: '2026-12-28', dayReached: false, readyCount: 0, pairsOpen: false },
     }
     const json = JSON.stringify(status)
     expect(json).not.toMatch(/"sub"|assignment|pairing/)

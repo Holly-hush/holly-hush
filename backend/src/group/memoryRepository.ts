@@ -1,12 +1,14 @@
 import type { Assignment } from '@holly-hush/shared'
 import type {
   CommitResult,
+  DrawView,
   GroupChange,
   GroupCore,
   GroupRepository,
   RemoveOutcome,
   RemoveRequest,
   InviteRecord,
+  PairNames,
   RevealedRecipient,
   StoredMember,
 } from './types.ts'
@@ -118,6 +120,12 @@ export class InMemoryGroupRepository implements GroupRepository {
         if (!updateMember(change.memberId, { wishlist: [...change.items] })) return { ok: false, reason: 'STALE' }
         break
       }
+      case 'SET_READY': {
+        if (core.version !== change.expectedVersion || core.state !== 'LOCKED') return { ok: false, reason: 'STALE' }
+        if (!updateMember(change.memberId, { ready: change.ready })) return { ok: false, reason: 'STALE' }
+        row.core = { ...row.core, version: core.version + 1 }
+        break
+      }
       case 'LATER_REVEAL': {
         // No version bump: later reveals never make the host's expectedVersion stale.
         if (core.state !== 'LOCKED') return { ok: false, reason: 'STALE' }
@@ -168,6 +176,33 @@ export class InMemoryGroupRepository implements GroupRepository {
     const recipient = row.core.members.find((m) => m.memberId === recipientId)
     if (!recipient) return null
     return { receiverName: recipient.displayName, wishlist: [...recipient.wishlist] }
+  }
+
+  async inspectDraw<T>(groupId: string, inspect: (view: DrawView) => T): Promise<T | null> {
+    await Promise.resolve()
+    const row = this.rows.get(groupId)
+    if (!row || !row.assignment) return null
+    return inspect({
+      state: row.core.state,
+      members: row.core.members.map((m) => m.memberId),
+      blocked: row.core.blocks.map((b) => [b.memberAId, b.memberBId] as const),
+      assignment: new Map(row.assignment),
+    })
+  }
+
+  async readPairs(groupId: string, allow: (group: GroupCore) => boolean): Promise<{ open: false } | { open: true; pairs: PairNames[] } | null> {
+    await Promise.resolve()
+    const row = this.rows.get(groupId)
+    if (!row) return null
+    if (!allow(copyCore(row.core))) return { open: false }
+    if (!row.assignment) throw new Error('open group has no assignment')
+    const name = (id: string): string => {
+      const found = row.core.members.find((m) => m.memberId === id)
+      if (!found) throw new Error('stored pair names a member who is not in the group')
+      return found.displayName
+    }
+    const pairs = row.core.members.map((m) => ({ giverName: m.displayName, receiverName: name(row.assignment!.get(m.memberId) ?? '') }))
+    return { open: true, pairs }
   }
 
   // ---- Test helpers. Not part of GroupRepository; production code cannot reach them. ----

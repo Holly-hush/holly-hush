@@ -39,10 +39,12 @@ export function subItems(groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null, isHost:
         ]
       : []
   }
-  return [
+  // Drawn or locked: everyone can reveal and check. The host keeps the dashboard, where a dropout can still be removed until someone has looked.
+  const mine: SubItem[] = [
     { label: 'Reveal my match', icon: '/art/nav/start.png', path: '/reveal', name: 'reveal' },
     { label: 'Check the draw', icon: '/art/nav/join.png', path: '/integrity', name: 'integrity' },
   ]
+  return isHost ? [{ label: 'Host dashboard', icon: '/art/nav/groups.png', path: '/dashboard', name: 'dashboard' }, ...mine] : mine
 }
 
 /** A string of warm lights along the top of the arch, sagging between bulbs. They twinkle in turn. */

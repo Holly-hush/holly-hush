@@ -105,6 +105,7 @@ export function GroupPage({
     if (!status || !removing) return
     setBusy(true)
     setRemoveError(null)
+    setRemoved(null)
     try {
       const res = await api.removeMember(groupId, removing.memberId, { expectedVersion: status.version })
       setRemoved(res.repair ? { name: removing.displayName, repair: { changed: res.repair.changed, preserved: res.repair.preserved } } : { name: removing.displayName })

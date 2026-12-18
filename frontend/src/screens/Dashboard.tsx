@@ -218,7 +218,7 @@ function Body({ api, status, reload, crumb }: { api: Api; status: GroupStatus; r
           )}
           <section className="gp-card gp-draw hd-draw">
             <h2>Secret Santa draw</h2>
-            <p>{status.state === 'OPEN' ? 'Everyone’s match stays private.' : status.state === 'DRAWN' ? 'The names are drawn. Everyone’s match stays private.' : 'Names are revealed, and the group is locked.'}</p>
+            <p>{status.state === 'OPEN' ? 'Matches stay private until reveal day.' : status.state === 'DRAWN' ? 'The names are drawn. Matches stay private until reveal day.' : 'Names are revealed, and the group is locked.'}</p>
             {status.state === 'OPEN' ? (
               <button type="button" className="gp-cta" disabled={blocker !== null || working} onClick={() => sendDraw({ type: 'ask' })}>
                 Draw the names

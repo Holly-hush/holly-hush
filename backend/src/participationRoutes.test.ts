@@ -142,6 +142,7 @@ describe('participation routes through the handler', () => {
         commit: async () => ({ ok: false, reason: 'STALE' }),
         readRecipient: async () => null,
         inspectDraw: async () => null,
+        readPairs: async () => null,
       },
     }
     const res = await handler(

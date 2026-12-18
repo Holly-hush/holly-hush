@@ -10,6 +10,7 @@ import type {
   RemoveOutcome,
   RemoveRequest,
   InviteRecord,
+  PairNames,
   RevealedRecipient,
   StoredMember,
 } from './types.ts'
@@ -25,6 +26,8 @@ interface StoredMemberItem {
   wishlist: string[]
   revealed: boolean
   matchUpdated: boolean
+  /** Final reveal tick. Missing on items written before this existed. */
+  ready?: boolean
   /** Join order, so reads return members in a stable order. */
   order: number
 }
@@ -65,6 +68,7 @@ function toCore(item: GroupItem): GroupCore {
       wishlist: [...m.wishlist],
       revealed: m.revealed,
       matchUpdated: m.matchUpdated,
+      ready: m.ready === true,
     }))
   return {
     groupId: item.groupId,
@@ -107,6 +111,7 @@ export class DynamoGroupRepository implements GroupRepository {
         wishlist: [...m.wishlist],
         revealed: m.revealed,
         matchUpdated: m.matchUpdated,
+        ready: m.ready === true,
         order,
       }
     })
@@ -261,6 +266,7 @@ export class DynamoGroupRepository implements GroupRepository {
           wishlist: [...change.member.wishlist],
           revealed: false,
           matchUpdated: false,
+          ready: false,
           // Join time in ms, so members read back in join order and never tie with a later joiner.
           order: Date.now(),
         }
@@ -275,6 +281,16 @@ export class DynamoGroupRepository implements GroupRepository {
         condition = 'attribute_exists(pk) AND #state = :open AND attribute_exists(members.#m)'
         values[':items'] = [...change.items]
         values[':open'] = 'OPEN'
+        break
+      case 'SET_READY':
+        // Version-checked and only while LOCKED: the last tick and an untick are serialised by the version.
+        names['#m'] = change.memberId
+        update = 'SET members.#m.ready = :ready, #version = :next'
+        condition = 'attribute_exists(pk) AND #version = :expected AND #state = :locked AND attribute_exists(members.#m)'
+        values[':ready'] = change.ready
+        values[':expected'] = change.expectedVersion
+        values[':next'] = change.expectedVersion + 1
+        values[':locked'] = 'LOCKED'
         break
       case 'LATER_REVEAL':
         // No version bump: later reveals never make the host's expectedVersion stale.
@@ -307,7 +323,7 @@ export class DynamoGroupRepository implements GroupRepository {
         const fresh = await this.get(groupId) // these writes do not bump the version
         return fresh ? { ok: true, state: fresh.state, version: fresh.version } : { ok: false, reason: 'NOT_FOUND' }
       }
-      const state: GroupState = change.kind === 'DRAW' ? 'DRAWN' : change.kind === 'FIRST_REVEAL' ? 'LOCKED' : 'OPEN'
+      const state: GroupState = change.kind === 'DRAW' ? 'DRAWN' : change.kind === 'FIRST_REVEAL' || change.kind === 'SET_READY' ? 'LOCKED' : 'OPEN'
       return { ok: true, state, version: change.expectedVersion + 1 }
     } catch (err) {
       if (!isConditionFailure(err)) throw err
@@ -410,6 +426,32 @@ export class DynamoGroupRepository implements GroupRepository {
       blocked: item.blocks.map((b) => [b.memberAId, b.memberBId] as const),
       assignment: new Map(Object.entries(item.assignment)),
     })
+  }
+
+  async readPairs(groupId: string, allow: (group: GroupCore) => boolean): Promise<{ open: false } | { open: true; pairs: PairNames[] } | null> {
+    // ONE read. `assignment` is named here, and only here, so this is the one read that can carry the whole map.
+    const read = (await this.client.send(
+      new GetCommand({
+        TableName: this.tableName,
+        Key: { pk: pkOf(groupId) },
+        ConsistentRead: true,
+        ProjectionExpression: `${GROUP_PROJECTION}, assignment`,
+        ExpressionAttributeNames: GROUP_NAMES,
+      }),
+    )) as { Item?: GroupItem }
+    const item = read.Item
+    if (!item) return null
+    const core = toCore(item)
+    // The map is dropped here unless the group's pairs are open.
+    if (!allow(core)) return { open: false }
+    if (!item.assignment) throw new Error('open group has no assignment')
+    const assignment = item.assignment
+    const nameOf = (id: string | undefined): string => {
+      const found = core.members.find((m) => m.memberId === id)
+      if (!found) throw new Error('stored pair names a member who is not in the group')
+      return found.displayName
+    }
+    return { open: true, pairs: core.members.map((m) => ({ giverName: m.displayName, receiverName: nameOf(assignment[m.memberId]) })) }
   }
 
   async readRecipient(groupId: string, memberId: string): Promise<RevealedRecipient | null> {

@@ -14,6 +14,8 @@ export const LIMITS = {
   blockedPairs: { max: 50 },
   inviteCodeLength: 12,
   inviteValidHours: 48,
+  /** Days after the exchange day the group waits for the last tick; then the pairs open anyway (docs/contract.md, section 2a). */
+  finalRevealWaitDays: 3,
 } as const
 
 /** Limits that come from the platform and cannot be changed by us. */

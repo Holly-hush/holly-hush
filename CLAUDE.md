@@ -8,7 +8,7 @@ Secret Santa, Sorted: a gift-exchange app. A host sets a budget and off-limit pa
 
 ## Hard rules
 - States: OPEN, DRAWN, LOCKED. First reveal locks the group. Before reveal, removal and repair are one version-checked write. After any reveal, removal is refused.
-- Never log or return the full assignment map, including to the host. Identity comes only from the verified token `sub`. The host sees repair counts only.
+- Never log or return the full assignment map, including to the host, except from `GET /groups/{id}/pairs` once the group's pairs are open (everyone ticked "ready" on or after the exchange day, or three days after it). That route returns first names to members of that group only, and logs still never contain pairings. Identity comes only from the verified token `sub`. Until then the host sees repair counts only.
 - Shuffle with a cryptographic source (injectable, seeded in tests). No claim of uniform randomness.
 - Repair uses the shortest alternating path, verified by the exhaustive oracle.
 - Never commit secrets, keys, `.env` files, `.aws-sam/` or anything from `~/.aws`. Use the SSO profile, never root.

@@ -248,10 +248,12 @@ describe('leak scan: a full six-person group and a group with a repair, through 
         // group status
         const status = r.json as { members: object[]; me: object; blocks?: object[] }
         const isHost = (status.me as { role: string }).role === 'HOST'
-        const expected = ['budgetInr', 'exchangeDate', 'groupId', 'me', 'memberCount', 'members', 'name', 'state', 'version', ...(isHost ? ['blocks'] : [])].sort()
+        const expected = ['budgetInr', 'exchangeDate', 'groupId', 'me', 'memberCount', 'members', 'name', 'reveal', 'state', 'version', ...(isHost ? ['blocks'] : [])].sort()
         expect(sorted(r.json), tag).toEqual(expected)
         for (const m of status.members) expect(sorted(m), tag).toEqual(['displayName', 'hasWishlist', 'memberId'])
-        expect(sorted(status.me), tag).toEqual(['hasWishlist', 'matchUpdated', 'memberId', 'role'])
+        expect(sorted(status.me), tag).toEqual(['hasWishlist', 'matchUpdated', 'memberId', 'ready', 'role'])
+        // Final reveal: counts and flags only, never who has ticked.
+        expect(sorted((status as unknown as { reveal: object }).reveal), tag).toEqual(['autoOpensOn', 'dayReached', 'opensOn', 'pairsOpen', 'readyCount'])
         for (const b of status.blocks ?? []) expect(sorted(b), tag).toEqual(['memberAId', 'memberBId'])
       }
     }

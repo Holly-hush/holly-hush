@@ -5723,8 +5723,8 @@ button.float-back:hover:not(:disabled) .leaf {
 
 /* The snow globe is squarer than the old icon, so it is drawn a little smaller to stay clear of the sub-items */
 .sb-icon img[src$="nav/globe.png"] {
-  transform: scale(0.82);
-  transform-origin: 50% 40%;
+  transform: scale(0.74);
+  transform-origin: 50% 28%;
 }
 
 /* The star on top of the arch: larger and brighter so it reads as the tree-top star */
@@ -5754,3 +5754,8 @@ button.float-back:hover:not(:disabled) .leaf {
   box-shadow: 0 6px 18px rgba(170, 16, 44, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
   transform: none;
 }
+
+/* Sidebar steps: a little more room, clear of the snow globe above them, and the whole sidebar still fits */
+.sb-sub { gap: calc(var(--u) * 10); padding-top: calc(var(--u) * 20); padding-bottom: calc(var(--u) * 10); }
+.sb button.sb-item.small, .sb button.sb-item.small.on { height: calc(var(--u) * 46); padding-right: calc(var(--u) * 14); gap: calc(var(--u) * 10); }
+.sb-sub::before { top: calc(var(--u) * 10); bottom: calc(var(--u) * 30); }

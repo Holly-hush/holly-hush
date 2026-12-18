@@ -4,9 +4,19 @@ import { navigate } from '../router.ts'
 import { CognitoError, confirmForgotPassword, confirmSignUp, forgotPassword, passwordProblem, resendCode, signIn, signUp } from '../auth/cognito.ts'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
+import { artPath } from '../ui/art.ts'
 import { Paper } from '../ui/Paper.tsx'
+import { useTheme } from '../ui/ThemeMenu.tsx'
 
 type Mode = 'signin' | 'signup' | 'confirm' | 'forgot' | 'reset'
+
+function initialMode(): Mode {
+  if (import.meta.env.DEV) {
+    const step = new URLSearchParams(location.search).get('step')
+    if (step === 'signup' || step === 'confirm' || step === 'forgot' || step === 'reset') return step
+  }
+  return 'signin'
+}
 
 const errorCode = (err: unknown): string => (err instanceof CognitoError ? err.code : 'Unknown')
 
@@ -65,7 +75,8 @@ function CodeBoxes({ value, onChange }: { value: string; onChange: (next: string
 
 /** Sign in, create an account, and confirm the emailed code. The password is held in memory only. */
 export function SignIn({ config, invited = false }: { config: AppConfig; invited?: boolean }) {
-  const [mode, setMode] = useState<Mode>(import.meta.env.DEV && new URLSearchParams(location.search).get('step') === 'confirm' ? 'confirm' : 'signin') // ?step=confirm: dev only, to look at the page
+  const theme = useTheme()
+  const [mode, setMode] = useState<Mode>(initialMode)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
@@ -156,18 +167,21 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
             : 'New password'
   const buttonText =
     mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : mode === 'forgot' ? 'Send code' : mode === 'reset' ? 'Set new password' : 'Confirm email'
+  const scene = artPath(mode === 'signin' ? 'signinScene' : 'postOffice', theme)
 
   return (
     <div className="authpage">
+      {theme === 'light' && <img className="auth-light-logo" src={artPath('startLogo', theme)} alt="Holly Hush" />}
       {!invited && (
         <button type="button" className="float-back" onClick={() => navigate('')}>
           <span className="leaf flip" aria-hidden="true">❧</span>
+          <span className="auth-back-arrow" aria-hidden="true" hidden>←</span>
           Back to the start
         </button>
       )}
-      <img className="scene-extend" src="/art/signin-scene-2.webp" alt="" style={{ left: 'calc(100vh * 1671 / 869)' }} />
+      <img className="scene-extend" src={scene} alt="" style={{ left: 'calc(100vh * 1671 / 869)' }} />
       <div className="scene-fit signin-fit">
-        <img className="scene-art" src="/art/signin-scene-2.webp" alt="" />
+        <img className="scene-art" src={scene} alt="" />
         <div className="lamp-glow" aria-hidden="true" />
         <div className="lamp-pool" aria-hidden="true" />
         <Paper variant="letter">
@@ -175,6 +189,7 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
           <h1 className="paper-title">{title}</h1>
           <div className="paper-rule" aria-hidden="true">
             <i>✦</i>
+            <i className="auth-snowflake" hidden>❄</i>
           </div>
           {mode === 'confirm' && <p className="paper-note code-note">Enter the six-digit code we sent to your email.</p>}
           {invited && <p className="paper-note">You have been invited to a Secret Santa. Sign in or create an account, and you can join with one tap.</p>}
@@ -213,6 +228,7 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
             )}
             <button type="submit" className="paper-btn" disabled={busy}>
               {busy ? 'One moment…' : buttonText}
+              <span className="auth-chevron" aria-hidden="true" hidden />
             </button>
           </form>
           <p className="paper-switch">

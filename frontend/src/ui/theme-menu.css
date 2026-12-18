@@ -1,0 +1,81 @@
+.hh-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.theme-menu {
+  position: relative;
+  color: #fbf1dc;
+  font: 600 0.9rem 'Nunito Sans', sans-serif;
+}
+
+.theme-menu-corner {
+  position: fixed;
+  z-index: 35;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.875rem, env(safe-area-inset-right));
+}
+
+.theme-menu summary {
+  display: grid;
+  place-items: center;
+  width: max(2.25rem, calc(var(--u, 1rem / 16) * 42));
+  aspect-ratio: 1;
+  border: 0.1em solid #ead7a4;
+  border-radius: 0.5rem;
+  background: #0b142b;
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  list-style: none;
+}
+
+.theme-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.theme-menu .theme-choices {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  width: max-content;
+  padding: 0.3rem;
+  border: 0.1em solid #ead7a4;
+  border-radius: 0.5rem;
+  background: #0b142b;
+  box-shadow: 0 0.5rem 1.5rem #050a1c66;
+}
+
+.theme-menu .theme-choices button,
+.theme-menu .theme-choices button:hover {
+  display: block;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  transform: none;
+}
+
+.theme-menu .theme-choices button::after {
+  display: none;
+}
+
+.theme-menu summary:hover,
+.theme-menu .theme-choices button:hover,
+.theme-menu .theme-choices button[aria-pressed='true'] {
+  background: #293b60;
+}
+
+.theme-menu summary:focus-visible,
+.theme-menu .theme-choices button:focus-visible {
+  outline: 0.15rem solid #fff0c8;
+  outline-offset: 0.1rem;
+}

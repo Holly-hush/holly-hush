@@ -5,10 +5,10 @@ import { ApiError } from '../api/errors.ts'
 /**
  * A pretend backend for looking at the screens without signing in. It exists only in development
  * (App loads it behind `import.meta.env.DEV`), holds everything in memory and talks to no server.
- * Open the app with `?demo`, `?demo=drawn`, `?demo=locked` and add `&as=member` to see a member instead of the host.
+ * Open the app with `?demo`, `?demo=drawn`, `?demo=locked` or `?demo=empty`. Add `&as=member` to see a member instead of the host.
  * For the final reveal add `&day=1` (the exchange day has come: ticking works) or `&open=1` (everyone ticked: the pairs board is open).
  */
-export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asHost: boolean; integrityFails?: boolean; revealDay?: boolean; people?: number; pairsOpen?: boolean }): Api {
+export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asHost: boolean; integrityFails?: boolean; revealDay?: boolean; people?: number; pairsOpen?: boolean; empty?: boolean }): Api {
   const roster = ['Mia', 'Theo', 'Ivy', 'Ruby', 'Asha', 'Ben', 'Cleo', 'Dev', 'Esha', 'Finn', 'Gia', 'Hugo', 'Iris', 'Jay', 'Kia', 'Leo', 'Mara', 'Noor', 'Omar', 'Pia']
   const names = roster.slice(0, Math.min(20, Math.max(3, options.people ?? 4)))
   let wishlist = ['Forest green scarf', 'Dark chocolate']
@@ -52,10 +52,12 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
     listGroups: () =>
       delay({
         groups: [
-          { groupId: 'demo', name: 'Christmas Crew', role: options.asHost ? ('HOST' as const) : ('MEMBER' as const), state, exchangeDate: '2026-12-25', memberCount: members.length, hostName: 'Mia', active: true },
-          { groupId: 'demo-office', name: 'Office Swap', role: 'MEMBER' as const, state: 'OPEN' as const, exchangeDate: '2026-12-20', memberCount: 8, hostName: 'Priya', active: true },
-          { groupId: 'demo-family', name: 'Family Gifts', role: 'HOST' as const, state: 'DRAWN' as const, exchangeDate: '2026-12-31', memberCount: 6, hostName: 'Mia', active: true },
-          { groupId: 'demo-old', name: 'Last Year', role: 'MEMBER' as const, state: 'LOCKED' as const, exchangeDate: '2025-12-25', memberCount: 5, hostName: 'Ravi', active: false },
+          ...(options.empty ? [] : [
+            { groupId: 'demo', name: 'Christmas Crew', role: options.asHost ? ('HOST' as const) : ('MEMBER' as const), state, exchangeDate: '2026-12-25', memberCount: members.length, hostName: 'Mia', active: true },
+            { groupId: 'demo-office', name: 'Office Swap', role: 'MEMBER' as const, state: 'OPEN' as const, exchangeDate: '2026-12-20', memberCount: 8, hostName: 'Priya', active: true },
+            { groupId: 'demo-family', name: 'Family Gifts', role: 'HOST' as const, state: 'DRAWN' as const, exchangeDate: '2026-12-31', memberCount: 6, hostName: 'Mia', active: true },
+            { groupId: 'demo-old', name: 'Last Year', role: 'MEMBER' as const, state: 'LOCKED' as const, exchangeDate: '2025-12-25', memberCount: 5, hostName: 'Ravi', active: false },
+          ]),
           ...made.map((m) => ({ groupId: m.groupId, name: m.name, role: 'HOST' as const, state: 'OPEN' as const, exchangeDate: m.exchangeDate, memberCount: 1, hostName: 'Mia', active: true })),
         ].sort((a, b) => (a.exchangeDate < b.exchangeDate ? 1 : -1)),
       }),

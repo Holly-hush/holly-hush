@@ -3063,7 +3063,7 @@ button.float-back:hover:not(:disabled) .leaf {
   margin-top: 18px;
 }
 
-/* ============================================================
+/* =====================================================
    Inside pages scale with the window. One unit, --u, is 1px of the 1672x940 design,
    so every size below is written as u(N) = N pixels of the mockup. Nothing is fixed in pixels.
    ============================================================ */
@@ -3655,6 +3655,7 @@ button.float-back:hover:not(:disabled) .leaf {
 }
 .sg-share {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: calc(var(--u) * 14);
   margin: calc(var(--u) * 26) 0 0;
@@ -3666,8 +3667,25 @@ button.float-back:hover:not(:disabled) .leaf {
   color: #f2dca3;
   text-underline-offset: calc(var(--u) * 5);
 }
-.sg-share a:hover {
+.sg-share a:hover,
+.sg-share .sg-textbtn:hover {
   color: #fff;
+}
+.sg-share .sg-textbtn {
+  padding: 0;
+  font: inherit;
+  color: #f2dca3;
+  text-decoration: underline;
+  text-underline-offset: calc(var(--u) * 5);
+  min-height: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+.sg-share .sg-textbtn::after {
+  display: none;
 }
 
 /* Calibrated against the design's own measurements: one title size for every page, and form spacing. */
@@ -8342,3 +8360,37 @@ button.float-back:hover:not(:disabled) .leaf {
 .sb-sub { gap: calc(var(--u) * 10); padding-top: calc(var(--u) * 20); padding-bottom: calc(var(--u) * 10); }
 .sb button.sb-item.small, .sb button.sb-item.small.on { height: calc(var(--u) * 46); padding-right: calc(var(--u) * 14); gap: calc(var(--u) * 10); }
 .sb-sub::before { top: calc(var(--u) * 10); bottom: calc(var(--u) * 30); }
+/* The six boxes for the emailed code */
+.paper .code-note {
+  margin: 2.4cqw 0 1.6cqw;
+  font-size: 4cqw;
+  font-style: normal;
+}
+.paper .code-field {
+  display: grid;
+  gap: 1.4cqw;
+  margin-top: 1cqw;
+}
+.paper .code-label {
+  font-size: 4.2cqw;
+  font-weight: 600;
+}
+.paper .code-boxes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.8cqw;
+}
+.paper .code-boxes input {
+  height: 11cqw;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  font-size: 5.4cqw;
+  font-weight: 600;
+  border-radius: 1.5cqw;
+}
+
+.paper .code-note { margin: 3.2cqw 0 2.4cqw; font-size: 3.4cqw; white-space: nowrap; }
+.paper .code-boxes input { height: 10cqw; }
+
+.paper .code-field { margin-bottom: 2.3cqw; }

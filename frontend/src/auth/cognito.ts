@@ -81,6 +81,24 @@ export async function resendCode(config: AppConfig, email: string): Promise<void
   await call(config, 'ResendConfirmationCode', { ClientId: config.clientId, Username: email })
 }
 
+/**
+ * Starts a password reset: Cognito emails a code. The pool prevents user-existence errors, so this succeeds
+ * for an unknown address too and nothing here reveals whether an account exists.
+ */
+export async function forgotPassword(config: AppConfig, email: string): Promise<void> {
+  await call(config, 'ForgotPassword', { ClientId: config.clientId, Username: email })
+}
+
+/** Finishes a password reset with the emailed code and the new password. */
+export async function confirmForgotPassword(config: AppConfig, email: string, code: string, newPassword: string): Promise<void> {
+  await call(config, 'ConfirmForgotPassword', {
+    ClientId: config.clientId,
+    Username: email,
+    ConfirmationCode: code,
+    Password: newPassword,
+  })
+}
+
 export async function signIn(config: AppConfig, email: string, password: string): Promise<Tokens> {
   const result = await call(config, 'InitiateAuth', {
     ClientId: config.clientId,

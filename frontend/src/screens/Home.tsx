@@ -13,7 +13,7 @@ export function Home({ notice, hasGroup }: { notice?: string | null; hasGroup: b
     <div className="home">
       <p className="home-kicker">Welcome back</p>
       <h1 className="scene-title">Ready when you are</h1>
-      <p className="scene-lead">Everyone gets only their own match. No one in the app can see who has whom, not even the host.</p>
+      <p className="scene-lead">Everyone gets only their own match. No one else can see it, not even the host, until reveal day, when the whole group sees the pairs together.</p>
       {notice && (
         <p className="message" role="status">
           {notice}

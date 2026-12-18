@@ -27,7 +27,8 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
     version,
     memberCount: members.length,
     members: members.map((m) => (m.memberId === meId ? { ...m, hasWishlist: wishlist.length > 0 } : m)),
-    me: { memberId: meId, role: options.asHost ? 'HOST' : 'MEMBER', hasWishlist: wishlist.length > 0, matchUpdated: false },
+    me: { memberId: meId, role: options.asHost ? 'HOST' : 'MEMBER', hasWishlist: wishlist.length > 0, matchUpdated: false, ready: false },
+    reveal: { opensOn: '2026-12-25', autoOpensOn: '2026-12-28', dayReached: false, readyCount: 0, pairsOpen: false },
     ...(options.asHost ? { blocks: blocks.map((b) => ({ ...b })) } : {}),
   })
 

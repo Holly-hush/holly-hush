@@ -1,5 +1,5 @@
 import { ServiceError, toErrorResponse } from './errors.ts'
-import { checkDraw, drawGroup, removeGroupMember, revealRecipient, setExclusions, type Claims, type Deps } from './group/service.ts'
+import { checkDraw, drawGroup, getPairs, removeGroupMember, revealRecipient, setExclusions, setReady, type Claims, type Deps } from './group/service.ts'
 
 /** The parts of an HTTP API (payload 2.0) event these routes read. */
 export interface GroupRouteEvent {
@@ -24,6 +24,8 @@ const EXCLUSIONS = new RegExp(`^/groups/(${GROUP_ID})/exclusions$`)
 const DRAW = new RegExp(`^/groups/(${GROUP_ID})/draw$`)
 const REVEAL = new RegExp(`^/groups/(${GROUP_ID})/reveal$`)
 const INTEGRITY = new RegExp(`^/groups/(${GROUP_ID})/integrity$`)
+const READY = new RegExp(`^/groups/(${GROUP_ID})/me/ready$`)
+const PAIRS = new RegExp(`^/groups/(${GROUP_ID})/pairs$`)
 const REMOVE = new RegExp(`^/groups/(${GROUP_ID})/members/(${GROUP_ID})/remove$`)
 
 export function parseBody(event: GroupRouteEvent): Record<string, unknown> {
@@ -55,14 +57,24 @@ export async function handleGroupRoute(event: GroupRouteEvent, getDeps: () => De
   const reveal = method === 'POST' ? REVEAL.exec(path) : null
   const remove = method === 'POST' ? REMOVE.exec(path) : null
   const integrity = method === 'GET' ? INTEGRITY.exec(path) : null
-  if (!exclusions && !draw && !reveal && !remove && !integrity) return null
+  const ready = method === 'PUT' ? READY.exec(path) : null
+  const pairs = method === 'GET' ? PAIRS.exec(path) : null
+  if (!exclusions && !draw && !reveal && !remove && !integrity && !ready && !pairs) return null
 
   try {
     if (integrity) {
       const out = await checkDraw(getDeps(), claims, integrity[1] as string)
       return { statusCode: 200, body: out }
     }
+    if (pairs) {
+      const out = await getPairs(getDeps(), claims, pairs[1] as string)
+      return { statusCode: 200, body: out }
+    }
     const body = parseBody(event)
+    if (ready) {
+      const out = await setReady(getDeps(), claims, ready[1] as string, { ready: body['ready'] })
+      return { statusCode: 200, body: out }
+    }
     if (exclusions) {
       const out = await setExclusions(getDeps(), claims, exclusions[1] as string, {
         expectedVersion: body['expectedVersion'],

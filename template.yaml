@@ -169,6 +169,18 @@ Resources:
             ApiId: !Ref Api
             Path: /groups/{groupId}/integrity
             Method: GET
+        SetReady:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /groups/{groupId}/me/ready
+            Method: PUT
+        Pairs:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /groups/{groupId}/pairs
+            Method: GET
         RemoveMember:
           Type: HttpApi
           Properties:

@@ -17,6 +17,7 @@ const MESSAGES: Record<ErrorCode, string> = {
   LOCK_CONFIRMATION_REQUIRED: 'Revealing locks the group. Confirm to continue',
   LOCKED: 'The group is locked because a result was revealed',
   HOST_CANNOT_LEAVE: 'The host cannot leave the group',
+  REVEAL_DAY_NOT_REACHED: 'The exchange day has not come yet',
   VALIDATION_FAILED: 'The request is not valid',
   TOO_FEW_MEMBERS: 'A group needs at least 3 members',
   DRAW_IMPOSSIBLE: 'No valid draw with the current blocks',

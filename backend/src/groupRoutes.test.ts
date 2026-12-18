@@ -141,6 +141,7 @@ describe('group routes through the handler', () => {
         removeMember: async () => ({ ok: false, reason: 'STALE' }),
         readRecipient: async () => null,
         inspectDraw: async () => null,
+        readPairs: async () => null,
       },
     }
     const res = await handler(makeEvent('POST', '/groups/g1/draw', 'sub-0', { expectedVersion: 4 }), broken)

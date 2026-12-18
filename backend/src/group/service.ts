@@ -7,10 +7,16 @@ import {
   type Block,
   type DrawResponse,
   type IntegrityResponse,
+  type PairsResponse,
   type RandomInt,
   type RemoveMemberResponse,
   type RevealResponse,
   type SetExclusionsResponse,
+  type SetReadyResponse,
+  everyoneReady,
+  pairsAreOpen,
+  readyCount,
+  revealWindow,
 } from '@holly-hush/shared'
 import { requireHost, requireMember, subFromClaims } from '../auth.ts'
 import { ServiceError } from '../errors.ts'
@@ -218,4 +224,61 @@ export async function checkDraw(deps: Deps, claims: Claims, groupId: string): Pr
   if (answer === 'OPEN') throw new ServiceError('WRONG_STATE')
   if (!answer) throw new Error('drawn group has no assignment')
   return answer
+}
+
+const readyFlags = (group: GroupCore): boolean[] => group.members.map((m) => m.ready === true)
+
+/**
+ * Final reveal: one member ticks (or unticks) "I am ready to reveal my pair". Only the caller's own flag, from the token.
+ * Ticking opens on the exchange day (India time, from the server clock) and only while the group is LOCKED. Once the pairs are
+ * open (everyone ticked, or the wait is over) nothing can change any more. Returns counts only.
+ */
+export async function setReady(deps: Deps, claims: Claims, groupId: string, request: { ready: unknown }): Promise<SetReadyResponse> {
+  const sub = subFromClaims(claims)
+  if (typeof request.ready !== 'boolean') throw new ServiceError('VALIDATION_FAILED')
+  const ready = request.ready
+
+  for (let attempt = 0; attempt < REVEAL_ATTEMPTS; attempt++) {
+    const now = (deps.now ?? (() => new Date()))()
+    const group = await load(deps.repo, groupId)
+    const me = requireMember(group, sub)
+    const flags = readyFlags(group)
+    // Open already (everyone ticked, or the wait is over): the board is out and cannot be taken back.
+    if (pairsAreOpen({ state: group.state, ready: flags, exchangeDate: group.exchangeDate, now })) throw new ServiceError('WRONG_STATE')
+    if (group.state !== 'LOCKED') throw new ServiceError('WRONG_STATE')
+    if (!revealWindow(group.exchangeDate, now).dayReached) throw new ServiceError('REVEAL_DAY_NOT_REACHED')
+
+    if ((me.ready === true) === ready) {
+      return { ready, readyCount: readyCount(flags), memberCount: group.members.length, pairsOpen: false, version: group.version }
+    }
+    const result = await deps.repo.commit(groupId, { kind: 'SET_READY', expectedVersion: group.version, memberId: me.memberId, ready })
+    if (!result.ok) continue // something changed: read again and recheck from scratch
+
+    const after = group.members.map((m) => (m.memberId === me.memberId ? ready : m.ready === true))
+    return {
+      ready,
+      readyCount: readyCount(after),
+      memberCount: group.members.length,
+      pairsOpen: everyoneReady(after),
+      version: result.version,
+    }
+  }
+  throw new ServiceError('VERSION_CONFLICT')
+}
+
+/**
+ * Final reveal: the whole group's pairs, first names only. The one route that returns the full list, and only to a member,
+ * and only once the pairs are open. The repository makes that decision in the same read as the data.
+ */
+export async function getPairs(deps: Deps, claims: Claims, groupId: string): Promise<PairsResponse> {
+  const sub = subFromClaims(claims)
+  const group = await load(deps.repo, groupId)
+  requireMember(group, sub)
+  const now = (deps.now ?? (() => new Date()))()
+  const answer = await deps.repo.readPairs(groupId, (g) =>
+    pairsAreOpen({ state: g.state, ready: readyFlags(g), exchangeDate: g.exchangeDate, now }),
+  )
+  if (answer === null) throw new ServiceError('NOT_FOUND')
+  if (!answer.open) throw new ServiceError('WRONG_STATE')
+  return { pairs: answer.pairs.map((p) => ({ giverName: p.giverName, receiverName: p.receiverName })) }
 }

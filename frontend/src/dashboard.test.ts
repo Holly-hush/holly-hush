@@ -40,7 +40,8 @@ function status(over: Partial<GroupStatus> = {}, role: 'HOST' | 'MEMBER' = 'HOST
     version: 4,
     memberCount: members.length,
     members,
-    me: { memberId: 'm_1', role, hasWishlist: true, matchUpdated: false },
+    me: { memberId: 'm_1', role, hasWishlist: true, matchUpdated: false, ready: false },
+    reveal: { opensOn: '2026-12-25', autoOpensOn: '2026-12-28', dayReached: false, readyCount: 0, pairsOpen: false },
     ...over,
   }
 }

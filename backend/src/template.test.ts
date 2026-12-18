@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 const template = readFileSync(new URL('../../template.yaml', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 
 function emailMessage(): string {
-  const match = /EmailMessage: \|\n((?: {10}.*\n|\n)+)/.exec(template)
+  const match = /EmailMessage: (?:!Sub )?\|\n((?: {10}.*\n|\n)+)/.exec(template)
   if (!match?.[1]) throw new Error('EmailMessage block not found in template.yaml')
   return match[1]
     .split('\n')
@@ -22,11 +22,28 @@ describe('confirmation email in template.yaml', () => {
     expect(message.length).toBeLessThan(20000)
   })
 
-  it('is plain ASCII HTML with no scripts, remote images or links', () => {
+  it('is plain ASCII HTML with no scripts, links or pictures from anywhere but our own folder', () => {
     const message = emailMessage()
     expect(message).toMatch(/^<!DOCTYPE html>/)
     expect(/[^\x00-\x7f]/.test(message)).toBe(false)
-    expect(message).not.toMatch(/<script|<img|<iframe|href=|src=/i)
+    expect(message).not.toMatch(/<script|<iframe|<link|<form|href=/i)
+    // Every picture, whether an img tag or a background, must come from the one EmailAssetsUrl folder.
+    const sources = [...message.matchAll(/(?:src=|background=|url\()"?([^")\s>]+)/gi)].map((m) => m[1])
+    expect(sources.length).toBeGreaterThan(0)
+    for (const source of sources) expect(source).toMatch(/^\${EmailAssetsUrl}\/[a-z-]+\.png$/)
+  })
+
+  it('has alt text on every image', () => {
+    const images = emailMessage().match(/<img[^>]*>/gi) ?? []
+    expect(images.length).toBeGreaterThan(0)
+    for (const image of images) expect(image).toMatch(/alt="[^"]+"/)
+  })
+
+  it('has the EmailAssetsUrl setting, and the pictures it names exist in the repo', () => {
+    expect(template).toMatch(/EmailAssetsUrl:\n {4}Type: String/)
+    for (const name of ['letter-bg.png', 'title.png']) {
+      expect(() => readFileSync(new URL('../../frontend/public/email/' + name, import.meta.url))).not.toThrow()
+    }
   })
 
   it('uses a value CloudFormation accepts for the option, and has a subject', () => {

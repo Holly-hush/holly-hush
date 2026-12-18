@@ -179,7 +179,7 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
             <i>✦</i>
           </div>
           {mode === 'confirm' && <p className="paper-note code-note">Enter the six-digit code we sent to your email.</p>}
-          {invited && <p className="paper-note">You have been invited to a Secret Santa. Sign in or create an account, and you can join with one tap.</p>}
+          {invited && <p className="paper-note">You are invited! Sign in or create an account to join.</p>}
           <form onSubmit={submit} noValidate>
             {/* The address is already known on the confirm and reset steps, so the field is left out to keep the card short. */}
             {mode !== 'confirm' && mode !== 'reset' && (

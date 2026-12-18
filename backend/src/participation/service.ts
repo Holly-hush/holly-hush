@@ -1,6 +1,7 @@
 import {
   LIMITS,
   cryptoRandomInt,
+  groupIsActive,
   pairsAreOpen,
   readyCount,
   revealWindow,
@@ -37,6 +38,20 @@ async function indexBestEffort(repo: GroupRepository, sub: string, groupId: stri
   }
 }
 
+const isActive = (g: GroupCore, now: Date): boolean =>
+  groupIsActive({ state: g.state, ready: g.members.map((m) => m.ready === true), exchangeDate: g.exchangeDate, now })
+
+/**
+ * The groups this person is in that still count: found through the index, then re-checked on each group. Refuses a create or join once
+ * they are already in `LIMITS.activeGroupsMax`. The index can miss an old group, which can only let someone slip past, never wrongly block them.
+ */
+async function requireRoomForAnotherGroup(deps: Deps, sub: string): Promise<void> {
+  const ids = (await deps.repo.listIndexedGroupIds(sub)).slice(0, 100)
+  const now = clock(deps)
+  const active = (await deps.repo.getMany(ids)).filter((g) => g.members.some((m) => m.sub === sub) && isActive(g, now))
+  if (active.length >= LIMITS.activeGroupsMax) throw new ServiceError('TOO_MANY_GROUPS')
+}
+
 async function load(repo: GroupRepository, groupId: string): Promise<GroupCore> {
   const group = await repo.get(groupId)
   if (!group) throw new ServiceError('NOT_FOUND')
@@ -62,6 +77,7 @@ export async function createGroup(
   const exchangeDate = isoDate(request.exchangeDate)
   const displayName = boundedText(request.displayName, LIMITS.displayNameLength)
 
+  await requireRoomForAnotherGroup(deps, sub)
   const randomInt = deps.randomInt ?? cryptoRandomInt
   const groupId = newGroupId(randomInt)
   const host: StoredMember = {
@@ -117,6 +133,7 @@ export async function join(
   // DynamoDB deletes expired items late, so expiry is checked here too.
   if (!invite || Date.parse(invite.expiresAt) <= clock(deps).getTime()) throw new ServiceError('INVITE_INVALID')
 
+  await requireRoomForAnotherGroup(deps, sub)
   const randomInt = deps.randomInt ?? cryptoRandomInt
   for (let attempt = 0; attempt < JOIN_ATTEMPTS; attempt++) {
     const group = await deps.repo.get(invite.groupId)
@@ -243,6 +260,7 @@ export async function listGroups(deps: Deps, claims: Claims): Promise<ListGroups
       exchangeDate: g.exchangeDate,
       memberCount: g.members.length,
       hostName: g.members.find((m) => m.memberId === g.hostMemberId)?.displayName ?? '',
+      active: isActive(g, clock(deps)),
     }))
     .sort((a, b) => (a.exchangeDate === b.exchangeDate ? a.name.localeCompare(b.name) : a.exchangeDate < b.exchangeDate ? 1 : -1))
     .slice(0, LIMITS.myGroupsMax)

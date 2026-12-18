@@ -65,6 +65,7 @@ After the gift exchange the group can see the pairs. Nobody sees them early, and
 | Budget | whole number, 1 to 100000 | soft |
 | Blocked pairs | up to 50 | soft |
 | Invite code | 12 characters, valid 48 hours, one active invite per group | soft |
+| Active groups per person | up to 5 (a group stops counting once its pairs have opened, or the wait after the exchange day is over) | soft |
 | Groups listed per person | up to 50 | soft |
 | Stored group item size | 400 KB maximum (DynamoDB item limit) | hard (platform) |
 
@@ -90,6 +91,7 @@ The group is stored as one small DynamoDB item, and every limit above keeps it f
 | 409 | `VERSION_CONFLICT` | `expectedVersion` is stale |
 | 409 | `ALREADY_MEMBER` | Caller already joined |
 | 409 | `GROUP_FULL` | 20 members already |
+| 409 | `TOO_MANY_GROUPS` | The caller is already in 5 active groups and tries to create or join another |
 | 409 | `LOCK_CONFIRMATION_REQUIRED` | First reveal without `confirmLock: true` |
 | 409 | `LOCKED` | Removal after any reveal |
 | 409 | `REVEAL_DAY_NOT_REACHED` | *Final reveal:* a tick before the exchange date (India time) |
@@ -148,7 +150,7 @@ Signed in: `200 { "ok": true }`. Not signed in: `401`, returned by the API gatew
 { "groupId": "g_Q7x2", "state": "OPEN", "version": 1,
   "inviteCode": "K7M2-9QXA-4TLE", "inviteExpiresAt": "2026-12-27T00:00:00Z" }
 ```
-The caller becomes host and first member. The invite code is shown **once**; only its hash is stored. Codes are 12 characters from an unambiguous alphabet (about 60 bits), they expire after 48 hours, and `POST /join` is rate-limited. The server finds the group through the `INVITE#<hash>` lookup item (section 3).
+The caller becomes host and first member. Errors: `TOO_MANY_GROUPS` (already in 5 active groups). The invite code is shown **once**; only its hash is stored. Codes are 12 characters from an unambiguous alphabet (about 60 bits), they expire after 48 hours, and `POST /join` is rate-limited. The server finds the group through the `INVITE#<hash>` lookup item (section 3).
 
 ### `POST /groups/{groupId}/invite` (host, state OPEN)
 Creates a new invite (valid 48 hours) and invalidates the old one, so a group has one active invite. `201 { "inviteCode": "...", "inviteExpiresAt": "..." }`. Does not bump `version`.
@@ -160,15 +162,16 @@ Creates a new invite (valid 48 hours) and invalidates the old one, so a group ha
 // 200
 { "groupId": "g_Q7x2", "memberId": "m_8f3k" }
 ```
-Errors: `INVITE_INVALID`, `WRONG_STATE` (not OPEN), `ALREADY_MEMBER`, `GROUP_FULL`. Bumps `version`.
+Errors: `INVITE_INVALID`, `WRONG_STATE` (not OPEN), `ALREADY_MEMBER`, `GROUP_FULL`, `TOO_MANY_GROUPS`. Bumps `version`.
 
 ### `GET /groups` (any signed-in user; *my groups*)
 ```jsonc
 // 200: every group the caller is in, as host or invited member. Newest exchange date first.
 { "groups": [ { "groupId": "g_Q7x2", "name": "Winter Santa 2026", "role": "HOST", "state": "DRAWN",
-                "exchangeDate": "2026-12-25", "memberCount": 5, "hostName": "Asha" } ] }
+                "exchangeDate": "2026-12-25", "memberCount": 5, "hostName": "Asha", "active": true } ] }
 ```
 - Only the caller's own groups. No `sub`, no member ids, no wishlists, no assignment, no pairs, no invite. `hostName` is the host's display name, which every member already sees in the group.
+- Every group the person is in appears, empty or not, as soon as it exists: there is no rule that hides a group with one member or no shared link. `active` is false once the group's pairs have opened or the wait after the exchange day is over; those stay in the list as history and do not count towards the limit of 5.
 - At most 50 groups. A person in none gets `{ "groups": [] }`.
 - Errors: only the gateway's `401`.
 

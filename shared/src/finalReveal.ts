@@ -54,3 +54,11 @@ export function pairsAreOpen(input: { state: GroupState; ready: readonly boolean
   if (input.state !== 'DRAWN' && input.state !== 'LOCKED') return false
   return everyoneReady(input.ready) || revealWindow(input.exchangeDate, input.now).autoOpen
 }
+
+/**
+ * Does this group still count as one of a person's active groups? It stops counting once the pairs have opened, or the wait after the
+ * exchange day is over (which opens them anyway), whatever state it is in. So an old group nobody finished cannot block someone forever.
+ */
+export function groupIsActive(input: { state: GroupState; ready: readonly boolean[]; exchangeDate: string; now: Date }): boolean {
+  return !(pairsAreOpen(input) || revealWindow(input.exchangeDate, input.now).autoOpen)
+}

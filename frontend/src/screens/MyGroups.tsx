@@ -58,13 +58,13 @@ function GroupCard({ api, groupId }: { api: Api; groupId: string }) {
 }
 
 /** Five ornaments, so the groups in a list do not all look alike. Taken in order from the top of the list. */
-const ORNAMENTS = ['/art/mg-bauble.webp', '/art/baubles/red.png', '/art/baubles/green.png', '/art/baubles/gold.png', '/art/baubles/cream.png'] as const
+const ORNAMENTS = ['/art/mg-bauble.webp', '/art/mg-red.webp', '/art/mg-green.webp', '/art/mg-purple.webp', '/art/mg-teal.webp'] as const
 
 function ListCard({ group, onOpen, index }: { group: GroupListItem; onOpen: (id: string) => void; index: number }) {
   const ornament = ORNAMENTS[index % ORNAMENTS.length] as string
   return (
     <section className={group.active ? 'mg-card compact' : 'mg-card compact finished'}>
-      <img className={ornament.endsWith('.png') ? 'mg-bauble plain' : 'mg-bauble'} src={ornament} alt="" />
+      <img className="mg-bauble" src={ornament} alt="" />
       <div className="mg-body">
         <h2 className="mg-name">
           {group.name}

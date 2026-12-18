@@ -13,12 +13,14 @@ import {
   removeBody,
   removeReducer,
 } from '../dashboard.ts'
+import { goneNotice, groupView, leaveWarning } from '../groupView.ts'
 import { formatRupees, formatShortDate } from '../share.ts'
 import { navigate } from '../router.ts'
 import { useGroup } from '../useGroup.ts'
-import { CalendarIcon, CheckBadge, CoinsIcon, FrostSprig, HollySprig } from '../ui/Ornaments.tsx'
+import { CalendarIcon, CheckBadge, CoinsIcon, FrostSprig, HollyFlourish, HollySprig } from '../ui/Ornaments.tsx'
 import { Modal } from '../ui/Shell.tsx'
 import { InviteShare } from './InviteShare.tsx'
+import { Wishlist } from './Wishlist.tsx'
 
 const BAUBLES = ['gold', 'red', 'green', 'cream'] as const
 
@@ -27,22 +29,48 @@ const HINT = {
   DRAWN: 'The names are drawn. Nobody has looked yet, so you can still remove a dropout.',
   LOCKED: 'Gifts are being opened, so nobody can be removed now.',
 } as const
+const MEMBER_HINT = {
+  OPEN: 'Waiting for the host to draw.',
+  DRAWN: 'The draw is done. Your match is ready.',
+  LOCKED: 'Names have been revealed, so nobody can be removed now.',
+} as const
 const BADGE = { OPEN: 'Open', DRAWN: 'Drawn', LOCKED: 'Locked' } as const
 
 /**
- * The host's home for one group: who is in, a new invite, the exclusions, and the draw. The host sees counts only after a repair
- * and never a pairing: the draw and the removal answer with a version and counts.
+ * The one page for a group, for the host and for members. Everyone sees who is in, their own wishlist, the draw step and leaving.
+ * The host also gets a new invite, the exclusions, the draw and removing people. Nobody sees a pairing: the draw and the removal
+ * answer with a version and counts only.
  */
-export function Dashboard({ api, groupId, onState, onBack }: { api: Api; groupId: string; onState: (s: GroupStatus['state'] | null) => void; onBack: () => void }) {
+export function Dashboard({
+  api,
+  groupId,
+  onGone,
+  onState,
+  onHost,
+}: {
+  api: Api
+  groupId: string
+  onGone: (notice?: string) => void
+  onState: (s: GroupStatus['state'] | null) => void
+  onHost: (isHost: boolean) => void
+}) {
   const { status, error, reload } = useGroup(api, groupId)
+  // The group is gone for this person (not a member any more, or it does not exist): forget it on this device.
+  const gone = error !== null && (error.code === 'NOT_A_MEMBER' || error.code === 'NOT_FOUND')
+  useEffect(() => {
+    if (gone) onGone(goneNotice(error?.code))
+  }, [gone, error, onGone])
   useEffect(() => {
     onState(status?.state ?? null)
   }, [status?.state, onState])
+  useEffect(() => {
+    if (status) onHost(status.me.role === 'HOST')
+  }, [status, onHost])
 
   const crumb = (
     <nav className="gp-crumbs" aria-label="Breadcrumb">
-      <button type="button" className="crumb" onClick={onBack}>
-        <span aria-hidden="true">←</span> <u>Host dashboard</u>
+      <button type="button" className="crumb" onClick={() => navigate('/groups')}>
+        <span aria-hidden="true">←</span> <u>My groups</u>
       </button>
     </nav>
   )
@@ -50,28 +78,36 @@ export function Dashboard({ api, groupId, onState, onBack }: { api: Api; groupId
     return (
       <div className="gp">
         {crumb}
-        <p className="muted" role={error ? 'alert' : 'status'}>
-          {error ? apiMessage(error) : 'Loading…'}
-        </p>
+        {error && !gone ? (
+          <>
+            <p className="message error" role="alert">
+              {apiMessage(error)}
+            </p>
+            <div className="actions">
+              <button type="button" onClick={() => void reload()}>
+                Try again
+              </button>
+            </div>
+          </>
+        ) : (
+          <p className="muted" role="status">
+            Loading group…
+          </p>
+        )}
       </div>
     )
   }
-  if (status.me.role !== 'HOST') {
-    return (
-      <div className="gp">
-        {crumb}
-        <p className="muted">Only the host can open the dashboard.</p>
-      </div>
-    )
-  }
-  return <Body api={api} status={status} reload={reload} crumb={crumb} />
+  return <Body api={api} status={status} reload={reload} crumb={crumb} onGone={onGone} />
 }
 
-function Body({ api, status, reload, crumb }: { api: Api; status: GroupStatus; reload: () => Promise<void>; crumb: React.ReactNode }) {
+function Body({ api, status, reload, crumb, onGone }: { api: Api; status: GroupStatus; reload: () => Promise<void>; crumb: React.ReactNode; onGone: (notice?: string) => void }) {
   const [draw, sendDraw] = useReducer(drawReducer, { kind: 'idle' })
   const [remove, sendRemove] = useReducer(removeReducer, { kind: 'idle' })
   const [invite, setInvite] = useState<{ phase: 'idle' | 'working' | 'shown' | 'error'; code?: string }>({ phase: 'idle' })
   const [result, setResult] = useState<string | null>(null)
+  const [confirmLeave, setConfirmLeave] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const [leaveError, setLeaveError] = useState<string | null>(null)
   const alive = useRef(true)
   useEffect(() => {
     alive.current = true
@@ -82,7 +118,9 @@ function Body({ api, status, reload, crumb }: { api: Api; status: GroupStatus; r
 
   const blocker = drawBlocker(status)
   const blockedCount = status.blocks?.length ?? 0
-  const canRemove = status.state !== 'LOCKED'
+  const isHost = status.me.role === 'HOST'
+  const view = groupView(status)
+  const canRemove = isHost && status.state !== 'LOCKED'
   const picked = remove.kind === 'confirm' || remove.kind === 'working' || remove.kind === 'error' ? status.members.find((m) => m.memberId === remove.memberId) : undefined
 
   async function runDraw() {
@@ -114,6 +152,23 @@ function Body({ api, status, reload, crumb }: { api: Api; status: GroupStatus; r
       const e = err instanceof ApiError ? err : new ApiError(0, 'UNKNOWN')
       sendRemove({ type: 'failed', status: e.status, code: e.code })
       if (e.code === 'VERSION_CONFLICT' || e.code === 'LOCKED' || e.code === 'WRONG_STATE') await reload()
+    }
+  }
+
+  async function leave() {
+    setLeaving(true)
+    setLeaveError(null)
+    try {
+      await api.removeMember(status.groupId, status.me.memberId, { expectedVersion: status.version })
+      onGone('You left the group.')
+    } catch (err) {
+      if (!alive.current) return
+      const e = err instanceof ApiError ? err : new ApiError(0, 'UNKNOWN')
+      setLeaveError(apiMessage(e))
+      setConfirmLeave(false)
+      if (e.code === 'VERSION_CONFLICT') await reload()
+    } finally {
+      if (alive.current) setLeaving(false)
     }
   }
 
@@ -156,12 +211,18 @@ function Body({ api, status, reload, crumb }: { api: Api; status: GroupStatus; r
         ) : (
           <>
             <span className="gp-banner-icon" aria-hidden="true">{status.state === 'OPEN' ? '❄' : status.state === 'DRAWN' ? '🎁' : '🔒'}</span>
-            <span>{HINT[status.state]}</span>
+            <span>{isHost ? HINT[status.state] : MEMBER_HINT[status.state]}</span>
           </>
         )}
       </p>
+      {status.me.matchUpdated && (
+        <p className="gp-note" role="status">
+          Your match was updated after someone left. Check it when you reveal.
+        </p>
+      )}
 
       <div className="gp-cards hd-cards">
+        <div className="hd-main">
         <section className="gp-card gp-members">
           <HollySprig />
           <h2>Members ({status.memberCount})</h2>
@@ -175,10 +236,11 @@ function Body({ api, status, reload, crumb }: { api: Api; status: GroupStatus; r
                   <span className="gp-name">
                     {m.displayName}
                     {me && ' (you)'}
+                    {status.state === 'OPEN' && <small className={m.hasWishlist ? 'yes' : ''}>{m.hasWishlist ? 'Wishlist added' : 'No wishlist yet'}</small>}
                   </span>
-                  {me ? (
+                  {me && isHost ? (
                     <span className="gp-host">Host</span>
-                  ) : canRemove ? (
+                  ) : canRemove && !me ? (
                     <button type="button" className="gp-remove" disabled={off !== null || working} aria-label={`Remove ${m.displayName}`} onClick={() => sendRemove({ type: 'ask', memberId: m.memberId })}>
                       Remove
                     </button>
@@ -188,22 +250,66 @@ function Body({ api, status, reload, crumb }: { api: Api; status: GroupStatus; r
             })}
           </ul>
         </section>
+        {isHost && status.state === 'OPEN' && (
+          <section className="gp-card hd-invite">
+            <h2>Need to invite someone?</h2>
+            <button type="button" className="hd-pill" disabled={invite.phase === 'working'} onClick={() => void makeInvite()}>
+              {invite.phase === 'working' ? 'Making…' : 'New invite'}
+            </button>
+            {invite.phase === 'error' && (
+              <p className="message error" role="alert">
+                We could not make a new invite. Please try again.
+              </p>
+            )}
+          </section>
+        )}
+        <section className="gp-card gp-leave hd-leave">
+          <h2>Leave this group</h2>
+          <HollyFlourish id="hlf" />
+          {view.leave === 'host' ? (
+            <p className="muted">The host cannot leave their own group.</p>
+          ) : view.leave === 'locked' ? (
+            <p className="muted">Names have been revealed, so nobody can leave now.</p>
+          ) : (
+            <button type="button" className="secondary danger" onClick={() => setConfirmLeave(true)}>
+              Leave this group
+            </button>
+          )}
+          {leaveError && (
+            <p className="message error" role="alert">
+              {leaveError}
+            </p>
+          )}
+          <button type="button" className="link" onClick={() => onGone()}>
+            Forget this group on this device
+          </button>
+        </section>
+        </div>
 
         <div className="hd-side">
-          {status.state === 'OPEN' && (
-            <section className="gp-card hd-invite">
-              <h2>Need to invite someone?</h2>
-              <button type="button" className="hd-pill" disabled={invite.phase === 'working'} onClick={() => void makeInvite()}>
-                {invite.phase === 'working' ? 'Making…' : 'New invite'}
-              </button>
-              {invite.phase === 'error' && (
-                <p className="message error" role="alert">
-                  We could not make a new invite. Please try again.
-                </p>
-              )}
-            </section>
-          )}
-          {status.state === 'OPEN' && (
+          <section className="gp-card gp-draw hd-draw">
+            <h2>Secret Santa draw</h2>
+            <p>{status.state === 'OPEN' ? (isHost ? 'Matches stay private until reveal day.' : 'Waiting for the host. Matches stay private until reveal day.') : status.state === 'DRAWN' ? 'The names are drawn. Matches stay private until reveal day.' : 'Names are revealed, and the group is locked.'}</p>
+            {status.state === 'OPEN' ? (
+              isHost && (
+                <button type="button" className="gp-cta" disabled={blocker !== null || working} onClick={() => sendDraw({ type: 'ask' })}>
+                  Draw the names
+                </button>
+              )
+            ) : (
+              <>
+                <button type="button" className="gp-cta" onClick={() => navigate('/reveal')}>
+                  {status.state === 'DRAWN' ? 'Reveal my match' : 'See my match'}
+                </button>
+                <button type="button" className="link gp-check" onClick={() => navigate('/integrity')}>
+                  Check the draw
+                </button>
+              </>
+            )}
+            {isHost && status.state === 'OPEN' && blocker && <p className="hd-why">{describeDrawBlocker(blocker, status.memberCount)}</p>}
+          </section>
+          <Wishlist api={api} groupId={status.groupId} editable={view.canEditWishlist} onSaved={() => void reload()} />
+          {isHost && status.state === 'OPEN' && (
             <section className="gp-card hd-excl">
               <div>
                 <h2>Exclusions</h2>
@@ -216,22 +322,22 @@ function Body({ api, status, reload, crumb }: { api: Api; status: GroupStatus; r
               </button>
             </section>
           )}
-          <section className="gp-card gp-draw hd-draw">
-            <h2>Secret Santa draw</h2>
-            <p>{status.state === 'OPEN' ? 'Matches stay private until reveal day.' : status.state === 'DRAWN' ? 'The names are drawn. Matches stay private until reveal day.' : 'Names are revealed, and the group is locked.'}</p>
-            {status.state === 'OPEN' ? (
-              <button type="button" className="gp-cta" disabled={blocker !== null || working} onClick={() => sendDraw({ type: 'ask' })}>
-                Draw the names
-              </button>
-            ) : (
-              <button type="button" className="gp-cta" onClick={() => navigate('/reveal')}>
-                {status.state === 'DRAWN' ? 'Reveal my match' : 'See my match'}
-              </button>
-            )}
-            {status.state === 'OPEN' && blocker && <p className="hd-why">{describeDrawBlocker(blocker, status.memberCount)}</p>}
-          </section>
         </div>
       </div>
+
+      {confirmLeave && (
+        <Modal title="Leave this group?" icon="🚪" onClose={() => !leaving && setConfirmLeave(false)}>
+          <p>{leaveWarning(status.name, status.state)}</p>
+          <div className="actions">
+            <button type="button" className="secondary" autoFocus onClick={() => setConfirmLeave(false)} disabled={leaving}>
+              Cancel
+            </button>
+            <button type="button" onClick={() => void leave()} disabled={leaving}>
+              {leaving ? 'Leaving…' : 'Leave'}
+            </button>
+          </div>
+        </Modal>
+      )}
 
       {picked && (
         <Modal title={`Remove ${picked.displayName}?`} icon="🎄" onClose={() => remove.kind !== 'working' && sendRemove({ type: 'cancel' })}>

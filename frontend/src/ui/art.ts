@@ -2,7 +2,7 @@
  * The pictures, each used where the design puts it. All files are in public/art.
  * - santa: the start page. santaTree: sign in. sleighMoon: Home.
  * - market: Start a group. bells: Group ready. train: Join a group. snowmenGift: My groups.
- * - wreath: Group page while open. tree: Group page after the draw and the host dashboard.
+ * - hallTree: the group page, for the host and for members.
  * - balcony: Reveal screens. globe: the revealed match. ornaments: not used yet.
  */
 export const ART = {
@@ -13,8 +13,6 @@ export const ART = {
   bells: '/art/bells.webp',
   train: '/art/join-train.webp',
   ornaments: '/art/ornaments.webp',
-  wreath: '/art/wreath.webp',
-  tree: '/art/tree.webp',
   balcony: '/art/balcony.webp',
   balconyWrapped: '/art/balcony-wrapped.webp',
   balconyQuiet: '/art/balcony-quiet.webp',

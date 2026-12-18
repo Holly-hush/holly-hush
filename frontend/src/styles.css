@@ -8394,3 +8394,92 @@ button.float-back:hover:not(:disabled) .leaf {
 .paper .code-boxes input { height: 10cqw; }
 
 .paper .code-field { margin-bottom: 2.3cqw; }
+/* The one group page: members and leaving on the left, the host's cards, the draw and my wishlist on the right */
+.hd-main {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 20);
+}
+.hd-side > .card {
+  position: relative;
+  margin: 0;
+  padding: calc(var(--u) * 16) calc(var(--u) * 26) calc(var(--u) * 22);
+  color: #f4ead6;
+  background: linear-gradient(180deg, rgba(13, 26, 56, 0.9), rgba(6, 14, 34, 0.94));
+  border: 1.5px solid rgba(238, 200, 132, 0.85);
+  border-radius: calc(var(--u) * 24);
+  box-shadow: 0 0 8px rgba(255, 190, 110, 0.35), 0 20px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.hd-main .gp-card.hd-leave {
+  padding: calc(var(--u) * 14) calc(var(--u) * 26) calc(var(--u) * 20);
+}
+.hd .gp-check {
+  display: block;
+  margin: calc(var(--u) * 10) auto 0;
+}
+.hd .gp-members li small {
+  display: block;
+  font-size: 0.7em;
+  opacity: 0.75;
+}
+.hd .gp-members li small.yes {
+  color: #8fe0b0;
+  opacity: 1;
+}
+
+/* Neater arrangement: members, new invite and leaving on the left; the draw, my wishlist and exclusions on the right */
+.hd-main .gp-card.hd-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 10) calc(var(--u) * 18);
+  padding: calc(var(--u) * 16) calc(var(--u) * 26);
+  text-align: left;
+}
+.hd-main .gp-card.hd-invite h2 {
+  margin: 0;
+  font-size: calc(var(--u) * 27);
+  white-space: nowrap;
+}
+.hd-main .gp-card.hd-invite .hd-pill {
+  margin: 0;
+  min-width: calc(var(--u) * 150);
+}
+.hd-main .gp-card.hd-invite .message {
+  flex-basis: 100%;
+  margin: 0;
+}
+.hd-side .gp-card.hd-excl {
+  padding-block: calc(var(--u) * 14);
+}
+.hd .gp-members {
+  min-height: 0;
+}
+
+/* A step that is not open yet: dimmed, with when it opens */
+.sb button.sb-item.small.wait {
+  opacity: 0.55;
+  cursor: default;
+  background: none;
+  background-image: none;
+  border: 1.5px dashed rgba(233, 196, 106, 0.4);
+  box-shadow: none;
+  transform: none;
+}
+.sb button.sb-item.small.wait .sb-icon img {
+  filter: grayscale(0.7) brightness(0.8);
+  transform: none;
+}
+.sb-item.small .sb-label {
+  display: grid;
+  line-height: 1.1;
+}
+.sb-item.small .sb-wait {
+  font-size: 0.7em;
+  font-weight: 500;
+  opacity: 0.8;
+  letter-spacing: 0.02em;
+}

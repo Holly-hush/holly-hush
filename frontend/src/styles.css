@@ -1262,6 +1262,9 @@ small {
   color: #e9e0cc;
   text-shadow: 0 0.2cqw 0.8cqw rgba(0, 0, 0, 0.5);
 }
+.start-signin.start-try {
+  top: 46.8cqw;
+}
 .start-signin .link {
   font-family: inherit;
   font-weight: 600;

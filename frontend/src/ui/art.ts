@@ -25,3 +25,8 @@ export const ART = {
   hallTree: '/art/hall-tree.webp',
   snowmenLights: '/art/snowmen-lights.webp',
 } as const
+
+/** The picture beside the playground: the room, or the draw scene while a draw is being tried. */
+export function playgroundArt(scene: 'room' | 'draw'): { src: string; ratio: number; rock?: boolean } {
+  return scene === 'draw' ? { src: ART.drawScene, ratio: 0.9 } : { src: ART.playScene, ratio: 0.676, rock: true }
+}

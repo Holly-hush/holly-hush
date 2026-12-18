@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { createApi, type Api } from './api/client.ts'
 import { session } from './auth/session.ts'
 import { config as loadAppConfig, ConfigError, type AppConfig } from './config.ts'
+import { chooseScreen } from './access.ts'
 import { navigate, useRoute, type Route } from './router.ts'
 import { Create } from './screens/Create.tsx'
 import { GroupPage } from './screens/GroupPage.tsx'
@@ -10,12 +11,13 @@ import { Join } from './screens/Join.tsx'
 import { Landing } from './screens/Landing.tsx'
 import { MyGroups } from './screens/MyGroups.tsx'
 import { Playground, type PlayScene } from './screens/Playground.tsx'
+import { PublicPlayground } from './screens/PublicPlayground.tsx'
 import { Exclusions } from './screens/Exclusions.tsx'
 import { Reveal, type RevealScene } from './screens/Reveal.tsx'
 import { SignIn } from './screens/SignIn.tsx'
 import { forgetGroupId, rememberedGroupId } from './storage.ts'
 import { Shell } from './ui/Shell.tsx'
-import { ART } from './ui/art.ts'
+import { ART, playgroundArt } from './ui/art.ts'
 import { Logo } from './ui/Logo.tsx'
 import { Sky } from './ui/Sky.tsx'
 
@@ -49,7 +51,7 @@ function artFor(route: Route, groupMade: boolean, groupState: 'OPEN' | 'DRAWN' |
     case 'join':
       return { src: ART.train, ratio: 0.796, fx: 'smoke' }
     case 'playground':
-      return playScene === 'draw' ? { src: ART.drawScene, ratio: 0.9 } : { src: ART.playScene, ratio: 0.676, rock: true }
+      return playgroundArt(playScene)
     case 'dashboard':
       return { src: ART.hallTree, ratio: 0.774 }
     case 'exclusions':
@@ -147,12 +149,14 @@ function App() {
     if (config) void session.restore(config)
   }, [config])
 
+  const which = chooseScreen({ demo: demoWanted, configured: config !== null, restoring, signedIn, route })
   let screen
-  if (demoWanted) screen = demoApi ? <Signed api={demoApi} demo onSignOut={() => window.location.assign(window.location.pathname)} /> : null
-  else if (!config) screen = <Misconfigured missing={'missing' in setup ? setup.missing : []} />
-  else if (restoring) screen = <div className="public"><div className="auth" style={{ gridTemplateColumns: '1fr' }}><p className="lead center">One moment…</p></div></div>
-  else if (signedIn && api) screen = <Signed api={api} onSignOut={() => session.end()} />
-  else if (invitedByLink || route.name === 'signin') screen = <SignIn config={config} invited={invitedByLink} />
+  if (which === 'demo') screen = demoApi ? <Signed api={demoApi} demo onSignOut={() => window.location.assign(window.location.pathname)} /> : null
+  else if (which === 'public-playground') screen = <PublicPlayground />
+  else if (which === 'misconfigured') screen = <Misconfigured missing={'missing' in setup ? setup.missing : []} />
+  else if (which === 'restoring') screen = <div className="public"><div className="auth" style={{ gridTemplateColumns: '1fr' }}><p className="lead center">One moment…</p></div></div>
+  else if (which === 'signed' && api) screen = <Signed api={api} onSignOut={() => session.end()} />
+  else if (which === 'signin' && config) screen = <SignIn config={config} invited={invitedByLink} />
   else screen = <Landing />
 
   return (

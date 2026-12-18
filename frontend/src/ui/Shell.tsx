@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { PUBLIC_NAV_LABELS } from '../access.ts'
 import { navigate, type Route } from '../router.ts'
 import { SceneGlints, SCENES } from './Glints.tsx'
 import { Snowfall, Sparkles } from './Sky.tsx'
@@ -80,14 +81,16 @@ function Lights() {
 }
 
 /** The side panel from the design: the arch of pages with lights and a snowflake on top. */
-export function Sidebar({ route, subs = [] }: { route: Route; subs?: SubItem[] }) {
+export function Sidebar({ route, subs = [], signedOut = false }: { route: Route; subs?: SubItem[]; signedOut?: boolean }) {
+  // Someone who is not signed in sees only the pages that need no account.
+  const items = signedOut ? NAV.filter((item) => PUBLIC_NAV_LABELS.includes(item.label)) : NAV
   return (
     <aside className="sb">
       <nav className="sb-arch" aria-label="Main">
         <img className="sb-flake" src="/art/nav/flake.png" alt="" />
         <Lights />
         <ul>
-          {NAV.map((item) => {
+          {items.map((item) => {
             const active = item.names.includes(route.name)
             return (
               <li key={item.label}>
@@ -95,7 +98,7 @@ export function Sidebar({ route, subs = [] }: { route: Route; subs?: SubItem[] }
                   <span className="sb-icon" aria-hidden="true" style={{ width: `calc(var(--u) * ${item.iw})` }}>
                     <img src={item.icon} alt="" />
                   </span>
-                  <span className="sb-label">{item.label}</span>
+                  <span className="sb-label">{signedOut && item.label === 'Home' ? 'Start page' : item.label}</span>
                   {active && <span className="sb-spark" aria-hidden="true">✦</span>}
                 </button>
                 {item.label === 'My groups' && active && subs.length > 0 && (
@@ -203,14 +206,14 @@ export function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
 }
 
 /** The header on every signed-in page, as in the design: the logo, Sign out, and a gold line underneath. */
-export function TopBar({ onSignOut }: { onSignOut: () => void }) {
+export function TopBar({ onSignOut, signedOut = false }: { onSignOut: () => void; signedOut?: boolean }) {
   return (
     <header className="hh-top">
       <button type="button" className="hh-logo" onClick={() => navigate('')} aria-label="Holly Hush, home">
         <img src="/art/logo.png" alt="" />
       </button>
-      <button type="button" className="hh-signout" onClick={onSignOut}>
-        Sign out
+      <button type="button" className="hh-signout" onClick={signedOut ? () => navigate('/signin') : onSignOut}>
+        {signedOut ? 'Sign in' : 'Sign out'}
       </button>
     </header>
   )
@@ -226,6 +229,7 @@ export function Shell({
   artRock = false,
   groupState = null,
   isHost = false,
+  signedOut = false,
   onSignOut,
   children,
 }: {
@@ -237,14 +241,16 @@ export function Shell({
   artRock?: boolean
   groupState?: 'OPEN' | 'DRAWN' | 'LOCKED' | null
   isHost?: boolean
+  /** Shown to someone who is not signed in: the header offers Sign in and the side panel is cut down. */
+  signedOut?: boolean
   onSignOut: () => void
   children: ReactNode
 }) {
   return (
     <div className="shell-app scene-shell">
-      <TopBar onSignOut={onSignOut} />
+      <TopBar onSignOut={onSignOut} signedOut={signedOut} />
       {route.name === 'home' && <Snowfall />}
-      <Sidebar route={route} subs={subItems(groupState, isHost || route.name === 'dashboard' || route.name === 'exclusions')} />
+      <Sidebar route={route} signedOut={signedOut} subs={signedOut ? [] : subItems(groupState, isHost || route.name === 'dashboard' || route.name === 'exclusions')} />
       <div className="stage">
         <Art src={art} position={artPosition} ratio={artRatio} fx={artFx} rock={artRock} />
         <main key={route.name} className="page">

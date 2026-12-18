@@ -15,7 +15,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { label: 'Home', icon: '/art/nav/home.png', path: '', names: ['home'], iw: 103 },
-  { label: 'My groups', icon: '/art/nav/groups.png', path: '/groups', names: ['groups', 'group', 'exclusions', 'dashboard', 'integrity', 'reveal'], iw: 102 },
+  { label: 'My groups', icon: '/art/nav/groups.png', path: '/groups', names: ['groups', 'group', 'exclusions', 'dashboard', 'integrity', 'reveal', 'pairs'], iw: 102 },
   { label: 'Start a group', icon: '/art/nav/start.png', path: '/create', names: ['create'], iw: 85 },
   { label: 'Join a group', icon: '/art/nav/join.png', path: '/join', names: ['join'], iw: 93 },
   { label: 'Playground', icon: '/art/nav/play.png', path: '/playground', names: ['playground'], iw: 90 },
@@ -43,6 +43,8 @@ export function subItems(groupState: 'OPEN' | 'DRAWN' | 'LOCKED' | null, isHost:
   const mine: SubItem[] = [
     { label: 'Reveal my match', icon: '/art/nav/start.png', path: '/reveal', name: 'reveal' },
     { label: 'Check the draw', icon: '/art/nav/join.png', path: '/integrity', name: 'integrity' },
+    // The board is only readable once everyone has ticked (or the wait is over); the page explains it until then.
+    ...(groupState === 'LOCKED' ? [{ label: 'Everyone’s pairs', icon: '/art/nav/groups.png', path: '/pairs', name: 'pairs' as const }] : []),
   ]
   return isHost ? [{ label: 'Host dashboard', icon: '/art/nav/groups.png', path: '/dashboard', name: 'dashboard' }, ...mine] : mine
 }

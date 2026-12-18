@@ -6,8 +6,9 @@ import { ApiError } from '../api/errors.ts'
  * A pretend backend for looking at the screens without signing in. It exists only in development
  * (App loads it behind `import.meta.env.DEV`), holds everything in memory and talks to no server.
  * Open the app with `?demo`, `?demo=drawn`, `?demo=locked` and add `&as=member` to see a member instead of the host.
+ * For the final reveal add `&day=1` (the exchange day has come: ticking works) or `&open=1` (everyone ticked: the pairs board is open).
  */
-export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asHost: boolean; integrityFails?: boolean }): Api {
+export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asHost: boolean; integrityFails?: boolean; revealDay?: boolean; pairsOpen?: boolean }): Api {
   const names = ['Mia', 'Theo', 'Ivy', 'Ruby']
   let wishlist = ['Forest green scarf', 'Dark chocolate']
   let state = options.state
@@ -15,6 +16,12 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
   let blocks = [{ memberAId: 'm1', memberBId: 'm2' }, { memberAId: 'm0', memberBId: 'm3' }]
   let members = names.map((displayName, i) => ({ memberId: `m${i}`, displayName, hasWishlist: i !== 3 }))
   const meId = options.asHost ? 'm0' : 'm1'
+  // Final reveal, pretend: the other people tick one by one every few seconds once you have, so the count moves.
+  let ready = options.pairsOpen === true
+  let others = options.pairsOpen === true ? members.length - 1 : 1
+  const dayReached = options.revealDay === true || options.pairsOpen === true
+  const readyCount = () => (ready ? 1 : 0) + others
+  const pairsOpen = () => state !== 'OPEN' && readyCount() === members.length
   const delay = <T>(value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), 250))
   const invite = { inviteCode: 'NOEL3STAR26X', inviteExpiresAt: '2026-12-24T18:00:00Z' }
 
@@ -27,8 +34,8 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
     version,
     memberCount: members.length,
     members: members.map((m) => (m.memberId === meId ? { ...m, hasWishlist: wishlist.length > 0 } : m)),
-    me: { memberId: meId, role: options.asHost ? 'HOST' : 'MEMBER', hasWishlist: wishlist.length > 0, matchUpdated: false, ready: false },
-    reveal: { opensOn: '2026-12-25', autoOpensOn: '2026-12-28', dayReached: false, readyCount: 0, pairsOpen: false },
+    me: { memberId: meId, role: options.asHost ? 'HOST' : 'MEMBER', hasWishlist: wishlist.length > 0, matchUpdated: false, ready },
+    reveal: { opensOn: '2026-12-25', autoOpensOn: '2026-12-28', dayReached, readyCount: readyCount(), pairsOpen: pairsOpen() },
     ...(options.asHost ? { blocks: blocks.map((b) => ({ ...b })) } : {}),
   })
 
@@ -59,6 +66,28 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
         checks: { everyoneGivesOnce: true, everyoneReceivesOnce: true, noSelfPair: true, noBlockedPair: !bad },
         memberCount: members.length,
         assignmentCount: members.length,
+      })
+    },
+    // Like the real route: needs the exchange day and a locked group, counts only, and the board opens with the last tick.
+    setReady: (_id, req) => {
+      if (pairsOpen() || state !== 'LOCKED') return Promise.reject(new ApiError(409, 'WRONG_STATE'))
+      if (!dayReached) return Promise.reject(new ApiError(409, 'REVEAL_DAY_NOT_REACHED'))
+      ready = req.ready
+      version += 1
+      // The others tick shortly after you, so the demo can show the count moving and the board opening.
+      if (ready) {
+        const timer = window.setInterval(() => {
+          if (others >= members.length - 1) return window.clearInterval(timer)
+          others += 1
+        }, 2500)
+      }
+      return delay({ ready, readyCount: readyCount(), memberCount: members.length, pairsOpen: pairsOpen(), version })
+    },
+    // Like the real route: refused until the pairs are open, then first names only.
+    pairs: () => {
+      if (!pairsOpen()) return Promise.reject(new ApiError(409, 'WRONG_STATE'))
+      return delay({
+        pairs: members.map((m, i) => ({ giverName: m.displayName, receiverName: (members[(i + 1) % members.length] as { displayName: string }).displayName })),
       })
     },
     // Like the real route: the whole list is replaced, a stale version is refused, and only an open group can change.

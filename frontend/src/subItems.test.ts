@@ -15,10 +15,13 @@ describe('the group pages in the side panel', () => {
   })
 
   it('after the draw: everyone can reveal and check, and the host keeps the dashboard', () => {
-    for (const state of ['DRAWN', 'LOCKED'] as const) {
-      expect(names(state, true)).toEqual(['dashboard', 'reveal', 'integrity'])
-      expect(names(state, false)).toEqual(['reveal', 'integrity'])
-    }
+    expect(names('DRAWN', true)).toEqual(['dashboard', 'reveal', 'integrity'])
+    expect(names('DRAWN', false)).toEqual(['reveal', 'integrity'])
+  })
+
+  it('once someone has looked, the group board joins the list for everyone', () => {
+    expect(names('LOCKED', true)).toEqual(['dashboard', 'reveal', 'integrity', 'pairs'])
+    expect(names('LOCKED', false)).toEqual(['reveal', 'integrity', 'pairs'])
   })
 
   it('never offers the pairs to avoid once the names are drawn', () => {

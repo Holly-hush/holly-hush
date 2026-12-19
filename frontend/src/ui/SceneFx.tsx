@@ -1,16 +1,7 @@
-import type { CSSProperties } from 'react'
+
 
 /** Evenly spread, repeatable positions, so the effects are the same on every visit. */
 const frac = (n: number, k: number) => (n * k) % 1
-
-const FLAKES = Array.from({ length: 26 }, (_, i) => ({
-  left: frac(i + 1, 0.618034) * 100,
-  size: 3 + Math.round(frac(i + 1, 0.754877) * 3),
-  duration: 12 + frac(i + 1, 0.56984) * 12,
-  delay: -frac(i + 1, 0.324717) * 24,
-  drift: (frac(i + 1, 0.465571) - 0.5) * 70,
-  opacity: 0.55 + frac(i + 1, 0.879385) * 0.4,
-}))
 
 const TWINKLES = Array.from({ length: 16 }, (_, i) => ({
   left: frac(i + 1, 0.618034) * 100,
@@ -30,7 +21,7 @@ const CHIMNEYS: Record<string, { ar: number; x: number; y: number }> = {
   '/art/dark/bg-train.webp': { ar: 1672 / 941, x: 88.2, y: 46 },
 }
 
-/** Slow snow over the whole scene; in the night scenes also twinkling stars and now and then a shooting star. */
+/** In the night scenes twinkling stars and now and then a shooting star. */
 export function SceneFx({ src, night, smoke }: { src: string; night: boolean; smoke: boolean }) {
   const clock = CLOCKS[src]
   const chimney = smoke ? CHIMNEYS[src] : undefined
@@ -42,13 +33,6 @@ export function SceneFx({ src, night, smoke }: { src: string; night: boolean; sm
           <span key={`t${i}`} className="fx-twinkle" style={{ left: `${s.left}%`, top: `${s.top}%`, width: s.size, height: s.size, animationDuration: `${s.duration}s`, animationDelay: `${s.delay}s` }} />
         ))}
         {night && <span className="fx-shoot" />}
-        {FLAKES.map((f, i) => (
-          <span
-            key={i}
-            className="fx-flake"
-            style={{ left: `${f.left}%`, width: f.size, height: f.size, opacity: f.opacity, animationDuration: `${f.duration}s`, animationDelay: `${f.delay}s`, ['--drift' as string]: `${f.drift}px` } as CSSProperties}
-          />
-        ))}
       </div>
       {frame && (
         <div className="fx-frame" aria-hidden="true" style={{ ['--ar' as string]: frame.ar }}>

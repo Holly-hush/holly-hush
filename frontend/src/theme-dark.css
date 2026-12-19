@@ -1135,3 +1135,10 @@ html:not([data-theme="light"]) .sb-arch { scrollbar-color: rgba(220, 170, 110, 0
   .art-full :is(.fx-flake, .fx-twinkle, .fx-shoot, .fx-puff, .fx-clock) { animation: none; }
   .art-full :is(.fx-flake, .fx-shoot, .fx-puff) { display: none; }
 }
+
+/* Blue fog also rises from the bottom of every scene, so the market, the village and the trees under the cards sit softly behind them. */
+html:not([data-theme="light"]) .scene-shell .art.art-full::after {
+  background:
+    linear-gradient(0deg, rgba(8, 17, 42, 0.8) 0%, rgba(10, 21, 50, 0.52) 26%, rgba(10, 21, 50, 0.2) 52%, rgba(10, 21, 50, 0) 72%),
+    linear-gradient(90deg, rgba(5, 11, 28, 0.82) 0%, rgba(5, 11, 28, 0.58) 38%, rgba(5, 11, 28, 0.26) 64%, rgba(5, 11, 28, 0) 86%);
+}

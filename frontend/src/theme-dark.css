@@ -861,3 +861,96 @@ html:not([data-theme="light"]) .scene-shell .page :is(.pg-state, .pg-panel) {
 html:not([data-theme="light"]) .scene-shell .page .td-people ul > li:last-child {
   order: -1;
 }
+
+/* Try a draw stage bar: the pill is the same height as the space inside the bar, with the same gap on all four sides, the same as light. */
+html:not([data-theme="light"]) .scene-shell .page .td .td-steps {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 0;
+  padding: max(4px, calc(var(--u) * 6));
+  gap: max(4px, calc(var(--u) * 6));
+  border-radius: 999px;
+}
+html:not([data-theme="light"]) .scene-shell .page .td .td-steps li,
+html:not([data-theme="light"]) .scene-shell .page .td .td-steps button.td-stepbtn,
+html:not([data-theme="light"]) .scene-shell .page .td .td-steps .td-lab {
+  border-radius: 999px;
+}
+html:not([data-theme="light"]) .scene-shell .page .td[data-draw-state] .td-steps li,
+html:not([data-theme="light"]) .scene-shell .page .td[data-draw-state] .td-steps li.now,
+html:not([data-theme="light"]) .scene-shell .page .td[data-draw-state] .td-steps li.done {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+
+/* Peek: centred in the same way as light, with the name between two fine gold lines. */
+html:not([data-theme="light"]) .td-peekcard {
+  width: min(calc(var(--uw) * 540), 92vw);
+  padding: clamp(0.9rem, calc(var(--u) * 18), 1.4rem) clamp(1.4rem, calc(var(--u) * 40), 2.4rem) clamp(1.4rem, calc(var(--u) * 34), 2.2rem);
+  border-radius: calc(var(--u) * 34);
+  text-align: center;
+}
+html:not([data-theme="light"]) .td-peekcard h2 {
+  font-size: clamp(2.2rem, calc(var(--u) * 62), 3.6rem);
+}
+html:not([data-theme="light"]) .td-peekcard .td-gem {
+  height: clamp(10rem, calc(var(--u) * 290), 18rem);
+  margin-block: calc(var(--u) * 4);
+}
+html:not([data-theme="light"]) .td-peekcard .td-gem img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
+  object-fit: contain;
+}
+html:not([data-theme="light"]) .td-peekcard .td-whose {
+  font-family: var(--display);
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(1.3rem, calc(var(--u) * 36), 2.2rem);
+}
+html:not([data-theme="light"]) .td-peekcard .td-who {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  margin-block: 0.1em;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(2.6rem, calc(var(--u) * 88), 5rem);
+  line-height: 1.1;
+}
+html:not([data-theme="light"]) .td-peekcard .td-who::before,
+html:not([data-theme="light"]) .td-peekcard .td-who::after {
+  content: '';
+  flex: 1 1 0;
+  height: 0.06rem;
+  max-width: 5.5rem;
+  background: linear-gradient(90deg, transparent, #d9a64a);
+  box-shadow: 0 0 0.4rem #e2b86a80;
+}
+html:not([data-theme="light"]) .td-peekcard .td-who::after {
+  transform: scaleX(-1);
+}
+html:not([data-theme="light"]) .td-peekcard .td-note {
+  font-family: var(--display);
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(1.05rem, calc(var(--u) * 27), 1.6rem);
+}
+html:not([data-theme="light"]) .td-peekcard button.td-close {
+  font-family: var(--display);
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(1.25rem, calc(var(--u) * 36), 2rem);
+  padding-inline: 2em;
+}
+
+/* Peek is centred in the window, the same as light, not pushed right by the sidebar's width. */
+html:not([data-theme="light"]) .td-scrim {
+  padding: 0;
+}

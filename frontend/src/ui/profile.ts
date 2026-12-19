@@ -10,50 +10,54 @@ export interface Character {
   label: string
 }
 
-/** The characters on offer. The ids are stored, so never rename one; add new ones at the end. */
+/** The characters on offer, in the order of the design: five to a row. The ids are stored, so never rename one; add new ones in fives at the end. */
 export const CHARACTERS: readonly Character[] = [
   { id: 'santa', glyph: '🎅', label: 'Santa' },
   { id: 'mrs-claus', glyph: '🤶', label: 'Mrs Claus' },
-  { id: 'elf', glyph: '🧝', label: 'Elf' },
-  { id: 'snowman', glyph: '⛄', label: 'Snowman' },
   { id: 'reindeer', glyph: '🦌', label: 'Reindeer' },
-  { id: 'sleigh', glyph: '🛷', label: 'Sleigh' },
-  { id: 'gift', glyph: '🎁', label: 'Wrapped gift' },
+  { id: 'snowman', glyph: '⛄', label: 'Snowman' },
+  { id: 'gingerbread', glyph: '🍪', label: 'Gingerbread man' },
   { id: 'tree', glyph: '🎄', label: 'Christmas tree' },
-  { id: 'star', glyph: '🌟', label: 'Glowing star' },
-  { id: 'bell', glyph: '🔔', label: 'Jingle bell' },
-  { id: 'snowflake', glyph: '❄️', label: 'Snowflake' },
-  { id: 'candle', glyph: '🕯️', label: 'Candle' },
-  { id: 'hush', glyph: '🤫', label: 'Shh, it is a secret' },
-  { id: 'moon', glyph: '🌙', label: 'Winter moon' },
-  { id: 'sparkles', glyph: '✨', label: 'Sparkles' },
-  { id: 'ribbon', glyph: '🎀', label: 'Ribbon' },
-  { id: 'stocking', glyph: '🧦', label: 'Stocking' },
-  { id: 'mittens', glyph: '🧤', label: 'Mittens' },
-  { id: 'cookie', glyph: '🍪', label: 'Gingerbread cookie' },
-  { id: 'candy', glyph: '🍭', label: 'Candy' },
-  { id: 'cocoa', glyph: '☕', label: 'Hot cocoa' },
-  { id: 'polar-bear', glyph: '🐻‍❄️', label: 'Polar bear' },
+  { id: 'gift', glyph: '🎁', label: 'Wrapped gift' },
+  { id: 'candy-cane', glyph: '🍬', label: 'Candy cane' },
   { id: 'penguin', glyph: '🐧', label: 'Penguin' },
-  { id: 'letter', glyph: '💌', label: 'Secret letter' },
+  { id: 'elf', glyph: '🧝', label: 'Elf' },
+  { id: 'polar-bear', glyph: '🐻‍❄️', label: 'Polar bear' },
+  { id: 'star', glyph: '🌟', label: 'Glowing star' },
+  { id: 'wreath', glyph: '🎀', label: 'Holly wreath' },
+  { id: 'gingerbread-house', glyph: '🏠', label: 'Gingerbread house' },
+  { id: 'stocking', glyph: '🧦', label: 'Stocking' },
+  { id: 'holly', glyph: '🌿', label: 'Holly berries' },
+  { id: 'penguin-chick', glyph: '🐧', label: 'Little penguin' },
+  { id: 'snow-globe', glyph: '🔮', label: 'Snow globe' },
+  { id: 'bell', glyph: '🔔', label: 'Jingle bell' },
+  { id: 'sleigh', glyph: '🛷', label: 'Sleigh' },
+  { id: 'rudolph', glyph: '🦌', label: 'Rudolph' },
+  { id: 'present', glyph: '🎁', label: 'Surprise parcel' },
+  { id: 'lantern', glyph: '🏮', label: 'Lantern' },
+  { id: 'snowflake', glyph: '❄️', label: 'Snowflake' },
+  { id: 'heart', glyph: '❤️', label: 'Snowflake heart' },
 ]
 
 export interface Background {
   id: string
   label: string
-  /** A CSS colour for the middle of the disc. */
+  /** A CSS colour for the body of the disc. */
   color: string
+  /** A brighter colour of the same family, for the glow near the top left. */
+  glow: string
 }
 
+/** Jewel tones with a bright glow, like baubles. The ids are stored, so keep them; the look can change. */
 export const BACKGROUNDS: readonly Background[] = [
-  { id: 'night', label: 'Midnight blue', color: '#1b2a5c' },
-  { id: 'berry', label: 'Berry red', color: '#8c1d3a' },
-  { id: 'pine', label: 'Pine green', color: '#1f5a3d' },
-  { id: 'gold', label: 'Warm gold', color: '#a87a1c' },
-  { id: 'plum', label: 'Plum', color: '#5b2a7a' },
-  { id: 'frost', label: 'Frost', color: '#2f6f8f' },
-  { id: 'rose', label: 'Rose', color: '#b0476b' },
-  { id: 'ember', label: 'Ember', color: '#b4531c' },
+  { id: 'night', label: 'Aurora night', color: '#1d3f9a', glow: '#4a9bff' },
+  { id: 'berry', label: 'Berry glow', color: '#a3154a', glow: '#ff5c7c' },
+  { id: 'pine', label: 'Emerald pine', color: '#0f7a55', glow: '#47e08f' },
+  { id: 'gold', label: 'Champagne gold', color: '#b8841c', glow: '#ffc83d' },
+  { id: 'plum', label: 'Amethyst', color: '#6a2fb0', glow: '#a874ff' },
+  { id: 'frost', label: 'Glacier', color: '#127f9c', glow: '#3fd9e8' },
+  { id: 'rose', label: 'Rose quartz', color: '#c2507c', glow: '#ff8ad0' },
+  { id: 'ember', label: 'Ember', color: '#c5561a', glow: '#ff9a3c' },
 ]
 
 export interface Profile {

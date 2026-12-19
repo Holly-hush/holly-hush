@@ -1,4 +1,8 @@
-/* The profile button beside Sign out, and the menu it opens. */
+/*
+ * The profile button beside the theme switch, and the menu it opens. The look follows the design: a navy glass panel with
+ * a glowing gold rim and snow on its corners, picture tiles for the characters, ring swatches with a snowflake.
+ * --g is the person's glow colour and --c its body; the menu sets them from the saved choice.
+ */
 .hh-top .hh-right {
   display: flex;
   align-items: center;
@@ -8,290 +12,506 @@
 .profile {
   position: static;
 }
+
+/* ---- The round picture: in the header, and large in the menu ---- */
+.face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  line-height: 1;
+  background:
+    radial-gradient(ellipse 80% 60% at 30% 14%, color-mix(in srgb, var(--g, #f4d58e) 38%, transparent), transparent 70%),
+    linear-gradient(165deg, #1a2a5e, #08112b);
+}
+.face-small {
+  width: 100%;
+  height: 100%;
+}
+.face-large {
+  width: 78px;
+  height: 78px;
+  flex: none;
+  box-shadow:
+    0 0 0 2.5px var(--g, #f4d58e),
+    0 0 0 5.5px color-mix(in srgb, var(--g, #f4d58e) 22%, transparent),
+    0 0 22px color-mix(in srgb, var(--g, #f4d58e) 70%, transparent);
+}
+.face .char-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.face-initial {
+  font-family: var(--display, 'Playfair Display', Georgia, serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 24px;
+  color: #fff0c8;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--g, #f4d58e) 90%, transparent), 0 1px 2px rgba(5, 8, 25, 0.6);
+}
+.face-large .face-initial {
+  font-size: 38px;
+}
+.face-gloss {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse 58% 30% at 34% 12%, rgba(255, 255, 255, 0.42), transparent 75%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 -6px 10px rgba(5, 8, 25, 0.3);
+}
+
 .hh-top button.hh-profile {
+  position: relative;
   min-height: 0;
   width: 44px;
   height: 44px;
   padding: 0;
   display: grid;
   place-items: center;
+  overflow: hidden;
   border-radius: 50%;
   background: none;
-  border: 2px solid #ead7a4;
-  box-shadow: 0 0 12px rgba(240, 210, 140, 0.35);
+  border: 2px solid var(--g, #ead7a4);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--g, #f0d28c) 55%, transparent);
   transition: box-shadow 0.25s;
+  animation: profileGlow 3.6s ease-in-out infinite;
 }
 .hh-top button.hh-profile::after {
   display: none !important;
 }
 .hh-top button.hh-profile:hover:not(:disabled),
 .hh-top button.hh-profile[aria-expanded='true'] {
-  box-shadow: 0 0 18px rgba(240, 210, 140, 0.6);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--g, #f0d28c) 85%, transparent);
   transform: none;
 }
-.face {
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  line-height: 1;
-}
-.face-small {
-  width: 100%;
-  height: 100%;
-  font-size: 24px;
-}
-.face-large {
-  width: 64px;
-  height: 64px;
-  flex: none;
-  font-size: 38px;
-  border: 2px solid #ead7a4;
-  box-shadow: 0 0 14px rgba(240, 210, 140, 0.4);
-}
-.profile-pop {
-  position: absolute;
-  right: 28px;
-  top: calc(100% + 10px);
-  z-index: 40;
-  width: min(340px, calc(100vw - 24px));
-  max-height: calc(100vh - var(--header-h, 68px) - 24px);
-  overflow-y: auto;
-  padding: 18px;
-  color: #fbf1dc;
-  background: rgba(8, 17, 42, 0.97);
-  border: 1px solid rgba(233, 196, 106, 0.5);
-  border-radius: 16px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-  animation: profileIn 0.22s ease both;
-}
-@keyframes profileIn {
-  from { opacity: 0; transform: translateY(-6px); }
-}
-.profile-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 14px;
-}
-.profile-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-}
-.profile-email {
-  margin: 2px 0 0;
-  font-size: 14px;
-  opacity: 0.85;
-  overflow-wrap: anywhere;
-}
-.profile-label {
-  margin: 12px 0 6px;
-  font-size: 14px;
-  font-weight: 700;
-  color: #f4d58e;
-}
-.profile-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-}
-.profile-pop button.pick {
-  min-height: 0;
-  aspect-ratio: 1;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  font-size: 24px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 2px solid transparent;
-  border-radius: 12px;
-  box-shadow: none;
-}
-.profile-pop button.pick::after,
-.profile-pop button.swatch::after {
-  display: none !important;
-}
-.profile-pop button.pick:hover:not(:disabled) {
-  background: rgba(233, 196, 106, 0.18);
-  transform: none;
-  box-shadow: none;
-}
-.profile-pop button.pick.on {
-  border-color: #f4d58e;
-  background: rgba(233, 196, 106, 0.22);
-}
-.profile-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.profile-pop button.swatch {
-  min-height: 0;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  box-shadow: none;
-}
-.profile-pop button.swatch:hover:not(:disabled) {
-  transform: none;
-  box-shadow: 0 0 0 3px rgba(233, 196, 106, 0.35);
-}
-.profile-pop button.swatch.on {
-  border-color: #fff0c8;
-  box-shadow: 0 0 0 3px #f4d58e;
-}
-.profile-note {
-  margin: 14px 0 10px;
-  font-size: 13px;
-  opacity: 0.8;
-}
-.profile-pop button.profile-done {
-  width: 100%;
-  min-height: 42px;
-}
-.hh-top button.hh-profile:focus-visible,
-.profile-pop button:focus-visible {
-  outline: 3px solid #f4d58e;
-  outline-offset: 2px;
-}
-
-@media (max-width: 760px) {
-  .profile-pop {
-    right: 12px;
-  }
-  .hh-top .hh-right {
-    gap: 10px;
-  }
-  .hh-top button.hh-profile {
-    width: 38px;
-    height: 38px;
-  }
-  .face-small {
-    font-size: 20px;
-  }
-  .profile-grid {
-    grid-template-columns: repeat(6, 1fr);
-    gap: 4px;
-  }
-  .profile-pop button.pick {
-    font-size: 20px;
-  }
-}
-
-/* ---- The initial, the shine, the roles, the picker toggle and Sign out ---- */
-.face {
-  font-family: var(--display, 'Playfair Display', Georgia, serif);
-  font-weight: 600;
-  color: #fff0c8;
-  text-shadow: 0 0 8px rgba(255, 214, 140, 0.7);
-}
-.face.has-character {
-  text-shadow: none;
-  filter: drop-shadow(0 0 5px rgba(255, 224, 150, 0.55));
-}
-.hh-top button.hh-profile {
-  position: relative;
-  overflow: hidden;
-  animation: profileGlow 3.6s ease-in-out infinite;
-}
-/* A slow gold glint that passes over the circle, like light on a bauble. */
+/* A slow glint that passes over the circle, like light on a bauble. */
 .hh-top button.hh-profile::before {
   content: '';
   position: absolute;
   inset: -40%;
-  background: linear-gradient(115deg, transparent 42%, rgba(255, 240, 200, 0.55) 50%, transparent 58%);
+  z-index: 2;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 240, 200, 0.5) 50%, transparent 58%);
   transform: translateX(-120%);
   animation: profileGlint 5s ease-in-out infinite;
   pointer-events: none;
 }
 @keyframes profileGlow {
-  50% { box-shadow: 0 0 20px rgba(240, 210, 140, 0.6); }
+  50% { box-shadow: 0 0 20px color-mix(in srgb, var(--g, #f0d28c) 90%, transparent); }
 }
 @keyframes profileGlint {
   0%, 60% { transform: translateX(-120%); }
   100% { transform: translateX(120%); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .hh-top button.hh-profile,
-  .hh-top button.hh-profile::before {
-    animation: none;
-  }
+
+/* ---- The panel ---- */
+.profile-pop {
+  position: absolute;
+  right: 28px;
+  top: calc(100% + 12px);
+  z-index: 40;
+  width: min(380px, calc(100vw - 24px));
+  max-height: calc(100vh - var(--header-h, 68px) - 24px);
+  overflow-y: auto;
+  padding: 22px 20px 20px;
+  color: #fbf1dc;
+  font-family: var(--body, 'Cormorant Garamond', Georgia, serif);
+  font-size: 17px;
+  background:
+    radial-gradient(ellipse 80% 40% at 20% 0%, rgba(111, 170, 255, 0.14), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 100% 100%, rgba(255, 122, 168, 0.1), transparent 70%),
+    linear-gradient(160deg, rgba(20, 34, 84, 0.86), rgba(7, 14, 38, 0.92));
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  border: 1.5px solid rgba(255, 214, 128, 0.75);
+  border-radius: 22px;
+  box-shadow:
+    0 24px 60px rgba(2, 6, 22, 0.6),
+    0 0 0 1px rgba(255, 214, 128, 0.12),
+    0 0 28px rgba(255, 214, 128, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  animation: profileIn 0.22s ease both;
+}
+@keyframes profileIn {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+.profile-pop > * {
+  position: relative;
+  z-index: 1;
+}
+/* Snow resting on the top corners, and flakes drifting down through the glass. */
+.profile-pop::before {
+  content: '';
+  position: absolute;
+  inset: -1px -1px auto -1px;
+  height: 26px;
+  border-radius: 22px 22px 0 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 54px 14px at 34px 8px, #fff 55%, transparent 60%),
+    radial-gradient(ellipse 38px 11px at 84px 4px, rgba(255, 255, 255, 0.95) 55%, transparent 60%),
+    radial-gradient(ellipse 60px 15px at calc(100% - 38px) 8px, #fff 55%, transparent 60%),
+    radial-gradient(ellipse 34px 10px at calc(100% - 100px) 3px, rgba(255, 255, 255, 0.9) 55%, transparent 60%);
+  filter: drop-shadow(0 2px 2px rgba(5, 10, 35, 0.4));
+  z-index: 2;
+}
+.profile-pop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  pointer-events: none;
+  opacity: 0.6;
+  background-image: radial-gradient(circle, #fff 0 1px, transparent 1.6px), radial-gradient(circle, #fff 0 0.7px, transparent 1.2px);
+  background-size: 53px 61px, 31px 37px;
+  background-position: 0 0, 14px 20px;
+  animation: profileSnow 14s linear infinite;
+  -webkit-mask-image: linear-gradient(#000, transparent 75%);
+  mask-image: linear-gradient(#000, transparent 75%);
+}
+@keyframes profileSnow {
+  to { background-position: 4px 61px, 10px 57px; }
+}
+.profile-star {
+  position: absolute !important;
+  top: -2px;
+  right: 24px;
+  width: 30px;
+  height: 58px;
+  z-index: 3 !important;
+  filter: drop-shadow(0 0 8px rgba(255, 214, 128, 0.8));
+  transform-origin: 50% 0;
+  animation: starSway 4s ease-in-out infinite;
+}
+@keyframes starSway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+.profile-ground {
+  position: absolute !important;
+  inset: auto 0 0 0;
+  height: 30px;
+  z-index: 0 !important;
+  pointer-events: none;
+  border-radius: 0 0 22px 22px;
+  background:
+    radial-gradient(ellipse 90px 22px at 40px 100%, #fff 55%, transparent 62%),
+    radial-gradient(ellipse 120px 26px at 50% 104%, #f3f8ff 55%, transparent 62%),
+    radial-gradient(ellipse 100px 24px at calc(100% - 50px) 100%, #fff 55%, transparent 62%);
+  opacity: 0.92;
+}
+
+/* ---- Head: the large picture, the flourished title and the email ---- */
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.profile-head > div {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.title-tree {
+  display: block;
+  width: 17px;
+  height: 20px;
+  margin: 0 auto 1px;
+  color: #ffd98a;
+  filter: drop-shadow(0 0 5px rgba(255, 214, 128, 0.7));
 }
 .profile-title {
+  position: relative;
+  margin: 0;
+  padding: 0 0 9px;
   font-family: var(--display, 'Playfair Display', Georgia, serif);
-  color: #f4d58e;
+  font-size: 30px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.05;
+  color: #ffe2a0;
+  text-shadow: 0 0 14px rgba(255, 210, 120, 0.45), 0 2px 3px rgba(5, 8, 25, 0.5);
 }
-.profile-roles {
-  list-style: none;
-  margin: 0 0 12px;
-  padding: 10px 12px;
+.profile-title::after {
+  content: '';
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 0;
+  height: 7px;
+  background:
+    radial-gradient(circle, #ffe2a0 0 2.4px, transparent 3px) center / 9px 7px no-repeat,
+    linear-gradient(90deg, transparent, rgba(255, 226, 160, 0.95) 14%, rgba(255, 226, 160, 0.95) calc(50% - 9px), transparent calc(50% - 9px), transparent calc(50% + 9px), rgba(255, 226, 160, 0.95) calc(50% + 9px), rgba(255, 226, 160, 0.95) 86%, transparent) center / 100% 1.4px no-repeat;
+}
+.profile-email {
+  margin: 5px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Roles: one row, two halves ---- */
+ul.profile-roles {
   display: grid;
-  gap: 4px;
-  font-size: 15px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(233, 196, 106, 0.25);
-  border-radius: 12px;
+  grid-template-columns: 1fr 1fr;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(255, 226, 150, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
-.profile-roles .here {
-  color: #f4d58e;
-  font-weight: 700;
+.profile-roles li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 6px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+.profile-roles li + li {
+  border-left: 1px solid rgba(255, 226, 150, 0.3);
+}
+.role-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  color: #ffd98a;
+  filter: drop-shadow(0 0 5px rgba(255, 214, 128, 0.5));
+}
+.profile-here {
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 600;
+  color: #ffe2a0;
+}
+
+/* ---- "Pick my character", with Santa leaning over its edge ---- */
+.profile-peek {
+  height: 38px;
+  margin: 6px 6px -10px auto;
+  width: 96px;
+  pointer-events: none;
+  z-index: 2;
+}
+.peek-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 8px rgba(255, 214, 128, 0.45));
+  animation: peekBob 3.4s ease-in-out infinite;
+}
+@keyframes peekBob {
+  0%, 100% { transform: translateY(1px); }
+  50% { transform: translateY(-2px); }
 }
 .profile-pop button.profile-pick-toggle {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 12px;
   width: 100%;
   min-height: 0;
-  padding: 10px 14px;
-  display: grid;
-  gap: 2px;
-  justify-items: start;
+  margin: 0;
+  padding: 12px 16px 13px;
   text-align: left;
+  color: inherit;
+  background: linear-gradient(135deg, rgba(255, 226, 150, 0.18), rgba(255, 226, 150, 0.04));
+  border: 1.5px solid rgba(255, 214, 128, 0.85);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 18px rgba(255, 214, 128, 0.28);
+}
+.profile-pop button.profile-pick-toggle::after,
+.profile-pop button.pick::after,
+.profile-pop button.swatch::after,
+.profile-pop button.swatch::before {
+  display: none;
+}
+.toggle-spark {
+  grid-row: span 2;
+  width: 30px;
+  height: 30px;
+  color: #ffd98a;
+  filter: drop-shadow(0 0 7px rgba(255, 214, 128, 0.8));
+}
+.pick-title {
   font-family: var(--display, 'Playfair Display', Georgia, serif);
-  font-size: 18px;
-  color: #fff0c8;
-  background: linear-gradient(135deg, rgba(233, 196, 106, 0.22), rgba(233, 196, 106, 0.06));
-  border: 1.5px solid rgba(233, 196, 106, 0.6);
-  border-radius: 12px;
-  box-shadow: 0 0 12px rgba(233, 196, 106, 0.2);
+  font-size: 25px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #ffe2a0;
+  text-shadow: 0 0 10px rgba(255, 210, 120, 0.35);
 }
 .profile-pop button.profile-pick-toggle small {
-  font-family: var(--body, Georgia, serif);
-  font-size: 14px;
+  display: block;
+  margin: 0;
+  font-size: 17px;
   font-style: italic;
-  opacity: 0.85;
+  font-weight: 600;
+  opacity: 0.92;
 }
-.profile-pop button.profile-pick-toggle::after {
-  display: none !important;
-}
+
+/* ---- The picture tiles ---- */
 .profile-picker {
-  margin-top: 12px;
+  margin-top: 14px;
+}
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 9px;
+}
+.profile-pop button.pick {
+  position: relative;
+  min-height: 0;
+  aspect-ratio: 1.07;
+  padding: 0;
+  overflow: hidden;
+  background: #0f1c46;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 8px rgba(2, 6, 22, 0.4);
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+}
+.profile-pop button.pick .char-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile-pop button.pick:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.04);
+  border-color: rgba(255, 226, 150, 0.7);
+  box-shadow: 0 6px 14px rgba(2, 6, 22, 0.5), 0 0 12px rgba(255, 214, 128, 0.4);
+}
+.profile-pop button.pick.on {
+  border-color: var(--g, #ffe29a);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--g, #ffe29a) 60%, transparent),
+    0 0 18px color-mix(in srgb, var(--g, #ffe29a) 90%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--g, #ffe29a) 45%, transparent);
 }
 .profile-pop button.profile-initial {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   min-height: 0;
-  margin-top: 8px;
-  padding: 4px 0;
-  font-size: 14px;
-  color: #f4d58e;
+  margin: 14px 0 0;
+  padding: 0;
+  font-family: var(--body, 'Cormorant Garamond', Georgia, serif);
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 600;
+  color: #ffe2a0;
   background: none;
   border: 0;
-  text-decoration: underline;
   box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.profile-pop button.profile-initial::before {
+  content: '\2190';
+  font-style: normal;
+  text-decoration: none;
 }
 .profile-pop button.profile-initial::after {
-  display: none !important;
+  display: none;
 }
+
+/* ---- The glow colours: dark discs with a glowing ring and a snowflake ---- */
+.profile-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 8px;
+  font-family: var(--body, 'Cormorant Garamond', Georgia, serif);
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 600;
+  color: #fff1c8;
+}
+.profile-label::before {
+  content: '\2726';
+  color: #ffd98a;
+  text-shadow: 0 0 8px rgba(255, 214, 128, 0.8);
+}
+.profile-swatches {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.profile-pop button.swatch {
+  position: relative;
+  flex: none;
+  min-height: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 55%, #0a1230), #070d26 90%);
+  border: 2.5px solid var(--g);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--g) 70%, transparent), inset 0 0 8px color-mix(in srgb, var(--g) 45%, transparent);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.profile-pop button.swatch::before {
+  content: '\2744';
+  display: grid;
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  font-size: 17px;
+  color: #fff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+}
+.profile-pop button.swatch-rose {
+  border-color: transparent;
+  background:
+    radial-gradient(circle at 50% 35%, #1a1440, #070d26 90%) padding-box,
+    conic-gradient(#ff7ac8, #ffd36b, #7dffc0, #6fd7ff, #b98cff, #ff7ac8) border-box;
+}
+.profile-pop button.swatch:hover:not(:disabled) {
+  transform: scale(1.1);
+}
+.profile-pop button.swatch.on {
+  box-shadow:
+    0 0 0 2px #09112b,
+    0 0 0 4.5px #ffe29a,
+    0 0 20px rgba(255, 214, 128, 0.9);
+}
+.profile-note {
+  margin: 12px 0 8px;
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+/* ---- Sign out ---- */
 .profile-pop button.profile-out {
   width: 100%;
   min-height: 42px;
-  margin-top: 14px;
+  margin: 10px 0 18px;
   color: #ffb3bd;
   background: transparent;
   border: 0;
-  border-top: 1px solid rgba(233, 196, 106, 0.25);
-  border-radius: 0 0 10px 10px;
+  border-top: 1px solid rgba(255, 226, 150, 0.28);
+  border-radius: 0;
   box-shadow: none;
   font-family: var(--display, 'Playfair Display', Georgia, serif);
-  font-size: 17px;
+  font-size: 18px;
+  font-style: italic;
 }
 .profile-pop button.profile-out::after {
   display: none !important;
@@ -302,63 +522,94 @@
   box-shadow: none;
 }
 
-/* ---- Light theme: the circle and its menu on the cream header (the theme sets data-theme="light" on the page) ---- */
-[data-theme='light'] .hh-top button.hh-profile {
-  border-color: #98743c;
-  box-shadow: 0 0 10px rgba(152, 116, 60, 0.3);
-  animation: none;
+.hh-top button.hh-profile:focus-visible,
+.profile-pop button:focus-visible {
+  outline: 3px solid #f4d58e;
+  outline-offset: 2px;
 }
-[data-theme='light'] .hh-top button.hh-profile:hover:not(:disabled),
-[data-theme='light'] .hh-top button.hh-profile[aria-expanded='true'] {
-  box-shadow: 0 0 14px rgba(152, 116, 60, 0.5);
+
+@media (max-width: 760px) {
+  .profile-pop {
+    right: 12px;
+    padding: 20px 14px 16px;
+  }
+  .hh-top .hh-right {
+    gap: 10px;
+  }
+  .hh-top button.hh-profile {
+    width: 38px;
+    height: 38px;
+  }
+  .face-small .face-initial {
+    font-size: 20px;
+  }
+  .profile-title {
+    font-size: 26px;
+  }
+  .profile-grid {
+    gap: 6px;
+  }
+  .profile-pop button.swatch {
+    width: 31px;
+    height: 31px;
+  }
+  .profile-pop button.swatch::before {
+    font-size: 14px;
+  }
 }
-[data-theme='light'] .face-large {
-  border-color: #98743c;
-  box-shadow: 0 0 10px rgba(152, 116, 60, 0.3);
+@media (prefers-reduced-motion: reduce) {
+  .hh-top button.hh-profile,
+  .hh-top button.hh-profile::before,
+  .profile-pop::after,
+  .profile-star,
+  .peek-img {
+    animation: none;
+  }
 }
+
+/* ---- Light theme: the same panel in cream glass with a gold rim (the theme sets data-theme="light" on the page) ---- */
 [data-theme='light'] .profile-pop {
   color: #172741;
-  background: #fff8ee;
-  border-color: rgba(152, 116, 60, 0.55);
-  box-shadow: 0 14px 34px rgba(96, 65, 45, 0.28);
+  background:
+    radial-gradient(ellipse 80% 40% at 20% 0%, rgba(255, 220, 160, 0.4), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 100% 100%, rgba(255, 170, 190, 0.26), transparent 70%),
+    linear-gradient(160deg, rgba(255, 250, 240, 0.9), rgba(255, 238, 218, 0.86));
+  border-color: rgba(152, 116, 60, 0.7);
+  box-shadow: 0 20px 44px rgba(96, 65, 45, 0.3), 0 0 22px rgba(214, 170, 90, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+[data-theme='light'] .profile-pop::after {
+  opacity: 0.45;
+}
+[data-theme='light'] .profile-pop::before {
+  filter: drop-shadow(0 2px 2px rgba(96, 65, 45, 0.25));
 }
 [data-theme='light'] .profile-title,
+[data-theme='light'] .pick-title,
+[data-theme='light'] .profile-here,
 [data-theme='light'] .profile-label,
-[data-theme='light'] .profile-roles .here,
 [data-theme='light'] .profile-pop button.profile-initial {
   color: #79531f;
+  text-shadow: none;
 }
-[data-theme='light'] .profile-email,
-[data-theme='light'] .profile-note {
-  color: #565067;
-  opacity: 1;
+[data-theme='light'] .profile-label::before,
+[data-theme='light'] .role-icon,
+[data-theme='light'] .toggle-spark,
+[data-theme='light'] .title-tree {
+  color: #98743c;
+  filter: none;
+  text-shadow: none;
 }
-[data-theme='light'] .profile-roles {
-  background: #fff1dc;
+[data-theme='light'] ul.profile-roles {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.75), rgba(255, 240, 220, 0.5));
   border-color: rgba(152, 116, 60, 0.35);
 }
-[data-theme='light'] .profile-pop button.pick {
-  background: #fff1dc;
-}
-[data-theme='light'] .profile-pop button.pick:hover:not(:disabled) {
-  background: #ffe6bf;
-}
-[data-theme='light'] .profile-pop button.pick.on {
-  border-color: #98743c;
-  background: #ffe6bf;
-}
-[data-theme='light'] .profile-pop button.swatch {
-  border-color: rgba(23, 39, 65, 0.3);
-}
-[data-theme='light'] .profile-pop button.swatch.on {
-  border-color: #fff8ee;
-  box-shadow: 0 0 0 3px #98743c;
+[data-theme='light'] .profile-roles li + li {
+  border-left-color: rgba(152, 116, 60, 0.35);
 }
 [data-theme='light'] .profile-pop button.profile-pick-toggle {
-  color: #172741;
-  background: linear-gradient(135deg, #ffe9c4, #fff1dc);
-  border-color: rgba(152, 116, 60, 0.7);
-  box-shadow: none;
+  background: linear-gradient(135deg, rgba(255, 228, 180, 0.85), rgba(255, 246, 232, 0.7));
+  border-color: rgba(152, 116, 60, 0.75);
+  box-shadow: 0 0 14px rgba(214, 170, 90, 0.3);
 }
 [data-theme='light'] .profile-pop button.profile-out {
   color: #811e31;
@@ -366,6 +617,9 @@
 }
 [data-theme='light'] .profile-pop button.profile-out:hover:not(:disabled) {
   background: rgba(129, 30, 49, 0.08);
+}
+[data-theme='light'] .profile-pop button.swatch.on {
+  box-shadow: 0 0 0 2px #fff8ee, 0 0 0 4.5px #98743c, 0 0 14px rgba(152, 116, 60, 0.7);
 }
 [data-theme='light'] .hh-top button.hh-profile:focus-visible,
 [data-theme='light'] .profile-pop button:focus-visible {

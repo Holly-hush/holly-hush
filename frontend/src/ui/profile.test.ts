@@ -47,9 +47,9 @@ describe('the saved choice', () => {
   it('keeps each person\'s choice apart on the same device', () => {
     const store = memory()
     saveProfile('a@example.com', { character: 'bell', background: 'pine' }, store)
-    saveProfile('b@example.com', { character: 'moon', background: 'berry' }, store)
+    saveProfile('b@example.com', { character: 'wreath', background: 'berry' }, store)
     expect(loadProfile('a@example.com', store).character).toBe('bell')
-    expect(loadProfile('b@example.com', store).character).toBe('moon')
+    expect(loadProfile('b@example.com', store).character).toBe('wreath')
   })
 
   it('holds no readable email in the browser: the key is a hash', () => {

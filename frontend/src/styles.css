@@ -8501,3 +8501,241 @@ button.float-back:hover:not(:disabled) .leaf {
   opacity: 0.8;
   letter-spacing: 0.02em;
 }
+
+/* ---------- The sign-in letter, compact: everything fits inside the border, even with a message showing ---------- */
+.paper.letter {
+  aspect-ratio: 720 / 760;
+}
+/* The letter is at least this shape, and grows when it has more to say (an invite note plus an error), so nothing is hidden. */
+.paper.letter .paper-body {
+  position: relative;
+  inset: auto;
+  padding: 13% 15% 10%;
+}
+.paper.letter .paper-note {
+  margin: 0.4cqw 0 1cqw;
+  font-size: 3cqw;
+  line-height: 1.25;
+}
+.paper.letter .paper-title {
+  margin-bottom: 0;
+}
+.paper.letter form {
+  gap: 0.6cqw;
+}
+.paper.letter label {
+  font-size: 4.2cqw;
+}
+.paper.letter input {
+  height: 6.4cqw;
+  margin-top: 0.4cqw;
+  font-size: 3.4cqw;
+}
+.paper.letter small {
+  margin-top: 0.3cqw;
+  font-size: 2.7cqw;
+  text-align: center;
+}
+.paper.letter .message {
+  padding: 0.7cqw 1.6cqw;
+  font-family: var(--display);
+  font-size: 3.1cqw;
+  font-style: italic;
+  font-weight: 500;
+  text-align: center;
+}
+.paper.letter .paper-btn {
+  width: 62%;
+  height: 9cqw;
+  margin-top: 1cqw;
+  font-size: 5cqw;
+}
+.paper.letter .paper-switch {
+  margin: 1cqw 0 0;
+  font-size: 4.2cqw;
+  line-height: 1.35;
+}
+.paper.letter button.link {
+  text-underline-offset: 0.5cqw;
+}
+
+/* ---------- Sign in on a wide window: the picture and the letter grow together, so the painted letter never peeks out ---------- */
+@media (min-width: 821px) and (min-height: 521px) {
+  .signin-fit {
+    /* The picture is as tall as the window; on a wider window it grows up to 9% to fill the width. The letter is sized in the same box, so it grows with it. */
+    width: min(max(100vw, calc(100vh * 1671 / 869)), calc(100vh * 1671 / 869 * 1.09));
+  }
+}
+/* Up to that width the picture reaches the window's right edge, so there is nothing to blur or fade. */
+@media (min-width: 821px) and (min-height: 521px) and (max-aspect-ratio: 2098 / 1000) {
+  .authpage {
+    place-items: start;
+  }
+  .authpage .scene-extend {
+    display: none;
+  }
+  .signin-fit {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* The labels and links on the letter are italic, like the tagline and the title. */
+.paper.letter label,
+.paper.letter .paper-switch button.link {
+  font-style: italic;
+}
+
+/* The stage pills on Try a draw are buttons: they look the same, and open that stage */
+.td-steps button.td-stepbtn {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  transform: none;
+}
+.td-steps button.td-stepbtn::after {
+  display: none !important;
+}
+.td-steps button.td-stepbtn:hover:not(:disabled) {
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+.td-steps button.td-stepbtn:focus-visible {
+  outline: 2px solid #fff0c8;
+  outline-offset: 2px;
+}
+
+/* Sealed note: a closed envelope with a wax seal */
+.pg-sealed-view {
+  width: 100%;
+  max-width: calc(var(--uw) * 520);
+  margin: calc(var(--u) * 12) 0 calc(var(--u) * 20);
+}
+.pg-sealed-view img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: calc(var(--u) * 8);
+  box-shadow: 0 calc(var(--u) * 14) calc(var(--u) * 28) rgba(60, 30, 20, 0.28);
+}
+
+/* A small wax seal: on the note card, and beside "Seal it" */
+.pg-notecard .pg-wax {
+  position: absolute;
+  left: calc(var(--uw) * 16);
+  bottom: calc(var(--u) * 6);
+  width: calc(var(--u) * 46);
+  height: auto;
+  filter: drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 4) rgba(80, 20, 20, 0.35));
+  pointer-events: none;
+}
+.pg-btn-seal {
+  width: 1.5em;
+  height: 1.5em;
+  margin-right: 0.45em;
+  vertical-align: middle;
+}
+
+/* The note card and the sealed envelope are one size, and the buttons under them are one size */
+.pg-note-panel .pg-notecard,
+.pg-note-panel .pg-sealed-view {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--uw) * 520);
+  aspect-ratio: 416 / 259;
+  min-height: 0;
+  margin: calc(var(--u) * 12) 0 calc(var(--u) * 20);
+}
+.pg-note-panel .pg-notecard {
+  display: flex;
+}
+.pg-note-panel .pg-notecard textarea {
+  height: 100%;
+  min-height: 0;
+  padding-bottom: calc(var(--u) * 22);
+}
+.pg-note-panel .pg-sealed-view img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pg-note-panel .pg-actions {
+  justify-content: center;
+}
+.pg-note-panel .pg-actions button {
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--u) * 230);
+  min-width: 0;
+  padding-inline: 0;
+  white-space: nowrap;
+}
+
+/* Show or hide the password: the page's own eye button sits inside the field, in both themes. The browser's own one is hidden so there are not two. */
+.paper .pw-wrap {
+  position: relative;
+  display: block;
+}
+.paper .pw-wrap input {
+  box-sizing: border-box;
+  width: 100%;
+  padding-right: 8.5cqw;
+}
+.paper input[type='password']::-ms-reveal,
+.paper input[type='password']::-ms-clear {
+  display: none;
+}
+.paper button.pw-eye {
+  position: absolute;
+  top: 50%;
+  right: 2.4cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.8cqw;
+  height: 3.8cqw;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  transform: translateY(-50%);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  filter: none;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.paper button.pw-eye::after {
+  display: none;
+}
+.paper button.pw-eye:hover:not(:disabled),
+.paper button.pw-eye:active:not(:disabled) {
+  transform: translateY(-50%);
+  box-shadow: none;
+  filter: none;
+  opacity: 1;
+}
+.paper button.pw-eye:focus-visible {
+  outline: 2px solid #8a1226;
+  outline-offset: 2px;
+}
+
+/* Moving lights over the sign-in picture: clipped to the picture's own box and kept behind the letter. */
+.auth-glints {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}

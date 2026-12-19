@@ -23,12 +23,23 @@ import {
 } from '../playground.ts'
 import { canStress, describeStop, stressHelp, stressIt, summarize, type StressResult } from '../stress.ts'
 import { HollyBranch, HollyFlourish } from '../ui/Ornaments.tsx'
+import { useTheme } from '../ui/ThemeMenu.tsx'
 
 const STAGES: { phase: Phase; label: string }[] = [
   { phase: 'OPEN', label: 'Set up' },
   { phase: 'DRAWN', label: 'Drawn' },
   { phase: 'LOCKED', label: 'Locked' },
 ]
+
+/** A made-up group already at the chosen stage, so the Playground can open straight onto it. */
+function startState(phase: Phase): PlayState {
+  let s = initialPlayground()
+  if (phase === 'OPEN') return s
+  s = drawNames(s)
+  const first = s.people[0]
+  if (phase === 'LOCKED' && s.assignment && first) s = closePeek(peekAs(s, first.memberId))
+  return s
+}
 
 /** Short wording for the four checks, in the order checkRows gives them. */
 const CHECK_TEXT = ['Everyone gives once', 'Everyone receives once', 'Nobody drew themselves', 'No blocked pair matched']
@@ -38,8 +49,8 @@ const CHECK_TEXT = ['Everyone gives once', 'Everyone receives once', 'Nobody dre
  * backend and stores nothing. The draw is never shown as a whole: the screen shows the integrity checks (flags and counts),
  * and lets you peek at one made-up person's own match at a time, which locks the group like the real app.
  */
-export function TryDraw({ onBack }: { onBack: () => void }) {
-  const [state, setState] = useState<PlayState>(() => initialPlayground())
+export function TryDraw({ onBack, startAt = 'OPEN' }: { onBack: () => void; startAt?: Phase }) {
+  const [state, setState] = useState<PlayState>(() => startState(startAt))
   // The last stress run: names and counts only, never who got whom. Any other action clears it.
   const [report, setReport] = useState<Pick<StressResult, 'steps' | 'stopped'> | null>(null)
   const labels = labelsFor(state.people)
@@ -60,6 +71,19 @@ export function TryDraw({ onBack }: { onBack: () => void }) {
   const stressOff = stressHelp(state)
   const totals = report ? summarize(report.steps) : null
   const reset = (preset: PresetName) => run(initialPlayground(preset))
+  // The stage pills are links to the stages. Forward keeps this group (the draw and the first peek are the same actions as the
+  // buttons below, so a blocked pair that cannot be drawn still shows its notice). Back loads a fresh made-up group at that stage.
+  const goTo = (phase: Phase) => {
+    if (phase === state.phase) return
+    const order = STAGES.map((s) => s.phase)
+    if (order.indexOf(phase) < order.indexOf(state.phase)) return run(startState(phase))
+    let next = state.phase === 'OPEN' ? drawNames(state) : state
+    if (phase === 'LOCKED' && next.phase === 'DRAWN' && next.assignment) {
+      const first = next.people[0]
+      if (first) next = closePeek(peekAs(next, first.memberId))
+    }
+    run(next)
+  }
   const notice = state.notice && state.notice.kind !== 'drawn' ? state.notice : null
   const bad = notice !== null && notice.kind !== 'repaired'
 
@@ -81,7 +105,7 @@ export function TryDraw({ onBack }: { onBack: () => void }) {
         </span>
       )}
       <span>
-        <button type="button" onClick={onBack}>
+        <button type="button" className="td-back" onClick={onBack}>
           Back to Playground
         </button>
       </span>
@@ -89,17 +113,19 @@ export function TryDraw({ onBack }: { onBack: () => void }) {
   )
 
   return (
-    <div className="td">
+    <div className="td" data-draw-state={state.phase.toLowerCase()}>
       <h1 className="td-title">Try a draw</h1>
       <p className="td-lead">Made-up people. Nothing is saved or sent anywhere.</p>
 
       <ol className="td-steps" aria-label="Stages of a group">
         {STAGES.map((stage, i) => (
           <li key={stage.phase} className={i < current ? 'done' : i === current ? 'now' : ''} aria-current={i === current ? 'step' : undefined}>
-            <span className="td-lab">
-              <span className="td-dot" aria-hidden="true" />
-              {stage.label}
-            </span>
+            <button type="button" className="td-stepbtn" onClick={() => goTo(stage.phase)}>
+              <span className="td-lab">
+                <span className="td-dot" aria-hidden="true" />
+                {stage.label}
+              </span>
+            </button>
           </li>
         ))}
       </ol>
@@ -310,6 +336,7 @@ export function TryDraw({ onBack }: { onBack: () => void }) {
 function PeekSheet({ name, receiver, onClose }: { name: string; receiver: string; onClose: () => void }) {
   // Drawn inside the scene, so it shares the page's size units, and above the page, so the page's animation cannot trap it.
   const host = document.querySelector('.scene-shell')
+  const theme = useTheme()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
@@ -322,7 +349,7 @@ function PeekSheet({ name, receiver, onClose }: { name: string; receiver: string
         <h2>Peek</h2>
         <HollyFlourish id="pk" />
         <div className="td-gem">
-          <img src="/art/td-globe.webp" alt="" />
+          <img src={theme === 'light' ? '/art/light/peek-globe.webp' : '/art/td-globe.webp'} alt="" />
           <span className="td-spark s1" aria-hidden="true">
             ✦
           </span>

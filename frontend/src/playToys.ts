@@ -33,10 +33,10 @@ export function wishNotice(reason: 'empty' | 'long' | 'full'): string {
 }
 
 export const IDEAS = [
-  { key: 'book', label: 'A good book', tip: 'Pick a story they can curl up with.', img: '/art/wish/book.png' },
-  { key: 'scarf', label: 'A cosy scarf', tip: 'Soft wool, in their favourite colour.', img: '/art/wish/scarf.png' },
-  { key: 'chocolate', label: 'Fine dark chocolate', tip: 'A bar to share by the fire.', img: '/art/wish/chocolate.png' },
-  { key: 'gift', label: 'A little surprise', tip: 'Something small, wrapped with care.', img: '/art/play-gift.webp' },
+  { key: 'book', label: 'A good book', tip: 'Pick a story they can curl up with.', img: '/art/wish/book.png', light: '/art/light/wish-book.png' },
+  { key: 'scarf', label: 'A cosy scarf', tip: 'Soft wool, in their favourite colour.', img: '/art/wish/scarf.png', light: '/art/light/wish-scarf.png' },
+  { key: 'chocolate', label: 'Fine dark chocolate', tip: 'A bar to share by the fire.', img: '/art/wish/chocolate.png', light: '/art/light/wish-chocolate.png' },
+  { key: 'gift', label: 'A little surprise', tip: 'Something small, wrapped with care.', img: '/art/play-gift.webp', light: '/art/light/wish-gift.png' },
 ] as const
 
 /** Picks a wheel segment and the total turn that lands its centre under the pointer. */

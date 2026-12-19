@@ -835,3 +835,9 @@ html:not([data-theme="light"]) .scene-shell .page :is(h1.mg-title, h1.home-title
   font-size: clamp(2.35rem, calc(var(--u) * 79), 6rem);
   font-weight: 600;
 }
+
+/* Every page title: one colour and one shadow. */
+html:not([data-theme="light"]) .scene-shell .page :is(h1.home-title, h1.mg-title, h1.sg-title, h1.pg-title, h1.td-title, h1.ex-title, h1.ig-title, h1.rv-title, h1.gi-title, h1.gp-title) {
+  color: #fbf0de;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.6);
+}

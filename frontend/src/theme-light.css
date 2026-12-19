@@ -3543,3 +3543,18 @@
   color: #172741;
   box-shadow: 0 0.15rem 0.3rem #60412d14;
 }
+
+/* Group page: the banner is a cream card like the others (no blue box), the frosty corners that were cut off are gone, and the holly sits inside the Members card. */
+[data-theme="light"] .scene-shell .page .hd p.gp-banner {
+  background: linear-gradient(152deg, #fffcf7, #fbf5ed);
+  box-shadow: 0 0.15rem 0.3rem #60412d14, 0 1rem 2.2rem -0.4rem #60412d33, inset 0 0.1rem 0 #ffffffd9;
+}
+[data-theme="light"] .scene-shell .page .hd .gp-banner .orn-frost {
+  display: none;
+}
+[data-theme="light"] .scene-shell .page .hd .gp-members .orn-holly {
+  width: calc(var(--uw) * 62);
+  height: auto;
+  top: calc(var(--u) * 6);
+  right: calc(var(--uw) * 12);
+}

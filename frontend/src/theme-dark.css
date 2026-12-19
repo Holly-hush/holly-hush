@@ -1379,7 +1379,7 @@ html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-tr
 }
 
 /* Gift idea roulette: the picture is anchored to the top, so the clock, smoke and lights layer is too. */
-html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-sleigh.webp"]) :is(.fx-frame, .art-fullframe) {
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img:is([src$="/bg-sleigh.webp"], [src$="/bg-square.webp"])) :is(.fx-frame, .art-fullframe) {
   top: 0;
   transform: none;
 }

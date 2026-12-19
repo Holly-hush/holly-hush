@@ -17,6 +17,8 @@ const CLOCKS: Record<string, { ar: number; x: number; y: number; len: number }> 
   '/art/light/bg-states.jpg': { ar: 1310 / 768, x: 85.27, y: 42.84, len: 4.6 },
   '/art/dark/bg-village.webp': { ar: 1672 / 941, x: 82.7, y: 23.9, len: 4.2 },
   '/art/dark/bg-sleigh.webp': { ar: 1672 / 941, x: 81.75, y: 31.1, len: 2.7 },
+  '/art/dark/bg-square.webp': { ar: 1672 / 941, x: 89.25, y: 20, len: 2.2 },
+  '/art/light/bg-square.jpg': { ar: 1672 / 941, x: 94.2, y: 24.3, len: 2.4 },
 }
 
 /** Where a train picture's chimney is, as a percentage of the picture. */

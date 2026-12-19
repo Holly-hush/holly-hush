@@ -771,8 +771,8 @@ html:not([data-theme="light"]) .scene-shell .page :is(.pg-note-panel .pg-actions
   html:not([data-theme="light"]) .scene-shell .art.art-full > img {
     object-fit: contain;
     object-position: center top;
-    -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
   }
 }
 
@@ -846,4 +846,13 @@ html:not([data-theme="light"]) .scene-shell .page :is(h1.home-title, h1.mg-title
 html:not([data-theme="light"]) .scene-shell .page :is(.td, .td *) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* A little more blue fog over every scene on the page side, so cards and words read clearly over the picture. */
+html:not([data-theme="light"]) .scene-shell .art.art-full::after {
+  background:
+    linear-gradient(90deg, rgba(5, 11, 28, 0.82) 0%, rgba(5, 11, 28, 0.58) 38%, rgba(5, 11, 28, 0.26) 64%, rgba(5, 11, 28, 0) 86%);
+}
+html:not([data-theme="light"]) .scene-shell .page :is(.pg-state, .pg-panel) {
+  background: linear-gradient(180deg, rgba(12, 22, 52, 0.86), rgba(6, 12, 30, 0.9));
 }

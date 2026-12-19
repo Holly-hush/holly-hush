@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { navigate, type Route } from '../router.ts'
 import { SceneGlints, SCENES } from './Glints.tsx'
 import { Snowfall, Sparkles } from './Sky.tsx'
+import { SceneFx } from './SceneFx.tsx'
 import { ThemeMenu, useTheme } from './ThemeMenu.tsx'
 
 interface NavItem {
@@ -173,6 +174,7 @@ const HORSE = { bg: '/art/play-scene-bg.webp', fg: '/art/play-horse.webp', aspec
 export function Art({ src, position = 'center', ratio, fx, rock = false }: { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean }) {
   // With a ratio, the box takes the picture's own shape (width over height), so a tall picture is not zoomed in.
   const style = ratio ? { width: `min(68vw, max(36vw, calc((100vh - var(--header-h)) * ${ratio} * 1.16)))` } : undefined
+  const fxTheme = useTheme()
   if (src.startsWith('/art/light/bg-') || src.startsWith('/art/dark/bg-')) {
     return (
       <div className="art art-full" aria-hidden="true">
@@ -182,7 +184,8 @@ export function Art({ src, position = 'center', ratio, fx, rock = false }: { src
             <SceneGlints src={src} />
           </div>
         )}
-        {fx === 'smoke' && (
+        <SceneFx src={src} night={fxTheme !== 'light'} smoke={fx === 'smoke'} />
+        {fx === 'smoke' && fxTheme === 'light' && (
           <div className="train-smoke">
             {[0, 1.3, 2.6, 3.9, 5.2].map((d) => (
               <span key={d} className="puff" style={{ animationDelay: `${-d}s` }} />

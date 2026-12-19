@@ -49,8 +49,8 @@ function lightBg(name: string, theme: Theme, fallback: { src: string; position?:
 }
 
 /** Dark inner pages use a full-width scene with a clear left side for the text, like light. */
-function darkBg<T extends { src: string }>(name: string, theme: Theme, fallback: T): T | { src: string } {
-  return theme === 'dark' ? { src: `/art/dark/bg-${name}.webp` } : fallback
+function darkBg<T extends { src: string; fx?: 'smoke' }>(name: string, theme: Theme, fallback: T): T | { src: string; fx?: 'smoke' } {
+  return theme === 'dark' ? { src: `/art/dark/bg-${name}.webp`, fx: fallback.fx } : fallback
 }
 
 function artFor(route: Route, groupMade: boolean, revealScene: RevealScene, playScene: PlayScene, theme: Theme): { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean } {

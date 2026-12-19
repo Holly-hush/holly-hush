@@ -16,11 +16,13 @@ const TWINKLES = Array.from({ length: 16 }, (_, i) => ({
 const CLOCKS: Record<string, { ar: number; x: number; y: number; len: number }> = {
   '/art/light/bg-states.jpg': { ar: 1310 / 768, x: 85.27, y: 42.84, len: 4.6 },
   '/art/dark/bg-village.webp': { ar: 1672 / 941, x: 82.7, y: 23.9, len: 4.2 },
+  '/art/dark/bg-sleigh.webp': { ar: 1672 / 941, x: 81.75, y: 34.8, len: 2.7 },
 }
 
 /** Where a train picture's chimney is, as a percentage of the picture. */
 const CHIMNEYS: Record<string, { ar: number; pts: [number, number][]; size?: number }> = {
   '/art/dark/bg-train.webp': { ar: 1672 / 941, pts: [[88.2, 46]] },
+  '/art/dark/bg-sleigh.webp': { ar: 1672 / 941, pts: [[74.4, 42.9]], size: 3.4 },
   '/art/light/bg-village.jpg': { ar: 1672 / 941, pts: [[81.6, 29.7], [74.4, 35.5], [84.7, 31]], size: 3.6 },
 }
 

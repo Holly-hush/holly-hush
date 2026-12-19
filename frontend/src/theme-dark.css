@@ -491,3 +491,27 @@ html:not([data-theme="light"]) .scene-shell .page .sg button.sg-join:hover:not(:
   html:not([data-theme="light"]) .scene-shell .page .sg-field input,
   html:not([data-theme="light"]) .scene-shell .page .sg-field select { min-height: 0; height: clamp(34px, 5.6vh, 46px); }
 }
+
+/* ---------- Full-width scenes on the inner pages (dark), the same idea as light ----------
+   The picture fills the window behind the page; its left side is plain night sky, and a soft navy veil keeps the text easy to read. */
+html:not([data-theme="light"]) .scene-shell .art.art-full {
+  left: 0;
+  width: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html:not([data-theme="light"]) .scene-shell .art.art-full > img {
+  object-fit: cover;
+  object-position: right center;
+  filter: saturate(1.04) brightness(0.96);
+  animation: artIn 1.2s var(--ease) both;
+}
+html:not([data-theme="light"]) .scene-shell .art.art-full::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(5, 11, 28, 0.72) 0%, rgba(5, 11, 28, 0.4) 34%, rgba(5, 11, 28, 0) 64%),
+    linear-gradient(0deg, rgba(5, 11, 28, 0.35) 0%, rgba(5, 11, 28, 0) 22%);
+}

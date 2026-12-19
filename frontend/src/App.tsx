@@ -48,26 +48,32 @@ function lightBg(name: string, theme: Theme, fallback: { src: string; position?:
   return theme === 'light' ? { src: `/art/light/bg-${name}.jpg`, fx: fallback.fx } : fallback
 }
 
+/** Dark inner pages use a full-width scene with a clear left side for the text, like light. */
+function darkBg<T extends { src: string }>(name: string, theme: Theme, fallback: T): T | { src: string } {
+  return theme === 'dark' ? { src: `/art/dark/bg-${name}.webp` } : fallback
+}
+
 function artFor(route: Route, groupMade: boolean, revealScene: RevealScene, playScene: PlayScene, theme: Theme): { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean } {
   switch (route.name) {
     case 'groups':
       return lightBg('snowmen', theme, { src: artPath('snowmenPair', theme), ratio: 0.67 })
     case 'group':
-      return lightBg('letter', theme, { src: artPath('snowmenPair', theme), ratio: 0.67 })
+      return darkBg('square', theme, lightBg('letter', theme, { src: artPath('snowmenPair', theme), ratio: 0.67 }))
     case 'create':
-      return groupMade ? lightBg('globe', theme, { src: artPath('bells', theme), ratio: 0.689 }) : lightBg('market', theme, { src: artPath('market', theme), ratio: 0.634 })
+      return groupMade ? lightBg('globe', theme, { src: artPath('bells', theme), ratio: 0.689 }) : darkBg('market', theme, lightBg('market', theme, { src: artPath('market', theme), ratio: 0.634 }))
     case 'join':
-      return lightBg('train', theme, { src: artPath('train', theme), ratio: 0.796, fx: 'smoke' })
+      return darkBg('train', theme, lightBg('train', theme, { src: artPath('train', theme), ratio: 0.796, fx: 'smoke' }))
     case 'playground':
       if (playScene === 'draw') return lightBg('letter', theme, { src: artPath('drawScene', theme), ratio: 0.9 })
       if (playScene !== 'hub' && theme === 'light') return lightBg(playScene === 'roulette' ? 'village' : 'desk', theme, { src: '' })
-      return { src: artPath(playScene === 'hub' ? 'playWorkshop' : playScene === 'roulette' ? 'playRouletteScene' : 'playScene', theme), ratio: 0.676, rock: theme === 'dark' }
+      if (theme === 'dark') return { src: '/art/dark/bg-workshop.webp' }
+      return { src: artPath(playScene === 'hub' ? 'playWorkshop' : playScene === 'roulette' ? 'playRouletteScene' : 'playScene', theme), ratio: 0.676 }
     case 'gifts':
       return lightBg('letter', theme, { src: artPath('globe', theme), ratio: 0.806 })
     case 'dashboard':
-      return lightBg('letter', theme, { src: artPath('snowmenPair', theme), ratio: 0.67 })
+      return darkBg('square', theme, lightBg('letter', theme, { src: artPath('snowmenPair', theme), ratio: 0.67 }))
     case 'exclusions':
-      return lightBg('snowmen', theme, { src: artPath('snowmenLights', theme), ratio: 0.665 })
+      return darkBg('snowmen', theme, lightBg('snowmen', theme, { src: artPath('snowmenLights', theme), ratio: 0.665 }))
     case 'integrity':
       return lightBg('desk', theme, { src: artPath('balconyQuiet', theme), ratio: 0.774 })
     case 'pairs':

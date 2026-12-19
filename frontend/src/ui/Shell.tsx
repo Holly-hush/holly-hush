@@ -173,7 +173,7 @@ const HORSE = { bg: '/art/play-scene-bg.webp', fg: '/art/play-horse.webp', aspec
 export function Art({ src, position = 'center', ratio, fx, rock = false }: { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean }) {
   // With a ratio, the box takes the picture's own shape (width over height), so a tall picture is not zoomed in.
   const style = ratio ? { width: `min(68vw, max(36vw, calc((100vh - var(--header-h)) * ${ratio} * 1.16)))` } : undefined
-  if (src.startsWith('/art/light/bg-')) {
+  if (src.startsWith('/art/light/bg-') || src.startsWith('/art/dark/bg-')) {
     return (
       <div className="art art-full" aria-hidden="true">
         <img src={src} alt="" />

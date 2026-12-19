@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 
 
 /** Evenly spread, repeatable positions, so the effects are the same on every visit. */
@@ -45,5 +46,31 @@ export function SceneFx({ src, night, smoke }: { src: string; night: boolean; sm
         </div>
       )}
     </>
+  )
+}
+
+/** A few slow flakes on the right side only, where the picture has snow in the air. */
+const SNOWY = ['/art/light/bg-states.jpg']
+const RIGHT_FLAKES = Array.from({ length: 9 }, (_, i) => ({
+  left: frac(i + 1, 0.618034) * 100,
+  size: 3 + Math.round(frac(i + 1, 0.754877) * 2),
+  duration: 14 + frac(i + 1, 0.56984) * 10,
+  delay: -frac(i + 1, 0.324717) * 24,
+  drift: (frac(i + 1, 0.465571) - 0.5) * 50,
+  opacity: 0.55 + frac(i + 1, 0.879385) * 0.35,
+}))
+
+export function RightSnow({ src }: { src: string }) {
+  if (!SNOWY.includes(src)) return null
+  return (
+    <div className="scene-fx snow-right" aria-hidden="true">
+      {RIGHT_FLAKES.map((f, i) => (
+        <span
+          key={i}
+          className="fx-flake"
+          style={{ left: `${f.left}%`, width: f.size, height: f.size, opacity: f.opacity, animationDuration: `${f.duration}s`, animationDelay: `${f.delay}s`, ['--drift' as string]: `${f.drift}px` } as CSSProperties}
+        />
+      ))}
+    </div>
   )
 }

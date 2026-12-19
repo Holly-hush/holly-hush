@@ -1218,3 +1218,6 @@ html:not([data-theme="light"]) .scene-shell .page .pg-state {
 html:not([data-theme="light"]) .scene-shell .art.art-full > img[src$="/bg-market.webp"] {
   object-position: right bottom;
 }
+
+/* Light Playground: a few flakes on the right side only. */
+.art-full .scene-fx.snow-right { left: 58%; right: 0; }

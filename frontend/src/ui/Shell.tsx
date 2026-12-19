@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { navigate, type Route } from '../router.ts'
 import { SceneGlints, SCENES } from './Glints.tsx'
 import { Snowfall, Sparkles } from './Sky.tsx'
-import { SceneFx } from './SceneFx.tsx'
+import { SceneFx, RightSnow } from './SceneFx.tsx'
 import { ThemeMenu, useTheme } from './ThemeMenu.tsx'
 
 interface NavItem {
@@ -185,6 +185,7 @@ export function Art({ src, position = 'center', ratio, fx, rock = false }: { src
           </div>
         )}
         <SceneFx src={src} night={fxTheme !== 'light'} smoke={fx === 'smoke'} />
+        {fxTheme === 'light' && <RightSnow src={src} />}
         {fx === 'smoke' && fxTheme === 'light' && (
           <div className="train-smoke">
             {[0, 1.3, 2.6, 3.9, 5.2].map((d) => (

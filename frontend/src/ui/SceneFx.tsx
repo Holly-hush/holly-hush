@@ -19,14 +19,15 @@ const CLOCKS: Record<string, { ar: number; x: number; y: number; len: number }> 
 }
 
 /** Where a train picture's chimney is, as a percentage of the picture. */
-const CHIMNEYS: Record<string, { ar: number; x: number; y: number }> = {
-  '/art/dark/bg-train.webp': { ar: 1672 / 941, x: 88.2, y: 46 },
+const CHIMNEYS: Record<string, { ar: number; pts: [number, number][]; size?: number }> = {
+  '/art/dark/bg-train.webp': { ar: 1672 / 941, pts: [[88.2, 46]] },
+  '/art/light/bg-village.jpg': { ar: 1672 / 941, pts: [[81.6, 29.7], [74.4, 35.5], [84.7, 31]], size: 3.6 },
 }
 
 /** In the night scenes twinkling stars and now and then a shooting star. */
 export function SceneFx({ src, night, smoke }: { src: string; night: boolean; smoke: boolean }) {
   const clock = CLOCKS[src]
-  const chimney = smoke ? CHIMNEYS[src] : undefined
+  const chimney = CHIMNEYS[src]
   const frame = clock ?? chimney
   return (
     <>
@@ -41,9 +42,9 @@ export function SceneFx({ src, night, smoke }: { src: string; night: boolean; sm
           {clock && (
             <span className="fx-clock" style={{ left: `${clock.x}%`, top: `${clock.y}%`, height: `${clock.len}%` }} />
           )}
-          {chimney && [0, 1.3, 2.6, 3.9, 5.2].map((d) => (
-            <span key={d} className="fx-puff" style={{ left: `${chimney.x}%`, top: `${chimney.y}%`, animationDelay: `${-d}s` }} />
-          ))}
+          {chimney && chimney.pts.flatMap(([px, py], j) => [0, 1.3, 2.6, 3.9, 5.2].map((d) => (
+            <span key={`${j}-${d}`} className="fx-puff" style={{ left: `${px}%`, top: `${py}%`, animationDelay: `${-d - j * 0.9}s`, ...(chimney.size ? { width: `${chimney.size}%`, filter: 'blur(0.25rem)' } : {}) }} />
+          )))}
         </div>
       )}
     </>

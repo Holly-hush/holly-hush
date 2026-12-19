@@ -70,13 +70,13 @@ function artFor(route: Route, groupMade: boolean, revealScene: RevealScene, play
       if (theme === 'dark') return { src: playScene === 'hub' ? '/art/dark/bg-workshop.webp' : playScene === 'roulette' ? '/art/dark/bg-sleigh.webp' : playScene === 'wish' ? '/art/dark/bg-wrap.webp' : '/art/dark/bg-desk.webp' }
       return { src: artPath(playScene === 'hub' ? 'playWorkshop' : playScene === 'roulette' ? 'playRouletteScene' : 'playScene', theme), ratio: 0.676 }
     case 'gifts':
-      return darkBg('wrap', theme, lightBg('letter', theme, { src: artPath('globe', theme), ratio: 0.806 }))
+      return darkBg('book', theme, lightBg('letter', theme, { src: artPath('globe', theme), ratio: 0.806 }))
     case 'dashboard':
       return darkBg('square', theme, lightBg('square', theme, { src: artPath('snowmenPair', theme), ratio: 0.67 }))
     case 'exclusions':
       return darkBg('bridge', theme, lightBg('pairs', theme, { src: artPath('snowmenLights', theme), ratio: 0.665 }))
     case 'integrity':
-      return darkBg('book', theme, lightBg('check', theme, { src: artPath('balconyQuiet', theme), ratio: 0.774 }))
+      return darkBg('globe', theme, lightBg('check', theme, { src: artPath('balconyQuiet', theme), ratio: 0.774 }))
     case 'pairs':
       return darkBg('village', theme, lightBg('village', theme, { src: artPath('clockSquare', theme), ratio: 0.76, position: 'center 22%' }))
     case 'reveal':

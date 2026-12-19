@@ -7,6 +7,7 @@ import { ideaUrl, shopSearchUrl, suggestIdeas } from '../gifts.ts'
 import { formatBudget, initialStep, revealBody, revealReducer, type RevealEvent, type RevealStep } from '../reveal.ts'
 import { dayView, type DayView } from '../finalReveal.ts'
 import { useGroup } from '../useGroup.ts'
+import { CHARACTER_PICTURE } from '../ui/Characters.tsx'
 
 /** Which picture sits beside the screen. */
 export type RevealScene = 'wrapped' | 'quiet' | 'globe'
@@ -158,6 +159,7 @@ function RevealBody({
           <br />
           Secret Santa for
         </p>
+        {step.receiverCharacter && <img className="rv-character" src={CHARACTER_PICTURE(step.receiverCharacter)} alt="" />}
         <h1 className="rv-name" ref={heading} tabIndex={-1}>
           {step.receiverName}
         </h1>

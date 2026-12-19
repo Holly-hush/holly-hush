@@ -8,6 +8,7 @@ import {
   getWishlist,
   join,
   listGroups,
+  putCharacter,
   putWishlist,
 } from './participation/service.ts'
 
@@ -18,6 +19,7 @@ const JOIN = /^\/join$/
 const INVITE = new RegExp(`^/groups/(${GROUP_ID})/invite$`)
 const STATUS = new RegExp(`^/groups/(${GROUP_ID})$`)
 const WISHLIST = new RegExp(`^/groups/(${GROUP_ID})/me/wishlist$`)
+const CHARACTER = new RegExp(`^/groups/(${GROUP_ID})/me/character$`)
 
 /**
  * The participation routes: create group, invite, join, group status and the caller's own wishlist.
@@ -37,7 +39,8 @@ export async function handleParticipationRoute(
   const status = method === 'GET' ? STATUS.exec(path) : null
   const putList = method === 'PUT' ? WISHLIST.exec(path) : null
   const getList = method === 'GET' ? WISHLIST.exec(path) : null
-  if (!create && !list && !joinRoute && !invite && !status && !putList && !getList) return null
+  const putPicture = method === 'PUT' ? CHARACTER.exec(path) : null
+  if (!create && !list && !joinRoute && !invite && !status && !putList && !getList && !putPicture) return null
 
   try {
     if (list) return { statusCode: 200, body: await listGroups(getDeps(), claims) }
@@ -56,6 +59,10 @@ export async function handleParticipationRoute(
     if (invite) return { statusCode: 201, body: await createInvite(getDeps(), claims, invite[1] as string) }
     if (joinRoute) {
       const out = await join(getDeps(), claims, { inviteCode: body['inviteCode'], displayName: body['displayName'] })
+      return { statusCode: 200, body: out }
+    }
+    if (putPicture) {
+      const out = await putCharacter(getDeps(), claims, putPicture[1] as string, { character: body['character'] })
       return { statusCode: 200, body: out }
     }
     const out = await putWishlist(getDeps(), claims, (putList as RegExpExecArray)[1] as string, { items: body['items'] })

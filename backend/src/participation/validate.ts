@@ -1,4 +1,4 @@
-import { LIMITS } from '@holly-hush/shared'
+import { LIMITS, isCharacterId } from '@holly-hush/shared'
 import { ServiceError } from '../errors.ts'
 
 /** A trimmed string whose length (in characters) is within the limits. Anything else is VALIDATION_FAILED. */
@@ -29,4 +29,11 @@ export function isoDate(value: unknown): string {
 export function wishlistItems(value: unknown): string[] {
   if (!Array.isArray(value) || value.length > LIMITS.wishlistItems.max) throw new ServiceError('VALIDATION_FAILED')
   return (value as unknown[]).map((item) => boundedText(item, LIMITS.wishlistItemLength))
+}
+
+/** One of the fixed character ids, or null to clear it. Anything else is VALIDATION_FAILED. */
+export function characterChoice(value: unknown): string | null {
+  if (value === null) return null
+  if (!isCharacterId(value)) throw new ServiceError('VALIDATION_FAILED')
+  return value
 }

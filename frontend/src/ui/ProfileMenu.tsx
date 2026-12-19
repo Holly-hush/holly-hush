@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { session } from '../auth/session.ts'
-import { BACKGROUNDS, backgroundOf, characterOf, CHARACTERS, defaultProfile, initialOf, loadProfile, roleHeadline, roleInfo, saveProfile, type Profile, type RoleInfo } from './profile.ts'
+import { BACKGROUNDS, backgroundOf, characterOf, CHARACTERS, defaultProfile, initialOf, loadProfile, markCharacterPicked, roleHeadline, roleInfo, saveProfile, type Profile, type RoleInfo } from './profile.ts'
+import { PROFILE_CHANGED } from '../characterSync.ts'
 import { CharacterArt, PeekSanta } from './Characters.tsx'
 import './profile.css'
 
@@ -127,6 +128,9 @@ export function ProfileMenu({
     const next = { ...profile, ...patch }
     setProfile(next)
     setSaved(saveProfile(email as string, next) ? 'ok' : 'failed')
+    if ('character' in patch) markCharacterPicked(email as string)
+    // Any open group screen sends the new character to the server so the other members see it.
+    window.dispatchEvent(new Event(PROFILE_CHANGED))
   }
 
   return (

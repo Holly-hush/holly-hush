@@ -125,6 +125,31 @@ export function saveProfile(email: string, profile: Profile, storage: Pick<Stora
   }
 }
 
+const PICKED_PREFIX = 'hh.picked.'
+
+/** Remember that the person themselves chose their character (or their initial), as opposed to the one handed out by default. */
+export function markCharacterPicked(email: string, storage: Pick<Storage, 'setItem'> = localStorage): void {
+  try {
+    storage.setItem(PICKED_PREFIX + hash(email.trim().toLowerCase()).toString(36), '1')
+  } catch {
+    // Storage blocked or full: the choice still shows on this device, it is just treated as a default when sharing.
+  }
+}
+
+/**
+ * True when the person chose their character here. Choices saved before this note existed count as chosen when they
+ * differ from the default, so nobody's earlier pick is treated as a default.
+ */
+export function hasPickedCharacter(email: string, storage: Pick<Storage, 'getItem'> = localStorage): boolean {
+  try {
+    if (storage.getItem(PICKED_PREFIX + hash(email.trim().toLowerCase()).toString(36)) === '1') return true
+    if (storage.getItem(profileKey(email)) === null) return false
+    return loadProfile(email, storage).character !== defaultProfile(email).character
+  } catch {
+    return false
+  }
+}
+
 /** The chosen character, or null when the person is showing their initial. */
 export const characterOf = (profile: Profile): Character | null => CHARACTERS.find((c) => c.id === profile.character) ?? null
 export const backgroundOf = (profile: Profile): Background => BACKGROUNDS.find((b) => b.id === profile.background) ?? (BACKGROUNDS[0] as Background)

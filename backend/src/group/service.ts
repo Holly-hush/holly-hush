@@ -143,7 +143,12 @@ export async function revealRecipient(
 
     const recipient = await deps.repo.readRecipient(groupId, me.memberId)
     if (!recipient) throw new Error('locked group has no recipient for a member')
-    return { receiverName: recipient.receiverName, wishlist: [...recipient.wishlist], state: 'LOCKED' }
+    return {
+      receiverName: recipient.receiverName,
+      ...(recipient.receiverCharacter ? { receiverCharacter: recipient.receiverCharacter } : {}),
+      wishlist: [...recipient.wishlist],
+      state: 'LOCKED',
+    }
   }
   throw new ServiceError('VERSION_CONFLICT')
 }
@@ -280,5 +285,12 @@ export async function getPairs(deps: Deps, claims: Claims, groupId: string): Pro
   )
   if (answer === null) throw new ServiceError('NOT_FOUND')
   if (!answer.open) throw new ServiceError('WRONG_STATE')
-  return { pairs: answer.pairs.map((p) => ({ giverName: p.giverName, receiverName: p.receiverName })) }
+  return {
+    pairs: answer.pairs.map((p) => ({
+      giverName: p.giverName,
+      receiverName: p.receiverName,
+      ...(p.giverCharacter ? { giverCharacter: p.giverCharacter } : {}),
+      ...(p.receiverCharacter ? { receiverCharacter: p.receiverCharacter } : {}),
+    })),
+  }
 }

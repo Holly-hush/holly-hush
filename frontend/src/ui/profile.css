@@ -647,3 +647,16 @@ ul.profile-roles {
   color: var(--c, #7a4e10);
   text-shadow: none;
 }
+
+/* ---- Dark theme: the panel is the same navy card shade as the other cards, not see-through glass, so the words read clearly over any scene ---- */
+html:not([data-theme="light"]) .profile-pop {
+  background: linear-gradient(180deg, rgba(20, 34, 68, 0.98), rgba(6, 12, 30, 0.99));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: rgba(236, 200, 130, 0.4);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(220, 170, 110, 0.55) transparent;
+}
+html:not([data-theme="light"]) .profile-pop::-webkit-scrollbar { width: 8px; height: 0; }
+html:not([data-theme="light"]) .profile-pop::-webkit-scrollbar-track { background: transparent; }
+html:not([data-theme="light"]) .profile-pop::-webkit-scrollbar-thumb { background: rgba(220, 170, 110, 0.55); border-radius: 8px; }

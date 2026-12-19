@@ -1219,10 +1219,3 @@ html:not([data-theme="light"]) .scene-shell .page .pg-state {
 html:not([data-theme="light"]) .scene-shell .art.art-full > img[src$="/bg-market.webp"] {
   object-position: right bottom;
 }
-html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-market.webp"])::after {
-  background: linear-gradient(90deg, rgba(5, 11, 28, 0.6) 0%, rgba(5, 11, 28, 0.34) 38%, rgba(5, 11, 28, 0.1) 64%, rgba(5, 11, 28, 0) 84%);
-}
-/* A slight blur on the market picture only, so the form stays the focus. */
-html:not([data-theme="light"]) .scene-shell .art.art-full > img[src$="/bg-market.webp"] {
-  filter: blur(2px) saturate(1.04) brightness(0.96);
-}

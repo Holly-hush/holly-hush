@@ -2,6 +2,7 @@ import { useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEve
 import { cognitoMessage } from '../api/errors.ts'
 import { navigate } from '../router.ts'
 import { CognitoError, confirmForgotPassword, confirmSignUp, forgotPassword, passwordProblem, resendCode, signIn, signUp } from '../auth/cognito.ts'
+import { emailProblem } from '../auth/email.ts'
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
 import { artPath } from '../ui/art.ts'
@@ -106,7 +107,8 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
     event.preventDefault()
     setMessage(null)
     const address = email.trim()
-    if (!address) return setMessage({ kind: 'error', text: 'Enter your email.' })
+    const addressProblem = emailProblem(address, { signUp: mode === 'signup' })
+    if (addressProblem) return setMessage({ kind: 'error', text: addressProblem })
     if (mode === 'signup' || mode === 'reset') {
       const problem = passwordProblem(password)
       if (problem) return setMessage({ kind: 'error', text: problem })
@@ -207,7 +209,7 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
             <i className="auth-snowflake" hidden>❄</i>
           </div>
           {mode === 'confirm' && <p className="paper-note code-note">Enter the six-digit code we sent to your email.</p>}
-          {invited && <p className="paper-note">You have been invited to a Secret Santa. Sign in or create an account, and you can join with one tap.</p>}
+          {invited && <p className="paper-note">You are invited! Sign in or create an account to join.</p>}
           <form onSubmit={submit} noValidate>
             {/* The address is already known on the confirm and reset steps, so the field is left out to keep the card short. */}
             {mode !== 'confirm' && mode !== 'reset' && (

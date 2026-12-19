@@ -56,7 +56,7 @@ function darkBg<T extends { src: string }>(name: string, theme: Theme, fallback:
 function artFor(route: Route, groupMade: boolean, revealScene: RevealScene, playScene: PlayScene, theme: Theme): { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean } {
   switch (route.name) {
     case 'groups':
-      return lightBg('snowmen', theme, { src: artPath('snowmenPair', theme), ratio: 0.67 })
+      return darkBg('snowmen', theme, lightBg('snowmen', theme, { src: artPath('snowmenPair', theme), ratio: 0.67 }))
     case 'group':
       return darkBg('square', theme, lightBg('letter', theme, { src: artPath('snowmenPair', theme), ratio: 0.67 }))
     case 'create':
@@ -82,7 +82,7 @@ function artFor(route: Route, groupMade: boolean, revealScene: RevealScene, play
       if (theme === 'light') return lightBg('globe', theme, { src: '' })
       return revealScene === 'globe' ? { src: artPath('globe', theme), ratio: 0.806 } : revealScene === 'quiet' && theme === 'dark' ? { src: artPath('balconyQuiet', theme), ratio: 0.774 } : { src: artPath('balconyWrapped', theme), ratio: 0.95, position: 'center top' }
     default:
-      return { src: artPath('sleighMoon', theme), position: theme === 'light' ? 'right top' : 'center 30%' }
+      return darkBg('home', theme, { src: artPath('sleighMoon', theme), position: theme === 'light' ? 'right top' : 'center 30%' })
   }
 }
 

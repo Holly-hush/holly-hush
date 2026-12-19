@@ -542,3 +542,26 @@ html:not([data-theme="light"]) .scene-shell .art::before {
 @media (prefers-reduced-motion: reduce) {
   html:not([data-theme="light"]) .scene-shell .art::before { animation: none; }
 }
+
+/* The night background is painted on the page itself, tied to the window, so it can never stop short and leave a darker strip along the bottom. */
+html:not([data-theme="light"]) {
+  background: var(--navy-bg);
+  background-attachment: fixed;
+}
+html:not([data-theme="light"]) body,
+html:not([data-theme="light"]) .scene-shell {
+  background: transparent;
+}
+html:not([data-theme="light"]) .scene-shell { min-height: 100dvh; }
+
+/* No floating dots on the signed-in pages: the twinkling stars, the shooting star and the falling snow are switched off there. */
+html:not([data-theme="light"]) body:has(.scene-shell) .sky-bg :is(.star, .shooting),
+html:not([data-theme="light"]) .scene-shell .snowfall,
+html:not([data-theme="light"]) .scene-shell .art .sparkles {
+  display: none;
+}
+
+/* With "My groups" open, the side panel lists four more steps. Its size then follows the window height, so the whole panel always fits and "Playground" is never pushed off the bottom. */
+html:not([data-theme="light"]) .scene-shell .sb:has(.sb-sub) {
+  --u: max(0.5px, min(calc((100vw / 1672 + 100vh / 940) / 2), calc(100dvh / 1010), calc(100vw / 1672 * 1.25)));
+}

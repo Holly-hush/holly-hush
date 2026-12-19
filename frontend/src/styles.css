@@ -8597,3 +8597,9 @@ button.float-back:hover:not(:disabled) .leaf {
   padding-inline: 0;
   white-space: nowrap;
 }
+
+/* The sidebar looks the same in both themes: the arch is never a scroll box of its own; if the window is short, the whole sidebar scrolls (no bar) and always reaches Playground. */
+@media (min-width: 821px) and (min-height: 521px), (min-width: 821px) and (orientation: portrait) {
+  .sb { padding-bottom: calc(var(--u) * 40); overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+  .sb::-webkit-scrollbar { display: none; }
+}

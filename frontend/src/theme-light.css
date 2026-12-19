@@ -1479,13 +1479,8 @@
 
   [data-theme="light"] .sb-arch {
     width: calc(var(--u) * 270);
-    max-height: calc(100dvh - var(--header-h) - var(--u) * 83);
     padding-block: calc(var(--u) * 111) calc(var(--u) * 77);
     border-radius: calc(var(--u) * 135);
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    scrollbar-width: thin;
-    scrollbar-color: #b99a71 transparent;
   }
 
   [data-theme="light"] .sb-arch:has(.sb-sub) {

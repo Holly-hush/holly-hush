@@ -87,7 +87,10 @@ export function ProfileMenu({
   useEffect(() => {
     if (!open) return
     const onDown = (e: MouseEvent) => {
-      if (box.current && !box.current.contains(e.target as Node)) setOpen(false)
+      const target = e.target as Element
+      // Switching the colour theme keeps the profile menu open, so it can be seen in both themes.
+      if (target.closest?.('.theme-menu')) return
+      if (box.current && !box.current.contains(target)) setOpen(false)
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {

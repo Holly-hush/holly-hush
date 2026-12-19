@@ -1351,3 +1351,22 @@ html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img:is([src$="/b
   height: min(100cqh, calc(100cqw / var(--ar, 1.78)));
   transform: none;
 }
+
+/* Playground wishlist, gift idea roulette and gift note: much less fog at the bottom, so more of the picture shows. */
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img:is([src$="/bg-wrap.webp"], [src$="/bg-sleigh.webp"], [src$="/bg-desk.webp"]))::after {
+  background:
+    linear-gradient(0deg, rgba(8, 17, 42, 0.42) 0%, rgba(10, 21, 50, 0.2) 24%, rgba(10, 21, 50, 0) 48%),
+    linear-gradient(90deg, rgba(5, 11, 28, 0.82) 0%, rgba(5, 11, 28, 0.58) 38%, rgba(5, 11, 28, 0.26) 64%, rgba(5, 11, 28, 0) 86%);
+}
+
+/* Try a draw and Join a group: much less fog at the bottom (the side fog stays as it was). */
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-draw.webp"])::after {
+  background:
+    linear-gradient(0deg, rgba(8, 17, 42, 0.42) 0%, rgba(10, 21, 50, 0.2) 24%, rgba(10, 21, 50, 0) 48%),
+    linear-gradient(90deg, rgba(5, 11, 28, 0.82) 0%, rgba(5, 11, 28, 0.58) 38%, rgba(5, 11, 28, 0.26) 64%, rgba(5, 11, 28, 0) 86%);
+}
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-train.webp"])::after {
+  background:
+    linear-gradient(0deg, rgba(8, 17, 42, 0.3) 0%, rgba(10, 21, 50, 0.12) 24%, rgba(10, 21, 50, 0) 48%),
+    linear-gradient(90deg, rgba(5, 11, 28, 0.82) 0%, rgba(5, 11, 28, 0.58) 38%, rgba(5, 11, 28, 0.26) 64%, rgba(5, 11, 28, 0) 86%);
+}

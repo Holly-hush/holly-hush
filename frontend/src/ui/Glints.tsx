@@ -41,6 +41,17 @@ export const SCENES: Record<string, Scene> = {
       { x: 1520, y: 500, rx: 150, ry: 215, ox: 1510, oy: 695, deg: 1.2, dur: 4.2, delay: -2.1 },
     ],
   },
+  '/art/dark/bg-market.webp': {
+    w: 1403,
+    h: 736,
+    items: [
+      { k: 'lantern', x: 993, y: 170, s: 18 },
+      { k: 'lantern', x: 1165, y: 640, s: 9 },
+      { k: 'lantern', x: 1255, y: 650, s: 9 },
+      ...bulbs([[1030, 395], [990, 455], [1070, 500], [1010, 545], [1050, 590], [960, 520]], 3),
+      ...sparks([[940, 118], [1062, 96], [1040, 232], [1200, 430]], 2.2),
+    ],
+  },
   '/art/dark/bg-workshop.webp': {
     w: 1344,
     h: 756,

@@ -1226,7 +1226,7 @@ html:not([data-theme="light"]) .scene-shell .art.art-full > img[src$="/bg-market
 html:not([data-theme="light"]) .scene-shell .art.art-full > img[src$="/bg-workshop.webp"] {
   object-position: right bottom;
 }
-html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-workshop.webp"]) .art-fullframe {
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img:is([src$="/bg-workshop.webp"], [src$="/bg-market.webp"])) .art-fullframe {
   top: auto;
   bottom: 0;
   transform: none;

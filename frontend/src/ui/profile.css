@@ -301,3 +301,73 @@
   transform: none;
   box-shadow: none;
 }
+
+/* ---- Light theme: the circle and its menu on the cream header (the theme sets data-theme="light" on the page) ---- */
+[data-theme='light'] .hh-top button.hh-profile {
+  border-color: #98743c;
+  box-shadow: 0 0 10px rgba(152, 116, 60, 0.3);
+  animation: none;
+}
+[data-theme='light'] .hh-top button.hh-profile:hover:not(:disabled),
+[data-theme='light'] .hh-top button.hh-profile[aria-expanded='true'] {
+  box-shadow: 0 0 14px rgba(152, 116, 60, 0.5);
+}
+[data-theme='light'] .face-large {
+  border-color: #98743c;
+  box-shadow: 0 0 10px rgba(152, 116, 60, 0.3);
+}
+[data-theme='light'] .profile-pop {
+  color: #172741;
+  background: #fff8ee;
+  border-color: rgba(152, 116, 60, 0.55);
+  box-shadow: 0 14px 34px rgba(96, 65, 45, 0.28);
+}
+[data-theme='light'] .profile-title,
+[data-theme='light'] .profile-label,
+[data-theme='light'] .profile-roles .here,
+[data-theme='light'] .profile-pop button.profile-initial {
+  color: #79531f;
+}
+[data-theme='light'] .profile-email,
+[data-theme='light'] .profile-note {
+  color: #565067;
+  opacity: 1;
+}
+[data-theme='light'] .profile-roles {
+  background: #fff1dc;
+  border-color: rgba(152, 116, 60, 0.35);
+}
+[data-theme='light'] .profile-pop button.pick {
+  background: #fff1dc;
+}
+[data-theme='light'] .profile-pop button.pick:hover:not(:disabled) {
+  background: #ffe6bf;
+}
+[data-theme='light'] .profile-pop button.pick.on {
+  border-color: #98743c;
+  background: #ffe6bf;
+}
+[data-theme='light'] .profile-pop button.swatch {
+  border-color: rgba(23, 39, 65, 0.3);
+}
+[data-theme='light'] .profile-pop button.swatch.on {
+  border-color: #fff8ee;
+  box-shadow: 0 0 0 3px #98743c;
+}
+[data-theme='light'] .profile-pop button.profile-pick-toggle {
+  color: #172741;
+  background: linear-gradient(135deg, #ffe9c4, #fff1dc);
+  border-color: rgba(152, 116, 60, 0.7);
+  box-shadow: none;
+}
+[data-theme='light'] .profile-pop button.profile-out {
+  color: #811e31;
+  border-top-color: rgba(152, 116, 60, 0.35);
+}
+[data-theme='light'] .profile-pop button.profile-out:hover:not(:disabled) {
+  background: rgba(129, 30, 49, 0.08);
+}
+[data-theme='light'] .hh-top button.hh-profile:focus-visible,
+[data-theme='light'] .profile-pop button:focus-visible {
+  outline-color: #275a96;
+}

@@ -1383,3 +1383,15 @@ html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img:is([src$="/b
   top: 0;
   transform: none;
 }
+
+/* Start page: the village picture had a hard, boxy edge beside the buttons. Fade the left side of it into the night colour. */
+html:not([data-theme="light"]) .start-scene {
+  -webkit-mask-image:
+    linear-gradient(90deg, #000 0%, #000 31%, transparent 35%, transparent 41%, #000 47%),
+    linear-gradient(180deg, #000 0%, #000 42%, transparent 48%);
+  mask-image:
+    linear-gradient(90deg, #000 0%, #000 31%, transparent 35%, transparent 41%, #000 47%),
+    linear-gradient(180deg, #000 0%, #000 42%, transparent 48%);
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}

@@ -1059,10 +1059,12 @@ html:not([data-theme="light"]) .scene-shell .page :is(.rv-idea, .rv-wishes li) {
 html:not([data-theme="light"]) .scene-shell .page .rv-shop-note,
 html:not([data-theme="light"]) .scene-shell .page .rv-ideas-title { text-shadow: 0 1px 8px #000, 0 0 14px rgba(0, 0, 0, 0.9); }
 
-/* Side panel: static in both themes, no scrolling and no scrollbar; on short windows it tightens instead. */
+/* Side panel: it holds still (no animation) and shows a slim scrollbar when the window is short, in both themes. */
 html:not([data-theme="light"]) .sb-arch,
-[data-theme="light"] .sb-arch { overflow-y: hidden; }
-@media (min-width: 821px) and (max-height: 700px) {
-  html:not([data-theme="light"]) .sb-arch:has(.sb-sub),
-  [data-theme="light"] .sb-arch:has(.sb-sub) { padding-bottom: 0; }
+[data-theme="light"] .sb-arch {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
 }
+html:not([data-theme="light"]) .sb-arch { scrollbar-color: rgba(220, 170, 110, 0.55) transparent; }
+[data-theme="light"] .sb-arch { scrollbar-color: rgba(152, 116, 60, 0.45) transparent; }

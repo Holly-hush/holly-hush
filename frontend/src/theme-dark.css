@@ -1221,3 +1221,13 @@ html:not([data-theme="light"]) .scene-shell .art.art-full > img[src$="/bg-market
 
 /* Light Playground: a few flakes on the right side only. */
 .art-full .scene-fx.snow-right { left: 58%; right: 0; }
+
+/* Playground workshop: the picture is anchored to the bottom (nothing of the rocking horse is cut off), and the rocking layer sits on the same spot. */
+html:not([data-theme="light"]) .scene-shell .art.art-full > img[src$="/bg-workshop.webp"] {
+  object-position: right bottom;
+}
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-workshop.webp"]) .art-fullframe {
+  top: auto;
+  bottom: 0;
+  transform: none;
+}

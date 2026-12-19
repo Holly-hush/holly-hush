@@ -45,13 +45,7 @@ export const SCENES: Record<string, Scene> = {
     w: 1403,
     h: 736,
     items: [],
-    sway: [{ x: 1170, y: 235, rx: 190, ry: 200, ox: 1167, oy: 30, deg: 1.2, dur: 3.8, solid: 88 }],
-  },
-  '/art/dark/bg-market.webp': {
-    w: 1403,
-    h: 736,
-    items: [],
-    sway: [{ x: 993, y: 170, rx: 190, ry: 190, ox: 990, oy: 65, deg: 1.2, dur: 3.8, solid: 88 }],
+    sway: [{ x: 1167, y: 555, rx: 290, ry: 260, ox: 1165, oy: 690, deg: 1.6, dur: 2.6, solid: 85 }],
   },
   '/art/dark/bg-snowmen.webp': {
     w: 1403,

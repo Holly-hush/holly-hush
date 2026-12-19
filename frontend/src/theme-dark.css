@@ -1293,3 +1293,21 @@ html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error
   background: linear-gradient(180deg, #5b8be0, #2f5aa8);
   box-shadow: 0 0 0 1px rgba(200, 220, 255, 0.3), 0 0.2rem 0.5rem rgba(0, 0, 0, 0.4);
 }
+
+/* My groups: blue fog also rises from the bottom, like the other pages (the left veil stays light so the picture shows). */
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-snowmen.webp"])::after {
+  background:
+    linear-gradient(0deg, rgba(8, 17, 42, 0.8) 0%, rgba(10, 21, 50, 0.52) 26%, rgba(10, 21, 50, 0.2) 52%, rgba(10, 21, 50, 0) 72%),
+    linear-gradient(90deg, rgba(5, 11, 28, 0.55) 0%, rgba(5, 11, 28, 0.32) 38%, rgba(5, 11, 28, 0.1) 64%, rgba(5, 11, 28, 0) 84%);
+}
+
+/* The load error uses the same blue as the form fields. */
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error {
+  background: linear-gradient(180deg, rgba(40, 58, 98, 0.62), rgba(15, 28, 60, 0.66));
+  border: 1px solid rgba(240, 206, 140, 0.3);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  color: #fbf0de;
+}
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error::before {
+  background: linear-gradient(180deg, #4f7fd4, #2c5499);
+}

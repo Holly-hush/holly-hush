@@ -1311,3 +1311,15 @@ html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error
 html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error::before {
   background: linear-gradient(180deg, #4f7fd4, #2c5499);
 }
+
+/* "Before you peek": the dialog sits in the middle of the window, in both themes, like the Peek card on Try a draw. */
+.rv-scrim {
+  padding: 0;
+  justify-items: center;
+  align-items: center;
+}
+html:not([data-theme="light"]) .rv-sheet {
+  background: linear-gradient(180deg, rgba(20, 34, 68, 0.97), rgba(6, 12, 30, 0.98));
+  border: 1px solid rgba(236, 200, 130, 0.35);
+  box-shadow: 0 0.12rem 0.3rem rgba(0, 0, 0, 0.3), 0 1.4rem 3rem -0.6rem rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}

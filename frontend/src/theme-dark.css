@@ -856,3 +856,8 @@ html:not([data-theme="light"]) .scene-shell .art.art-full::after {
 html:not([data-theme="light"]) .scene-shell .page :is(.pg-state, .pg-panel) {
   background: linear-gradient(180deg, rgba(12, 22, 52, 0.86), rgba(6, 12, 30, 0.9));
 }
+
+/* Add a person stays in the top left of the list; people are added after it, the same as light */
+html:not([data-theme="light"]) .scene-shell .page .td-people ul > li:last-child {
+  order: -1;
+}

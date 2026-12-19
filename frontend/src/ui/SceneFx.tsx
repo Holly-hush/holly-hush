@@ -25,7 +25,7 @@ const CHIMNEYS: Record<string, { ar: number; pts: [number, number][]; size?: num
 }
 
 /** In the night scenes twinkling stars and now and then a shooting star. */
-export function SceneFx({ src, night, smoke }: { src: string; night: boolean; smoke: boolean }) {
+export function SceneFx({ src, night }: { src: string; night: boolean; smoke?: boolean }) {
   const clock = CLOCKS[src]
   const chimney = CHIMNEYS[src]
   const frame = clock ?? chimney

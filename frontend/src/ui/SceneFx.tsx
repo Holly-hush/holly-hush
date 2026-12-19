@@ -32,7 +32,7 @@ export function SceneFx({ src, night, smoke }: { src: string; night: boolean; sm
         {night && TWINKLES.map((s, i) => (
           <span key={`t${i}`} className="fx-twinkle" style={{ left: `${s.left}%`, top: `${s.top}%`, width: s.size, height: s.size, animationDuration: `${s.duration}s`, animationDelay: `${s.delay}s` }} />
         ))}
-        {night && <span className="fx-shoot" />}
+        {night && src.includes("/bg-home.") && <span className="fx-shoot" />}
       </div>
       {frame && (
         <div className="fx-frame" aria-hidden="true" style={{ ['--ar' as string]: frame.ar }}>

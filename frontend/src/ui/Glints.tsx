@@ -44,8 +44,11 @@ export const SCENES: Record<string, Scene> = {
   '/art/dark/bg-workshop.webp': {
     w: 1344,
     h: 756,
-    items: [],
-    sway: [{ x: 1115, y: 425, rx: 285, ry: 215, ox: 1115, oy: 575, deg: 1.3, dur: 2.6, solid: 90 }],
+    items: [
+      { k: 'lantern', x: 1117, y: 100, s: 16 },
+      ...bulbs([[1200, 28], [1250, 18], [1305, 38], [1335, 68], [1138, 252], [1152, 215], [1162, 188], [1334, 250]], 3),
+      ...sparks([[1088, 62], [1150, 92], [1108, 148], [1030, 270]], 2.2),
+    ],
   },
   '/art/dark/bg-snowmen.webp': {
     w: 1403,

@@ -42,10 +42,10 @@ export const SCENES: Record<string, Scene> = {
     ],
   },
   '/art/dark/bg-workshop.webp': {
-    w: 1403,
-    h: 736,
+    w: 1344,
+    h: 756,
     items: [],
-    sway: [{ x: 1167, y: 555, rx: 290, ry: 260, ox: 1165, oy: 690, deg: 1.6, dur: 2.6, solid: 85 }],
+    sway: [{ x: 1115, y: 425, rx: 285, ry: 215, ox: 1115, oy: 575, deg: 1.3, dur: 2.6, solid: 90 }],
   },
   '/art/dark/bg-snowmen.webp': {
     w: 1403,

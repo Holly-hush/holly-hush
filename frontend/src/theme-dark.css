@@ -841,3 +841,9 @@ html:not([data-theme="light"]) .scene-shell .page :is(h1.home-title, h1.mg-title
   color: #fbf0de;
   text-shadow: 0 3px 16px rgba(0, 0, 0, 0.6);
 }
+
+/* Try a draw: the picture behind stays sharp, so nothing on this page blurs what is behind it. */
+html:not([data-theme="light"]) .scene-shell .page :is(.td, .td *) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

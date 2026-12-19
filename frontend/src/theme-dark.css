@@ -1,0 +1,1397 @@
+/* Dark theme polish: the same spacing and button sizes as the light theme. Dark stays the default; these rules only match sizes. */
+
+/* One gap between a page title and the line under it */
+html:not([data-theme="light"]) .scene-shell .page :is(h1.home-title, h1.mg-title, h1.pg-title, h1.td-title, h1.ex-title, h1.rv-title, h1.gi-title) {
+  margin-bottom: 0;
+}
+html:not([data-theme="light"]) .scene-shell .page :is(p.home-sub, p.mg-note, p.pg-lead, p.td-lead, p.ex-lead, p.rv-lead, p.gi-lead) {
+  margin-top: calc(var(--u) * 8.6);
+}
+
+/* The large red buttons are one size */
+html:not([data-theme="light"]) .scene-shell .page :is(
+  button.sg-cta, .home .hc-go, .mg-card button.mg-open, button.gp-cta, .hd .gp-draw button.gp-cta, button.rv-cta,
+  button.gi-go, button.ex-save, button.ig-btn, .td button.td-draw
+) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  box-sizing: border-box;
+  height: max(2.75rem, calc(var(--u) * 60));
+  min-height: 0;
+  min-width: calc(var(--u) * 270);
+  padding: 0 calc(var(--u) * 36);
+  border-radius: 999px;
+  font-family: 'Playfair Display', serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(1.05rem, calc(var(--u) * 30), 1.9rem);
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+html:not([data-theme="light"]) .scene-shell .page :is(button.sg-cta, button.ex-save, button.gp-cta, button.rv-cta, .hd .gp-draw button.gp-cta) {
+  width: auto;
+}
+html:not([data-theme="light"]) .scene-shell .page .td button.td-draw {
+  width: 100%;
+}
+
+/* Try a draw card: the whole drum with its handle, not a crop. It is a clean cut-out, so no fade is needed. */
+html:not([data-theme="light"]) .scene-shell .page .pg-card-draw img {
+  right: calc(var(--uw) * 14);
+  top: 4%;
+  width: calc(var(--uw) * 300);
+  height: 92%;
+  object-fit: contain;
+  object-position: 50% 50%;
+  -webkit-mask-image: none;
+  mask-image: none;
+  filter: drop-shadow(0 calc(var(--u) * 10) calc(var(--u) * 16) rgba(0, 0, 0, 0.45));
+}
+
+/* On a wide window the picture carries on to the right edge as its own mirror image. It is clear, not blurred, not dimmed, and the picture does not fade into it, so there is no dark band where they meet. */
+html:not([data-theme="light"]) .authpage .scene-extend {
+  filter: none;
+}
+html:not([data-theme="light"]) .authpage .signin-fit {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* "Back to the start" sits along the bottom, just right of the letter, on a wide window, so it covers neither the letter nor the theme switch. */
+@media (min-width: 821px) and (min-height: 521px) {
+  html:not([data-theme="light"]) .authpage button.float-back {
+    top: auto;
+    right: auto;
+    bottom: 18px;
+    left: calc(max(100vh, 48.9vw) * 1671 / 869 * 0.49 + 16px);
+  }
+}
+
+/* On a phone the letter is also one size for every step. */
+@media (max-width: 820px), (max-height: 520px) and (orientation: landscape) {
+  html:not([data-theme="light"]) .signin-fit .paper.letter {
+    min-height: 26rem;
+  }
+}
+
+/* The dark sign-in letter is one fixed size for every step (sign in, create account, forgot, reset, confirm), so it never jumps.
+   The content runs from the top in the same compact sizes everywhere, and the links are pinned to the bottom, inside the border. */
+@media (min-width: 821px) and (min-height: 521px) {
+  html:not([data-theme="light"]) .signin-fit .paper.letter {
+    aspect-ratio: 720 / 800;
+  }
+  html:not([data-theme="light"]) .signin-fit .paper.letter .paper-body {
+    position: absolute;
+    inset: 0;
+    padding: 13.5% 14% 12%;
+  }
+}
+html:not([data-theme="light"]) .paper.letter .paper-note {
+  margin: 0.4cqw 0 1cqw;
+  font-size: 3cqw;
+  line-height: 1.25;
+}
+html:not([data-theme="light"]) .paper.letter .paper-title {
+  margin-bottom: 0;
+}
+html:not([data-theme="light"]) .paper.letter form {
+  gap: 0.6cqw;
+}
+html:not([data-theme="light"]) .paper.letter label {
+  font-size: 4.2cqw;
+}
+html:not([data-theme="light"]) .paper.letter input {
+  height: 6.4cqw;
+  margin-top: 0.4cqw;
+  font-size: 3.4cqw;
+}
+html:not([data-theme="light"]) .paper.letter small {
+  margin-top: 0.3cqw;
+  font-size: 2.7cqw;
+  text-align: center;
+}
+html:not([data-theme="light"]) .paper.letter .message {
+  padding: 0.7cqw 1.6cqw;
+  font-size: 3.1cqw;
+  line-height: 1.25;
+  text-align: center;
+}
+html:not([data-theme="light"]) .paper.letter .paper-btn {
+  width: 62%;
+  height: 9cqw;
+  margin-top: 1cqw;
+  font-size: 5cqw;
+}
+/* The links under the button: one font, size and colour in every step, at the same place at the bottom. */
+html:not([data-theme="light"]) .paper.letter .paper-switch {
+  margin: auto 0 0;
+  font-family: var(--display);
+  font-size: 4.2cqw;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink);
+}
+html:not([data-theme="light"]) .paper.letter .paper-switch button.link {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  font-style: normal;
+  color: var(--ink);
+  text-underline-offset: 0.5cqw;
+}
+html:not([data-theme="light"]) .paper.letter .paper-switch button.link:focus-visible {
+  outline: 2px solid #8a1226;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Start page: "Sign in | Try the playground" is the same row as in light, in cream on the night scene. */
+html:not([data-theme="light"]) .start-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.2cqw;
+  margin: 0;
+  white-space: nowrap;
+}
+html:not([data-theme="light"]) .start-links i {
+  flex: none;
+  width: 0.14rem;
+  height: 3.1cqw;
+  background: linear-gradient(180deg, transparent, #e8c36a, transparent);
+}
+html:not([data-theme="light"]) .start .start-links .link {
+  color: #fbf3e2;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: max(1.05rem, 1.9cqw);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+/* It takes the place the old "Already have an account?" line and the playground chip had under the two buttons. */
+@media (min-width: 821px) {
+  html:not([data-theme="light"]) .start-links {
+    position: absolute;
+    left: 9.75cqw;
+    top: min(41.6cqw, calc(100vh - 5cqw));
+    width: 30cqw;
+    margin: 0;
+  }
+}
+@media (max-width: 820px) {
+  html:not([data-theme="light"]) .start-links {
+    position: static;
+    width: min(100%, 340px);
+    margin: 0;
+    gap: 22px;
+  }
+  html:not([data-theme="light"]) .start-links i {
+    height: 22px;
+  }
+  html:not([data-theme="light"]) .start .start-links .link {
+    font-size: 1.1rem;
+  }
+}
+
+/* Start page buttons: the same two as in light (serif type, a chevron, one size), on one centre line with the tagline and the links. */
+@media (min-width: 821px) {
+  html:not([data-theme="light"]) .start .start-btn.red,
+  html:not([data-theme="light"]) .start .start-btn.blue {
+    left: 12.4cqw;
+    width: 25cqw;
+    height: 5.1cqw;
+  }
+  html:not([data-theme="light"]) .start .start-links {
+    left: 12.4cqw;
+    width: 25cqw;
+  }
+}
+html:not([data-theme="light"]) .start .start-btn {
+  gap: 0.65em;
+  font-family: 'Playfair Display', serif;
+  font-weight: 500;
+  font-size: max(1.05rem, 2cqw);
+}
+html:not([data-theme="light"]) .start .start-btn .start-chevron[hidden] {
+  display: block;
+  width: 0.5em;
+  height: 0.5em;
+  border: solid currentColor;
+  border-width: 0.1em 0.1em 0 0;
+  transform: rotate(45deg);
+}
+
+/* Home: the line under the headline is one line, as in light; the notice has the cards' corners and a gap above them. */
+html:not([data-theme="light"]) .home-sub {
+  font-size: calc(var(--uw) * 25);
+  font-weight: 600;
+  line-height: 1.3;
+}
+html:not([data-theme="light"]) .home .message {
+  margin-bottom: calc(var(--uw) * 20);
+  border-radius: calc(var(--uw) * 22);
+}
+
+/* The names in the pairs-to-avoid pickers are cream on dark in the open list, so they can be read. */
+html:not([data-theme="light"]) .ex-pickers select option {
+  color: #fbf3e2;
+  background-color: #0b1530;
+}
+
+/* Sidebar pages (Home, My groups, Start, Join, Playground): one title size, one subtitle size and one top spacing, the same as light. */
+html:not([data-theme="light"]) .scene-shell .page :is(.home-title, h1.mg-title, h1.sg-title, h1.pg-title) {
+  margin: 0;
+  font-size: clamp(2.35rem, calc(var(--u) * 79), 6rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+html:not([data-theme="light"]) .scene-shell .page :is(.home-sub, p.mg-note, p.pg-lead) {
+  margin: calc(var(--u) * 8) 0 calc(var(--u) * 30);
+  font-size: clamp(1.05rem, calc(var(--u) * 25), 1.8rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+html:not([data-theme="light"]) .scene-shell .page h1.sg-title {
+  margin-bottom: clamp(10px, 3.2vh, calc(var(--u) * 36));
+}
+html:not([data-theme="light"]) .scene-shell .page :is(.home, .sg, .pg-hub, .mg) {
+  padding-top: calc(var(--u) * 8);
+  margin-top: 0;
+}
+html:not([data-theme="light"]) .scene-shell .page:is(:has(> .home), :has(> .sg), :has(> .pg-hub), :has(> h1.mg-title)) {
+  padding-top: calc(var(--u) * 33);
+}
+html:not([data-theme="light"]) .scene-shell .page h1.mg-title {
+  margin-top: calc(var(--u) * 8);
+}
+/* The group page title is the same size as in light. */
+html:not([data-theme="light"]) .scene-shell .page .hd h1.gp-title {
+  font-size: clamp(2rem, calc(var(--u) * 64), 4.65rem);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Soft edges and shadows (dark), in the same spirit as light ----------
+   No hard gold rings: a hairline edge, a light inner highlight, and layered shadows that lift each box off the picture. */
+
+/* Cards and panels: one corner radius, one edge, one shadow. */
+html:not([data-theme="light"]) .scene-shell .page :is(
+  .hc, section.mg-card, .mg-card, .gp-card, .pg-card, .pg-panel, .pg-state, .ig-card, .ex-panel, .sg-form, .sg-ready, .card.wl-holly, .pairs-daycard
+) {
+  border: 1px solid rgba(236, 200, 130, 0.2);
+  border-radius: calc(var(--u) * 24);
+  box-shadow:
+    0 0.12rem 0.3rem rgba(0, 0, 0, 0.3),
+    0 1rem 2.2rem -0.5rem rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -0.1rem 0.5rem rgba(255, 255, 255, 0.025);
+}
+html:not([data-theme="light"]) .scene-shell .page :is(.gp-banner, .pairs-list li, .pairs-card, ul.pairs li) {
+  border: 1px solid rgba(236, 200, 130, 0.2);
+  border-radius: calc(var(--u) * 16);
+  box-shadow: 0 0.1rem 0.25rem rgba(0, 0, 0, 0.28), 0 0.6rem 1.4rem -0.4rem rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Pills, secondary buttons, pickers and fields: a soft edge, a little depth, no bright ring. */
+html:not([data-theme="light"]) .scene-shell .page :is(
+  button.mg-start, button.hd-pill, button.ex-addbtn, button.ex-discard, button.ig-btn, button.ig-pill-btn, button.rv-pill,
+  button.secondary, button.pg-ghost, button.td-add, .ex-pickers select
+) {
+  border-color: rgba(240, 206, 140, 0.36);
+  box-shadow: 0 0.15rem 0.6rem rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html:not([data-theme="light"]) .scene-shell .page :is(button.mg-start, button.hd-pill, button.ex-addbtn, button.ex-discard, button.ig-btn, button.ig-pill-btn, button.rv-pill, button.secondary, button.pg-ghost, button.td-add):hover:not(:disabled) {
+  border-color: rgba(240, 206, 140, 0.6);
+  box-shadow: 0 0.2rem 0.9rem rgba(0, 0, 0, 0.38), 0 0 1rem rgba(255, 205, 120, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html:not([data-theme="light"]) .scene-shell .page :is(input, select):not(:focus):not(.ex-pickers select) {
+  border-color: rgba(240, 206, 140, 0.3);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* The big red buttons: a soft gold edge and a red glow instead of a bright ring. */
+html:not([data-theme="light"]) .scene-shell .page :is(
+  button.sg-cta, .home .hc-go, .mg-card button.mg-open, button.gp-cta, button.rv-cta, button.gi-go, button.ex-save, button.pg-red:not(.pg-ghost), .td button.td-draw
+) {
+  border-color: rgba(255, 214, 150, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 0.5rem 1.2rem -0.2rem rgba(170, 16, 44, 0.55),
+    0 0.12rem 0.3rem rgba(0, 0, 0, 0.35);
+}
+
+/* Small danger buttons: a softer red edge. */
+html:not([data-theme="light"]) .scene-shell .page :is(button.gp-remove, button.ex-remove) {
+  border-color: rgba(224, 48, 76, 0.55);
+}
+html:not([data-theme="light"]) .scene-shell .page :is(.ex-list, .gp-members ul) {
+  border-color: rgba(232, 200, 150, 0.22);
+}
+
+/* Side panel: a hairline edge with a gentle glow; the open page has a soft gold rim, not a white ring. */
+html:not([data-theme="light"]) .sb-arch {
+  border: 1px solid rgba(220, 160, 97, 0.38);
+  box-shadow:
+    0 0 1.4rem rgba(255, 170, 90, 0.12),
+    inset 0 0 1.1rem rgba(255, 170, 90, 0.07),
+    0 1.6rem 3rem rgba(0, 0, 0, 0.5);
+}
+html:not([data-theme="light"]) .sb button.sb-item.on {
+  background-image: linear-gradient(180deg, #c41d3b 0%, #8d0f26 55%, #690a1c 100%), linear-gradient(160deg, rgba(255, 231, 163, 0.5), rgba(184, 134, 44, 0.3) 50%, rgba(255, 231, 163, 0.5));
+  box-shadow: 0 0.4rem 1.1rem rgba(170, 16, 44, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Header: a fine gold line that fades at the ends, not a bright bar. */
+html:not([data-theme="light"]) .hh-top::after {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(244, 213, 142, 0.55) 18%, rgba(255, 240, 200, 0.75) 50%, rgba(244, 213, 142, 0.55) 82%, transparent);
+  box-shadow: 0 0 0.8rem rgba(255, 214, 140, 0.22);
+}
+html:not([data-theme="light"]) .hh-top .theme-menu {
+  border-color: rgba(240, 206, 140, 0.4);
+  box-shadow: 0 0.15rem 0.6rem rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- My groups cards: same row layout as light (button on the right, chevron, divider after the picture) ---------- */
+html:not([data-theme="light"]) .scene-shell .page .mg-card .mg-body {
+  flex: 1;
+  padding-inline-start: calc(var(--uw) * 22);
+  border-inline-start: 0.06em solid rgba(236, 200, 130, 0.35);
+}
+html:not([data-theme="light"]) .scene-shell .page .mg-card button.mg-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  padding-inline: 0.9em;
+  white-space: nowrap;
+}
+html:not([data-theme="light"]) .mg-chevron[hidden] {
+  display: block;
+  width: 0.45em;
+  height: 0.45em;
+  border: solid currentColor;
+  border-width: 0.09em 0.09em 0 0;
+  transform: rotate(45deg);
+}
+@media (min-width: 1050px) and (min-height: 521px) {
+  html:not([data-theme="light"]) .scene-shell .page .mg-card .mg-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name action" "meta meta";
+    align-items: center;
+    gap: 0 calc(var(--uw) * 14);
+  }
+  html:not([data-theme="light"]) .scene-shell .page .mg-card .mg-name { grid-area: name; }
+  html:not([data-theme="light"]) .scene-shell .page .mg-card .mg-meta { grid-area: meta; }
+  html:not([data-theme="light"]) .scene-shell .page .mg-card .mg-open { grid-area: action; }
+}
+@media (max-width: 1049px), (max-height: 520px) {
+  html:not([data-theme="light"]) .scene-shell .page .mg-card button.mg-open { margin-top: 0.75em; }
+}
+html:not([data-theme="light"]) .scene-shell .page h2.mg-name {
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 9) calc(var(--uw) * 13);
+  margin: 0;
+  line-height: 1.15;
+  white-space: normal;
+}
+html:not([data-theme="light"]) .mg-name-text { flex: 0 0 100%; min-width: 0; overflow-wrap: anywhere; }
+html:not([data-theme="light"]) .scene-shell .page .mg-card p.mg-meta {
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 8) calc(var(--uw) * 12);
+  margin: calc(var(--u) * 13) 0 0;
+  white-space: normal;
+}
+html:not([data-theme="light"]) .scene-shell .page .mg-card button.mg-open {
+  font-size: clamp(0.9rem, calc(var(--u) * 26), 1.7rem);
+}
+html:not([data-theme="light"]) .scene-shell .page section.mg-card {
+  width: min(100%, calc(var(--uw) * 775));
+  min-height: calc(var(--u) * 187);
+  gap: calc(var(--uw) * 18);
+  margin-block: 0 calc(var(--u) * 17);
+  padding: calc(var(--u) * 9) calc(var(--uw) * 17);
+}
+html:not([data-theme="light"]) .scene-shell .page .mg-card .mg-bauble { width: calc(var(--uw) * 154); }
+html:not([data-theme="light"]) .scene-shell .page h1.mg-title { margin-bottom: calc(var(--u) * 12); font-size: clamp(2.35rem, calc(var(--u) * 90), 6rem); }
+html:not([data-theme="light"]) .scene-shell .page p.mg-note { margin: 0 0 calc(var(--u) * 24); font-size: calc(var(--u) * 29); font-weight: 600; }
+
+/* ---------- Phones and small windows ---------- */
+@media (max-width: 1049px), (max-height: 520px) {
+  /* Group page: one column, like light, so the draw and wishlist cards are not cut off. */
+  html:not([data-theme="light"]) .scene-shell .page .hd .gp-cards {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--u) * 15);
+  }
+  html:not([data-theme="light"]) .scene-shell .page .hd :is(.hd-main, .hd-side) { min-width: 0; width: 100%; }
+}
+@media (max-width: 820px), (max-height: 520px) and (orientation: landscape) {
+  /* Try a draw: the words on the left and the drum on the right, never on top of each other. */
+  html:not([data-theme="light"]) .scene-shell .page .pg-hub .pg-card-draw .pg-card-text {
+    inset: 50% auto auto 5%;
+    width: 54%;
+    transform: translateY(-50%);
+    text-align: left;
+  }
+  html:not([data-theme="light"]) .scene-shell .page .pg-hub .pg-card-draw img {
+    width: 39%;
+    max-width: 39%;
+    object-fit: contain;
+    object-position: right center;
+  }
+  html:not([data-theme="light"]) .scene-shell .page .pg-hub .pg-card-draw .pg-card-name {
+    font-size: clamp(1.5rem, 8vw, 2.2rem);
+  }
+}
+
+/* ---------- Start a group and Join a group: one padded card, one field rhythm, "Join instead" as a pill (same as light) ---------- */
+html:not([data-theme="light"]) .scene-shell .page .sg { padding-top: calc(var(--u) * 8); }
+html:not([data-theme="light"]) .scene-shell .page h1.sg-title { margin-bottom: clamp(10px, 3.2vh, calc(var(--u) * 36)); }
+html:not([data-theme="light"]) .scene-shell .page :is(.sg-form, .sg-ready) {
+  margin-left: 0;
+  padding: clamp(14px, 2.6vh, calc(var(--u) * 24)) calc(var(--u) * 24);
+  background: linear-gradient(180deg, rgba(14, 27, 58, 0.93), rgba(7, 15, 36, 0.95));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+html:not([data-theme="light"]) .scene-shell .page .sg-grid { gap: clamp(8px, 1.6vh, calc(var(--u) * 18)) calc(var(--u) * 32); }
+html:not([data-theme="light"]) .scene-shell .page .sg-wide { max-width: none; margin-top: clamp(8px, 1.6vh, calc(var(--u) * 18)); }
+html:not([data-theme="light"]) .scene-shell .page .sg-field > span:first-child { margin-bottom: clamp(4px, 0.9vh, calc(var(--u) * 12)); }
+html:not([data-theme="light"]) .scene-shell .page .sg-help { margin-top: clamp(4px, 0.8vh, calc(var(--u) * 8)); }
+html:not([data-theme="light"]) .scene-shell .page .sg-rule { margin: clamp(10px, 2.2vh, calc(var(--u) * 30)) 0 clamp(8px, 1.8vh, calc(var(--u) * 24)); }
+html:not([data-theme="light"]) .scene-shell .page .sg-form:has(.sg-rule) { padding-bottom: clamp(8px, 1.8vh, calc(var(--u) * 24)); }
+html:not([data-theme="light"]) .scene-shell .page .sg-actions { flex-direction: row; align-items: center; justify-content: flex-start; }
+html:not([data-theme="light"]) .scene-shell .page .sg button.sg-join {
+  box-sizing: border-box;
+  height: max(2.75rem, calc(var(--u) * 60));
+  min-width: calc(var(--u) * 270);
+  padding: 0 calc(var(--u) * 36);
+  border: 1px solid rgba(240, 206, 140, 0.45);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 0.15rem 0.6rem rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: #fbf3e2;
+  font: 600 clamp(1.05rem, calc(var(--u) * 30), 1.9rem) / 1 'Playfair Display', serif;
+  text-decoration: none;
+  text-shadow: none;
+}
+html:not([data-theme="light"]) .scene-shell .page .sg button.sg-join:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(240, 206, 140, 0.7);
+  color: #fff;
+}
+@media (max-height: 700px) {
+  html:not([data-theme="light"]) .scene-shell .page .sg-field input,
+  html:not([data-theme="light"]) .scene-shell .page .sg-field select { min-height: 0; height: clamp(34px, 5.6vh, 46px); }
+}
+
+/* ---------- Full-width scenes on the inner pages (dark), the same idea as light ----------
+   The picture fills the window behind the page; its left side is plain night sky, and a soft navy veil keeps the text easy to read. */
+html:not([data-theme="light"]) .scene-shell .art.art-full {
+  left: 0;
+  width: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html:not([data-theme="light"]) .scene-shell .art.art-full > img {
+  object-fit: cover;
+  object-position: right center;
+  filter: saturate(1.04) brightness(0.96);
+  animation: artIn 1.2s var(--ease) both;
+}
+html:not([data-theme="light"]) .scene-shell .art.art-full::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(5, 11, 28, 0.72) 0%, rgba(5, 11, 28, 0.4) 34%, rgba(5, 11, 28, 0) 64%),
+    linear-gradient(0deg, rgba(5, 11, 28, 0.35) 0%, rgba(5, 11, 28, 0) 22%);
+}
+
+/* Stars and tops of the pictures stay visible: the scene starts under the header and is held to the top. */
+html:not([data-theme="light"]) .scene-shell .art.art-full { top: var(--header-h); }
+html:not([data-theme="light"]) .scene-shell .art.art-full > img { object-position: right top; }
+
+/* ---------- Blue fog over every dark scene: a soft mist that thickens toward the page side and the ground, and drifts slowly ---------- */
+html:not([data-theme="light"]) .scene-shell .art::before {
+  content: '';
+  position: absolute;
+  inset: -10% -20%;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 38% at 18% 78%, rgba(58, 98, 196, 0.34), transparent 70%),
+    radial-gradient(ellipse 48% 30% at 52% 92%, rgba(46, 84, 178, 0.3), transparent 72%),
+    radial-gradient(ellipse 42% 26% at 30% 30%, rgba(70, 110, 205, 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 22% at 78% 100%, rgba(52, 92, 186, 0.26), transparent 72%);
+  filter: blur(14px);
+  animation: fogDrift 38s ease-in-out infinite alternate;
+}
+@keyframes fogDrift {
+  from { transform: translate3d(-3%, 0, 0); }
+  to { transform: translate3d(4%, -2%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-theme="light"]) .scene-shell .art::before { animation: none; }
+}
+
+/* The night background is painted on the page itself, tied to the window, so it can never stop short and leave a darker strip along the bottom. */
+html:not([data-theme="light"]) {
+  background: var(--navy-bg);
+  background-attachment: fixed;
+}
+html:not([data-theme="light"]) body,
+html:not([data-theme="light"]) .scene-shell {
+  background: transparent;
+}
+html:not([data-theme="light"]) .scene-shell { min-height: 100dvh; }
+
+/* No floating dots on the signed-in pages: the twinkling stars, the shooting star and the falling snow are switched off there. */
+html:not([data-theme="light"]) body:has(.scene-shell) .sky-bg :is(.star, .shooting),
+html:not([data-theme="light"]) .scene-shell .snowfall,
+html:not([data-theme="light"]) .scene-shell .art .sparkles {
+  display: none;
+}
+
+/* ---------- Side panel: the same shape as light. A rounded pill with a gold sprig on top; it never grows taller than the window and scrolls inside when the steps do not fit. ---------- */
+@media (min-width: 821px) and (min-height: 521px), (min-width: 821px) and (orientation: portrait) {
+  html:not([data-theme="light"]) .sb-arch {
+    width: calc(var(--u) * 270);
+    max-height: calc(100dvh - var(--header-h) - var(--u) * 83);
+    padding-block: calc(var(--u) * 111) calc(var(--u) * 77);
+    border: 1px solid rgba(220, 160, 97, 0.4);
+    border-radius: calc(var(--u) * 135);
+    background: linear-gradient(180deg, rgba(14, 27, 58, 0.93), rgba(7, 15, 36, 0.95));
+    box-shadow: 0 0.15rem 0.3rem rgba(0, 0, 0, 0.3), 0 1rem 2.4rem -0.4rem rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(220, 170, 110, 0.55) transparent;
+  }
+  html:not([data-theme="light"]) .sb-arch:has(.sb-sub) { padding-bottom: calc(var(--u) * 27); }
+  html:not([data-theme="light"]) .sb-flake,
+  html:not([data-theme="light"]) .sb-lights,
+  html:not([data-theme="light"]) .sb-spark { display: none; }
+  html:not([data-theme="light"]) .sb-sprig[hidden] {
+    position: absolute;
+    top: calc(var(--u) * 10);
+    left: 50%;
+    display: block;
+    width: calc(var(--u) * 148);
+    transform: translateX(-50%);
+    mask-image: radial-gradient(ellipse 68% 70%, #000 48%, transparent 98%);
+  }
+  html:not([data-theme="light"]) .sb .sb-sub { gap: calc(var(--u) * 7); }
+  html:not([data-theme="light"]) .sb .sb-sub button.sb-item.small { height: calc(var(--u) * 40); }
+  html:not([data-theme="light"]) .sb button.sb-item:not(.small) .sb-icon { height: calc(var(--u) * 73); }
+}
+
+/* Step icons: soft edges instead of a dark square behind the picture, and room so the round badge is not cut by the pill. */
+html:not([data-theme="light"]) .sb .sb-icon img[src$="/nav/gift.png"],
+html:not([data-theme="light"]) .sb .sb-icon img[src$="/nav/book.png"],
+html:not([data-theme="light"]) .sb .sb-icon img[src$="/nav/fox.png"] {
+  -webkit-mask-image: radial-gradient(ellipse 66% 66% at 50% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 66% 66% at 50% 50%, #000 62%, transparent 100%);
+}
+html:not([data-theme="light"]) .sb button.sb-item.small { padding-left: calc(var(--u) * 10); }
+
+/* ---------- A group that cannot be loaded: the same card shape as the group rows, a quiet message and a button sized like "Open group" ---------- */
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail {
+  width: min(100%, calc(var(--uw) * 775));
+  margin-block: 0 calc(var(--u) * 17);
+  padding: calc(var(--u) * 20) calc(var(--uw) * 24);
+  border: 1px solid rgba(236, 200, 130, 0.2);
+  border-radius: calc(var(--u) * 24);
+  background: linear-gradient(180deg, rgba(14, 27, 58, 0.93), rgba(7, 15, 36, 0.95));
+  box-shadow: 0 0.12rem 0.3rem rgba(0, 0, 0, 0.3), 0 1rem 2.2rem -0.5rem rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error {
+  margin: 0 0 calc(var(--u) * 16);
+  padding: calc(var(--u) * 12) calc(var(--uw) * 18);
+  border: 1px solid rgba(226, 96, 120, 0.4);
+  border-left-width: 0.25rem;
+  border-radius: calc(var(--u) * 14);
+  background: rgba(190, 40, 70, 0.14);
+  box-shadow: none;
+  color: #ffd9de;
+  font: 600 clamp(0.95rem, calc(var(--u) * 24), 1.5rem) / 1.35 'Playfair Display', serif;
+}
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .actions { margin: 0; }
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail button {
+  min-height: 0;
+  height: max(2.5rem, calc(var(--u) * 48));
+  padding: 0 calc(var(--u) * 34);
+  font: 600 clamp(0.9rem, calc(var(--u) * 26), 1.7rem) / 1 'Playfair Display', serif;
+}
+
+/* The Home page and the side panel hold still, like light: no sliding in, no lifting on hover. */
+html:not([data-theme="light"]) :is(.sb-arch, .sb-sub, .sb-item, .sb-icon, .sb-icon img),
+html:not([data-theme="light"]) .home .hc,
+html:not([data-theme="light"]) .home .hc .hc-art {
+  animation: none;
+}
+html:not([data-theme="light"]) .home button.hc:hover:not(:disabled),
+html:not([data-theme="light"]) .home .hc:hover .hc-art {
+  transform: none;
+}
+
+/* Home never scrolls: no bottom padding, as in light */
+html:not([data-theme="light"]) .scene-shell .page:has(> .home) {
+  padding-bottom: 0;
+}
+
+/* Try a draw card: "Start here" is a red pill with an arrow, the holly line is gone, and the words sit in a left column, the same as light. */
+html:not([data-theme="light"]) .scene-shell .page .pg-hub .pg-card-draw .pg-card-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--u) * 7);
+  text-align: left;
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-hub .pg-card-text .orn-flourish {
+  display: none;
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-hub .pg-card-draw .pg-card-kicker {
+  order: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  box-sizing: border-box;
+  height: max(2.75rem, calc(var(--u) * 60));
+  min-width: 0;
+  margin-top: calc(var(--u) * 12);
+  padding: 0 calc(var(--u) * 30);
+  border-radius: 999px;
+  border: 1px solid rgba(255, 190, 170, 0.45);
+  background: linear-gradient(180deg, #b8153f, #7d0b2b);
+  box-shadow: 0 8px 22px rgba(120, 8, 40, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #fff5e4;
+  font-family: 'Playfair Display', serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(1.05rem, calc(var(--u) * 30), 1.9rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-hub .pg-card-draw .pg-card-kicker::after {
+  content: ' ›';
+}
+
+/* Home wide card: the words take the same room as in light, so the line under the title stays on one line and the card is no taller. */
+html:not([data-theme="light"]) .home .hc.wide .hc-words {
+  max-width: 58%;
+}
+html:not([data-theme="light"]) .home .hc.wide .hc-art {
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: 51%;
+  margin: 0;
+}
+
+/* Playground toys (Build a wishlist, Gift idea roulette, Write a gift note): one card size and the same wheel, button and result sizes as light. */
+html:not([data-theme="light"]) .scene-shell .page .pg-toy-panel {
+  box-sizing: border-box;
+  height: calc(var(--u) * 565);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-wishes {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-wheelbox {
+  width: calc(var(--u) * 270);
+  height: calc(var(--u) * 285);
+  margin-top: calc(var(--u) * 4);
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-wheel {
+  left: calc(var(--u) * 15);
+  top: calc(var(--u) * 30);
+  width: calc(var(--u) * 240);
+  height: calc(var(--u) * 240);
+  border-width: calc(var(--u) * 5);
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-seg {
+  width: calc(var(--u) * 84);
+  height: calc(var(--u) * 84);
+  margin: calc(var(--u) * -42) 0 0 calc(var(--u) * -42);
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-seg.seg-0 { transform: rotate(45deg) translateY(calc(var(--u) * -66)) rotate(-45deg); }
+html:not([data-theme="light"]) .scene-shell .page .pg-seg.seg-1 { transform: rotate(135deg) translateY(calc(var(--u) * -66)) rotate(-135deg); }
+html:not([data-theme="light"]) .scene-shell .page .pg-seg.seg-2 { transform: rotate(225deg) translateY(calc(var(--u) * -66)) rotate(-225deg); }
+html:not([data-theme="light"]) .scene-shell .page .pg-seg.seg-3 { transform: rotate(315deg) translateY(calc(var(--u) * -66)) rotate(-315deg); }
+html:not([data-theme="light"]) .scene-shell .page .pg-axle {
+  width: calc(var(--u) * 30);
+  height: calc(var(--u) * 30);
+  margin: calc(var(--u) * -15) 0 0 calc(var(--u) * -15);
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-pointer {
+  font-size: calc(var(--u) * 34);
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-roulette-panel .pg-result {
+  width: min(100%, calc(var(--uw) * 420));
+  min-height: calc(var(--u) * 64);
+  margin: calc(var(--u) * 6) 0 calc(var(--u) * 10);
+  padding: calc(var(--u) * 4) calc(var(--uw) * 14);
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-roulette-panel .pg-result img {
+  width: calc(var(--u) * 52);
+  height: calc(var(--u) * 52);
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-roulette-panel .pg-result strong { font-size: calc(var(--u) * 26); }
+html:not([data-theme="light"]) .scene-shell .page .pg-roulette-panel .pg-result span { font-size: calc(var(--u) * 19); }
+html:not([data-theme="light"]) .scene-shell .page .pg-roulette-panel .pg-result em { font-size: calc(var(--u) * 28); }
+html:not([data-theme="light"]) .scene-shell .page :is(.pg-note-panel .pg-actions button, .pg-roulette-panel button.pg-red) {
+  box-sizing: border-box;
+  width: calc(var(--u) * 230);
+  min-width: 0;
+  height: max(2.75rem, calc(var(--u) * 60));
+  padding: 0;
+  font: 600 clamp(1.05rem, calc(var(--u) * 30), 1.9rem) / 1 'Playfair Display', serif;
+  border-radius: 999px;
+}
+
+/* The scene is never zoomed in to fill a tall window: it is shown whole, full width, held to the top, and its lower edge melts into the night background. */
+@media (max-aspect-ratio: 16/10) {
+  html:not([data-theme="light"]) .scene-shell .art.art-full > img {
+    object-fit: contain;
+    object-position: center top;
+    -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
+  }
+}
+
+/* Check the draw: "Back to the group" and "See my match" are one size, one type, one shape. */
+html:not([data-theme="light"]) .scene-shell .page .ig :is(button.ig-btn, button.ig-pill-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: max(2.75rem, calc(var(--u) * 60));
+  min-height: 0;
+  width: calc(var(--u) * 330);
+  min-width: 0;
+  padding: 0;
+  border-radius: 999px;
+  font: 600 clamp(1.05rem, calc(var(--u) * 30), 1.9rem) / 1 'Playfair Display', serif;
+  white-space: nowrap;
+}
+
+/* Start a group and Join a group: the fields use the same serif type as light and the other pages, not the system sans. */
+html:not([data-theme="light"]) .scene-shell .page .sg-field :is(input, select) {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  font-size: calc(var(--u) * 29);
+}
+
+/* Add a pair sits inside the Pairs to avoid card, so it is not a card of its own: no box, no shadow */
+html:not([data-theme="light"]) .scene-shell .page fieldset.ex-add {
+  background: none;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none !important;
+}
+
+/* Page titles: all italic serif at one weight, the same as Playground, Start a group and the rest. */
+html:not([data-theme="light"]) .scene-shell .page :is(h1.ex-title, h1.ig-title, h1.mg-title) {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* Edit exclusions: Save and Discard are one size, one type, one shape. */
+html:not([data-theme="light"]) .scene-shell .page .ex :is(button.ex-save, button.ex-discard) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: calc(var(--u) * 230);
+  height: max(2.75rem, calc(var(--u) * 60));
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  border-radius: 999px;
+  font: 600 clamp(1.05rem, calc(var(--u) * 30), 1.9rem) / 1 'Playfair Display', serif;
+  font-style: normal;
+}
+
+/* Page titles: My groups and Home use the same size and weight as every other sidebar page, the same as light. */
+html:not([data-theme="light"]) .scene-shell .page :is(h1.mg-title, h1.home-title) {
+  font-size: clamp(2.35rem, calc(var(--u) * 79), 6rem);
+  font-weight: 600;
+}
+
+/* Every page title: one colour and one shadow. */
+html:not([data-theme="light"]) .scene-shell .page :is(h1.home-title, h1.mg-title, h1.sg-title, h1.pg-title, h1.td-title, h1.ex-title, h1.ig-title, h1.rv-title, h1.gi-title, h1.gp-title) {
+  color: #fbf0de;
+  text-shadow: 0 3px 16px rgba(0, 0, 0, 0.6);
+}
+
+/* Try a draw: the picture behind stays sharp, so nothing on this page blurs what is behind it. */
+html:not([data-theme="light"]) .scene-shell .page :is(.td, .td *) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* A little more blue fog over every scene on the page side, so cards and words read clearly over the picture. */
+html:not([data-theme="light"]) .scene-shell .art.art-full::after {
+  background:
+    linear-gradient(90deg, rgba(5, 11, 28, 0.82) 0%, rgba(5, 11, 28, 0.58) 38%, rgba(5, 11, 28, 0.26) 64%, rgba(5, 11, 28, 0) 86%);
+}
+html:not([data-theme="light"]) .scene-shell .page :is(.pg-state, .pg-panel) {
+  background: linear-gradient(180deg, rgba(12, 22, 52, 0.86), rgba(6, 12, 30, 0.9));
+}
+
+/* Add a person stays in the top left of the list; people are added after it, the same as light */
+html:not([data-theme="light"]) .scene-shell .page .td-people ul > li:last-child {
+  order: -1;
+}
+
+/* Try a draw stage bar: the pill is the same height as the space inside the bar, with the same gap on all four sides, the same as light. */
+html:not([data-theme="light"]) .scene-shell .page .td .td-steps {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 0;
+  padding: max(4px, calc(var(--u) * 6));
+  gap: max(4px, calc(var(--u) * 6));
+  border-radius: 999px;
+}
+html:not([data-theme="light"]) .scene-shell .page .td .td-steps li,
+html:not([data-theme="light"]) .scene-shell .page .td .td-steps button.td-stepbtn,
+html:not([data-theme="light"]) .scene-shell .page .td .td-steps .td-lab {
+  border-radius: 999px;
+}
+html:not([data-theme="light"]) .scene-shell .page .td[data-draw-state] .td-steps li,
+html:not([data-theme="light"]) .scene-shell .page .td[data-draw-state] .td-steps li.now,
+html:not([data-theme="light"]) .scene-shell .page .td[data-draw-state] .td-steps li.done {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+
+/* Peek: centred in the same way as light, with the name between two fine gold lines. */
+html:not([data-theme="light"]) .td-peekcard {
+  width: min(calc(var(--uw) * 540), 92vw);
+  padding: clamp(0.9rem, calc(var(--u) * 18), 1.4rem) clamp(1.4rem, calc(var(--u) * 40), 2.4rem) clamp(1.4rem, calc(var(--u) * 34), 2.2rem);
+  border-radius: calc(var(--u) * 34);
+  text-align: center;
+}
+html:not([data-theme="light"]) .td-peekcard h2 {
+  font-size: clamp(2.2rem, calc(var(--u) * 62), 3.6rem);
+}
+html:not([data-theme="light"]) .td-peekcard .td-gem {
+  height: clamp(10rem, calc(var(--u) * 290), 18rem);
+  margin-block: calc(var(--u) * 4);
+}
+html:not([data-theme="light"]) .td-peekcard .td-gem img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
+  object-fit: contain;
+}
+html:not([data-theme="light"]) .td-peekcard .td-whose {
+  font-family: var(--display);
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(1.3rem, calc(var(--u) * 36), 2.2rem);
+}
+html:not([data-theme="light"]) .td-peekcard .td-who {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  margin-block: 0.1em;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 700;
+  font-size: clamp(2.6rem, calc(var(--u) * 88), 5rem);
+  line-height: 1.1;
+}
+html:not([data-theme="light"]) .td-peekcard .td-who::before,
+html:not([data-theme="light"]) .td-peekcard .td-who::after {
+  content: '';
+  flex: 1 1 0;
+  height: 0.06rem;
+  max-width: 5.5rem;
+  background: linear-gradient(90deg, transparent, #d9a64a);
+  box-shadow: 0 0 0.4rem #e2b86a80;
+}
+html:not([data-theme="light"]) .td-peekcard .td-who::after {
+  transform: scaleX(-1);
+}
+html:not([data-theme="light"]) .td-peekcard .td-note {
+  font-family: var(--display);
+  font-style: normal;
+  font-weight: 500;
+  font-size: clamp(1.05rem, calc(var(--u) * 27), 1.6rem);
+}
+html:not([data-theme="light"]) .td-peekcard button.td-close {
+  font-family: var(--display);
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(1.25rem, calc(var(--u) * 36), 2rem);
+  padding-inline: 2em;
+}
+
+/* Peek is centred in the window, the same as light, not pushed right by the sidebar's width. */
+html:not([data-theme="light"]) .td-scrim {
+  padding: 0;
+}
+
+/* Start a group and Join a group: larger field text, the helper line and the rupee sign in the same serif as light. */
+html:not([data-theme="light"]) .scene-shell .page .sg-field :is(input, select) {
+  font-size: calc(var(--u) * 29);
+}
+html:not([data-theme="light"]) .scene-shell .page .sg-money i {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: calc(var(--u) * 29);
+  line-height: 1;
+  color: #f6eedb;
+}
+html:not([data-theme="light"]) .scene-shell .page .sg-help {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: calc(var(--u) * 25);
+}
+html:not([data-theme="light"]) .scene-shell .page .sg-money i {
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Group page notice: the same size, padding and one-line text as light. */
+html:not([data-theme="light"]) .scene-shell .page .hd p.gp-banner {
+  min-height: 0;
+  margin: calc(var(--u) * 14) 0;
+  padding: calc(var(--u) * 11) calc(var(--uw) * 23);
+  gap: calc(var(--u) * 12);
+  font-size: clamp(1rem, calc(var(--u) * 26), 1.7rem);
+}
+
+/* Revealed match: wishlist rows and idea cards are cards like light, with larger readable text. */
+html:not([data-theme="light"]) .scene-shell .page .rv-wishes li {
+  background: linear-gradient(145deg, rgba(24, 40, 78, 0.92), rgba(14, 26, 56, 0.92));
+  border: 1px solid rgba(236, 200, 130, 0.2);
+  border-radius: calc(var(--u) * 26);
+  box-shadow: 0 0.1rem 0.25rem rgba(0, 0, 0, 0.28), 0 0.6rem 1.4rem -0.4rem rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html:not([data-theme="light"]) .scene-shell .page .rv-wishes li + li { margin-top: calc(var(--u) * 6); }
+html:not([data-theme="light"]) .scene-shell .page .rv-wish { color: #fbf0de; font-weight: 600; }
+html:not([data-theme="light"]) .scene-shell .page .rv-idea {
+  background: linear-gradient(145deg, rgba(24, 40, 78, 0.94), rgba(14, 26, 56, 0.94));
+  border: 1px solid rgba(236, 200, 130, 0.22);
+  border-radius: calc(var(--u) * 24);
+  box-shadow: 0 0.1rem 0.25rem rgba(0, 0, 0, 0.28), 0 0.6rem 1.4rem -0.4rem rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  padding: clamp(0.6rem, calc(var(--u) * 14), 1rem) clamp(0.8rem, calc(var(--u) * 18), 1.2rem);
+  opacity: 1;
+}
+html:not([data-theme="light"]) .scene-shell .page .rv-idea-title {
+  font-family: var(--display);
+  font-size: clamp(1.15rem, calc(var(--u) * 26), 1.55rem);
+  font-weight: 600; line-height: 1.2; color: #fbf0de;
+}
+html:not([data-theme="light"]) .scene-shell .page .rv-idea-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.05rem, calc(var(--u) * 22), 1.35rem);
+  font-weight: 700; color: #f0d9a8;
+}
+html:not([data-theme="light"]) .scene-shell .page .rv-idea-icon { font-size: clamp(1.9rem, calc(var(--u) * 42), 2.8rem); }
+html:not([data-theme="light"]) .scene-shell .page .rv-shop-note {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.1rem, calc(var(--u) * 23), 1.4rem);
+  font-weight: 600; opacity: 1; line-height: 1.35; color: #f3e6cc;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+html:not([data-theme="light"]) .scene-shell .page .rv-shop-note a { font-size: inherit; color: #f0d9a8; }
+html:not([data-theme="light"]) .scene-shell .page :is(.rv-ideas, .rv-shop-note) { max-width: calc(var(--uw) * 560); }
+
+/* Side panel sub-pages: the same connector lines as light, and the panel holds still (it does not scroll). */
+@media (min-width: 821px) and (min-height: 521px), (min-width: 821px) and (orientation: portrait) {
+  html:not([data-theme="light"]) .sb-sub {
+    padding: calc(var(--u) * 7) 0 calc(var(--u) * 17) calc(var(--u) * 30);
+  }
+  html:not([data-theme="light"]) .sb-sub::before {
+    inset: calc(var(--u) * -9) auto calc(var(--u) * 38) calc(var(--u) * 10);
+    left: calc(var(--u) * 10);
+    top: calc(var(--u) * -9);
+    bottom: calc(var(--u) * 38);
+    border-left: 1px solid rgba(224, 168, 58, 0.45);
+  }
+  html:not([data-theme="light"]) .sb-sub::after {
+    content: '';
+    position: absolute;
+    inset: auto calc(var(--u) * 13) 0;
+    border-bottom: 0.08em solid rgba(224, 168, 58, 0.3);
+  }
+  html:not([data-theme="light"]) .sb button.sb-item.small::before {
+    left: calc(var(--u) * -20);
+    width: calc(var(--u) * 20);
+    border-top: 1px solid rgba(224, 168, 58, 0.45);
+  }
+}
+
+/* Darker boxes so the words read clearly over the scenes. */
+html:not([data-theme="light"]) .scene-shell .page :is(.pg-state, .pg-panel) {
+  background: linear-gradient(180deg, rgba(8, 15, 36, 0.97), rgba(4, 9, 22, 0.98));
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html:not([data-theme="light"]) .scene-shell .page :is(.rv-idea, .rv-wishes li) {
+  background: linear-gradient(145deg, rgba(10, 18, 42, 0.98), rgba(5, 10, 26, 0.98));
+}
+html:not([data-theme="light"]) .scene-shell .page .rv-shop-note,
+html:not([data-theme="light"]) .scene-shell .page .rv-ideas-title { text-shadow: 0 1px 8px #000, 0 0 14px rgba(0, 0, 0, 0.9); }
+
+/* Side panel: it holds still (no animation) and shows a slim scrollbar when the window is short, in both themes. */
+html:not([data-theme="light"]) .sb-arch,
+[data-theme="light"] .sb-arch {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+}
+html:not([data-theme="light"]) .sb-arch { scrollbar-color: rgba(220, 170, 110, 0.55) transparent; }
+[data-theme="light"] .sb-arch { scrollbar-color: rgba(152, 116, 60, 0.45) transparent; }
+
+/* ---------- Moving details on every full-width scene, in both themes: slow snow, and in the night scenes twinkling stars and a shooting star;
+   the train's smoke in the dark scene and a second hand on the clock in the light one. ---------- */
+.scene-shell .art.art-full { container-type: size; }
+.art-full .scene-fx {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+}
+.art-full .fx-flake {
+  position: absolute; top: -3%; border-radius: 50%;
+  background: #fff; box-shadow: 0 0 5px rgba(255, 255, 255, 0.9);
+  animation: fxFall linear infinite;
+}
+[data-theme="light"] .art-full .fx-flake { box-shadow: 0 0 4px rgba(120, 150, 195, 0.85); }
+@keyframes fxFall {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--drift, 20px), 108cqh, 0); }
+}
+.art-full .fx-twinkle {
+  position: absolute; border-radius: 50%; background: #fff6dc;
+  box-shadow: 0 0 6px 1px rgba(255, 240, 200, 0.8);
+  animation: fxTwinkle ease-in-out infinite;
+}
+@keyframes fxTwinkle { 0%, 100% { opacity: 0.15; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.15); } }
+.art-full .fx-shoot {
+  position: absolute; left: 62%; top: 9%; width: 9rem; height: 2px; opacity: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 244, 214, 0.95));
+  border-radius: 2px; transform: rotate(28deg); transform-origin: right center;
+  animation: fxShoot 13s ease-in infinite 3s;
+}
+@keyframes fxShoot {
+  0% { opacity: 0; transform: translate(0, 0) rotate(28deg); }
+  1.5% { opacity: 1; }
+  7% { opacity: 0; transform: translate(-22rem, 11rem) rotate(28deg); }
+  100% { opacity: 0; transform: translate(-22rem, 11rem) rotate(28deg); }
+}
+.art-full .fx-frame {
+  position: absolute; right: 0; top: 50%;
+  height: max(100cqh, calc(100cqw / var(--ar, 1.78)));
+  aspect-ratio: var(--ar, 1.78);
+  transform: translateY(-50%); pointer-events: none;
+}
+.art-full .fx-puff {
+  position: absolute; width: 6.5%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 244, 232, 0.85) 0%, rgba(255, 226, 205, 0.5) 42%, transparent 70%);
+  filter: blur(0.4rem); opacity: 0;
+  transform: translate(-50%, -50%) scale(0.35);
+  animation: fxPuff 6.5s ease-out infinite;
+}
+@keyframes fxPuff {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+  14% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(calc(-50% - 60%), calc(-50% - 160%)) scale(2.2); }
+}
+.art-full .fx-clock {
+  position: absolute; width: 2px; margin-left: -1px;
+  background: linear-gradient(180deg, #b8862f, #6e4a14); border-radius: 1px;
+  transform-origin: 50% 100%; transform: translateY(-100%);
+  animation: fxTick 60s linear infinite;
+}
+@keyframes fxTick {
+  from { transform: translateY(-100%) rotate(0deg); transform-origin: 50% 100%; }
+  to { transform: translateY(-100%) rotate(360deg); transform-origin: 50% 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-full :is(.fx-flake, .fx-twinkle, .fx-shoot, .fx-puff, .fx-clock) { animation: none; }
+  .art-full :is(.fx-flake, .fx-shoot, .fx-puff) { display: none; }
+}
+
+/* Blue fog also rises from the bottom of every scene, so the market, the village and the trees under the cards sit softly behind them. */
+html:not([data-theme="light"]) .scene-shell .art.art-full::after {
+  background:
+    linear-gradient(0deg, rgba(8, 17, 42, 0.8) 0%, rgba(10, 21, 50, 0.52) 26%, rgba(10, 21, 50, 0.2) 52%, rgba(10, 21, 50, 0) 72%),
+    linear-gradient(90deg, rgba(5, 11, 28, 0.82) 0%, rgba(5, 11, 28, 0.58) 38%, rgba(5, 11, 28, 0.26) 64%, rgba(5, 11, 28, 0) 86%);
+}
+
+/* The snowmen rock gently in the dark scene too, the same as light. */
+html:not([data-theme="light"]) .glints .sway {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill;
+  pointer-events: none; will-change: transform;
+  animation: partRock 4s ease-in-out infinite alternate;
+}
+@keyframes partRock {
+  from { transform: rotate(calc(var(--deg, 1deg) * -1)); }
+  to { transform: rotate(var(--deg, 1deg)); }
+}
+html:not([data-theme="light"]) .art-full .art-fullframe {
+  position: absolute; right: 0; top: 50%;
+  height: max(100cqh, calc(100cqw / var(--ar, 1.78)));
+  aspect-ratio: var(--ar, 1.78);
+  transform: translateY(-50%); pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-theme="light"]) .glints .sway { animation: none; display: none; }
+}
+
+/* The train page keeps its fog as it was: the bottom fog is only on the other scenes. */
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-train.webp"])::after {
+  background: linear-gradient(90deg, rgba(5, 11, 28, 0.82) 0%, rgba(5, 11, 28, 0.58) 38%, rgba(5, 11, 28, 0.26) 64%, rgba(5, 11, 28, 0) 86%);
+}
+/* A fuller plume of smoke over the dark train's chimney. */
+.art-full .fx-puff { width: 8%; filter: blur(0.5rem); }
+@keyframes fxPuff {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+  14% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(calc(-50% - 70%), calc(-50% - 170%)) scale(2.4); }
+}
+
+/* My groups: the group cards and the buttons under them are as dark as the Playground cards, so the words read clearly over the scene. */
+html:not([data-theme="light"]) .scene-shell .page :is(section.mg-card, .mg-card, section.mg-fail) {
+  background: linear-gradient(180deg, rgba(8, 15, 36, 0.97), rgba(4, 9, 22, 0.98));
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html:not([data-theme="light"]) .scene-shell .page :is(button.mg-start, button.secondary) {
+  background: linear-gradient(180deg, rgba(8, 15, 36, 0.96), rgba(4, 9, 22, 0.97));
+}
+
+/* My groups: lighter fog, only the snowmen move, and the baubles are bigger, brighter and glow softly. */
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-snowmen.webp"])::after {
+  background: linear-gradient(90deg, rgba(5, 11, 28, 0.55) 0%, rgba(5, 11, 28, 0.32) 38%, rgba(5, 11, 28, 0.1) 64%, rgba(5, 11, 28, 0) 84%);
+}
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-snowmen.webp"]) .scene-fx { display: none; }
+html:not([data-theme="light"]) .scene-shell .page .mg-card .mg-bauble {
+  width: calc(var(--uw) * 156);
+  filter: saturate(1.3) brightness(1.18) contrast(1.05) drop-shadow(0 0 0.7rem rgba(255, 205, 120, 0.55)) drop-shadow(0 0.35rem 0.6rem rgba(0, 0, 0, 0.55));
+}
+
+/* One shade for every card and panel: the same deep navy, so Home, My groups, the group page and the forms match. */
+html:not([data-theme="light"]) .scene-shell .page :is(.home .hc, .home button.hc, section.gp-card, .gp-card, .ig-card, .ex-panel, .sg-form, .sg-ready, .card.wl-holly, .pairs-daycard, .pg-panel, .pg-state, section.mg-card, .mg-card, section.mg-fail, .hd-side > section.card) {
+  background: linear-gradient(180deg, rgba(8, 15, 36, 0.97), rgba(4, 9, 22, 0.98));
+  border: 1px solid rgba(236, 200, 130, 0.2);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html:not([data-theme="light"]) .scene-shell .page .hd p.gp-banner {
+  background: linear-gradient(180deg, rgba(8, 15, 36, 0.97), rgba(4, 9, 22, 0.98));
+}
+
+/* The Playground card shade for every card and panel: navy at the top fading to a deeper navy below. */
+html:not([data-theme="light"]) .scene-shell .page :is(.home .hc, .home button.hc, section.gp-card, .gp-card, .ig-card, .ex-panel, .sg-form, .sg-ready, .card.wl-holly, .pairs-daycard, .pg-panel, .pg-state, section.mg-card, .mg-card, section.mg-fail, .hd-side > section.card, .rv-idea, .rv-wishes li, .pg-card-draw),
+html:not([data-theme="light"]) .scene-shell .page .hd p.gp-banner {
+  background: linear-gradient(180deg, rgba(20, 34, 68, 0.9), rgba(6, 12, 30, 0.94));
+}
+
+/* The Playground state cards (Open, Drawn, Locked) stay the darker shade. */
+html:not([data-theme="light"]) .scene-shell .page .pg-state {
+  background: linear-gradient(180deg, rgba(8, 15, 36, 0.97), rgba(4, 9, 22, 0.98));
+}
+
+/* Start a group: the whole market picture, anchored to the bottom so nothing is cut off underneath. */
+html:not([data-theme="light"]) .scene-shell .art.art-full > img[src$="/bg-market.webp"] {
+  object-position: right bottom;
+}
+
+/* Light Playground: a few flakes on the right side only. */
+.art-full .scene-fx.snow-right { left: 58%; right: 0; }
+
+/* Playground workshop: the picture is anchored to the bottom (nothing of the rocking horse is cut off), and the rocking layer sits on the same spot. */
+html:not([data-theme="light"]) .scene-shell .art.art-full > img[src$="/bg-workshop.webp"] {
+  object-position: right bottom;
+}
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img:is([src$="/bg-workshop.webp"], [src$="/bg-market.webp"])) .art-fullframe {
+  top: auto;
+  bottom: 0;
+  transform: none;
+}
+
+/* A group that cannot be loaded: a calm crimson notice with a small "!" badge, and a quiet gold-edged retry button instead of the loud red one. */
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--uw) * 14);
+  border: 1px solid rgba(226, 110, 130, 0.35);
+  border-left-width: 1px;
+  border-radius: calc(var(--u) * 18);
+  background: rgba(190, 40, 70, 0.12);
+  color: #ffe3de;
+}
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error::before {
+  content: '!';
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 34);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #d23a5c, #9c1f3d);
+  color: #fff;
+  font: 700 calc(var(--u) * 22) / 1 'Playfair Display', serif;
+  box-shadow: 0 0 0 1px rgba(255, 220, 200, 0.25), 0 0.2rem 0.5rem rgba(0, 0, 0, 0.4);
+}
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail button {
+  background: linear-gradient(180deg, rgba(20, 34, 68, 0.9), rgba(6, 12, 30, 0.94));
+  border: 1px solid rgba(236, 200, 130, 0.4);
+  color: #fbf0de;
+  box-shadow: none;
+}
+
+/* "I have an invite" is the same pill as "Start a group", not an underlined link. */
+html:not([data-theme="light"]) .scene-shell .page .mg-actions button.mg-invite {
+  box-sizing: border-box;
+  height: calc(var(--u) * 54);
+  min-height: 0;
+  padding: 0 calc(var(--u) * 30);
+  font-size: calc(var(--u) * 26);
+  font-weight: 500;
+  text-decoration: none;
+  color: #fbf3e2;
+  background: linear-gradient(180deg, rgba(8, 15, 36, 0.96), rgba(4, 9, 22, 0.97));
+  border: 1px solid rgba(240, 206, 140, 0.36);
+  border-radius: 999px;
+  box-shadow: 0 0.12rem 0.3rem rgba(0, 0, 0, 0.32), 0 0.6rem 1.4rem -0.4rem rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html:not([data-theme="light"]) .scene-shell .page .mg-actions button.mg-invite:hover:not(:disabled) {
+  text-decoration: none;
+  border-color: rgba(240, 206, 140, 0.6);
+}
+
+/* The load error is a shade of blue, like the rest of the dark theme: no purple or crimson. */
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error {
+  border-color: rgba(120, 165, 235, 0.35);
+  background: rgba(70, 120, 210, 0.14);
+  color: #e6efff;
+}
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error::before {
+  background: linear-gradient(180deg, #5b8be0, #2f5aa8);
+  box-shadow: 0 0 0 1px rgba(200, 220, 255, 0.3), 0 0.2rem 0.5rem rgba(0, 0, 0, 0.4);
+}
+
+/* My groups: blue fog also rises from the bottom, like the other pages (the left veil stays light so the picture shows). */
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-snowmen.webp"])::after {
+  background:
+    linear-gradient(0deg, rgba(8, 17, 42, 0.8) 0%, rgba(10, 21, 50, 0.52) 26%, rgba(10, 21, 50, 0.2) 52%, rgba(10, 21, 50, 0) 72%),
+    linear-gradient(90deg, rgba(5, 11, 28, 0.55) 0%, rgba(5, 11, 28, 0.32) 38%, rgba(5, 11, 28, 0.1) 64%, rgba(5, 11, 28, 0) 84%);
+}
+
+/* The load error uses the same blue as the form fields. */
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error {
+  background: linear-gradient(180deg, rgba(40, 58, 98, 0.62), rgba(15, 28, 60, 0.66));
+  border: 1px solid rgba(240, 206, 140, 0.3);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  color: #fbf0de;
+}
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error::before {
+  background: linear-gradient(180deg, #4f7fd4, #2c5499);
+}
+
+/* "Before you peek": the dialog sits in the middle of the window, in both themes, like the Peek card on Try a draw. */
+.rv-scrim {
+  padding: 0;
+  justify-items: center;
+  align-items: center;
+}
+html:not([data-theme="light"]) .rv-sheet {
+  background: linear-gradient(180deg, rgba(20, 34, 68, 0.97), rgba(6, 12, 30, 0.98));
+  border: 1px solid rgba(236, 200, 130, 0.35);
+  box-shadow: 0 0.12rem 0.3rem rgba(0, 0, 0, 0.3), 0 1.4rem 3rem -0.6rem rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Reveal (wrapped gift): the whole gift picture, anchored to the bottom so the gift and the floor are never cut off underneath. */
+html:not([data-theme="light"]) .scene-shell .art.art-full > img[src$="/bg-gift.webp"] {
+  object-position: right bottom;
+}
+
+/* The snow globe pictures (Check the draw, your revealed match): the whole picture, not zoomed and not cropped, sitting to the right so the globe is never under the cards;
+   its left edge fades softly into the night colour. */
+html:not([data-theme="light"]) .scene-shell .art.art-full > img:is([src$="/bg-globe.webp"], [src$="/bg-book.webp"]) {
+  object-fit: contain;
+  object-position: right bottom;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 16%);
+}
+
+/* Moving lights on the gift and snow globe pictures: the light layer sits exactly on the picture. */
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-gift.webp"]) .art-fullframe {
+  top: auto;
+  bottom: 0;
+  transform: none;
+}
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img:is([src$="/bg-globe.webp"], [src$="/bg-book.webp"])) .art-fullframe {
+  top: auto;
+  bottom: 0;
+  right: 0;
+  height: min(100cqh, calc(100cqw / var(--ar, 1.78)));
+  transform: none;
+}
+
+/* Playground wishlist, gift idea roulette and gift note: much less fog at the bottom, so more of the picture shows. */
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img:is([src$="/bg-wrap.webp"], [src$="/bg-sleigh.webp"], [src$="/bg-desk.webp"]))::after {
+  background:
+    linear-gradient(0deg, rgba(8, 17, 42, 0.42) 0%, rgba(10, 21, 50, 0.2) 24%, rgba(10, 21, 50, 0) 48%),
+    linear-gradient(90deg, rgba(5, 11, 28, 0.82) 0%, rgba(5, 11, 28, 0.58) 38%, rgba(5, 11, 28, 0.26) 64%, rgba(5, 11, 28, 0) 86%);
+}
+
+/* Try a draw, Home and Join a group: much less fog at the bottom (the side fog stays as it was). */
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img:is([src$="/bg-draw.webp"], [src$="/bg-home.webp"]))::after {
+  background:
+    linear-gradient(0deg, rgba(8, 17, 42, 0.42) 0%, rgba(10, 21, 50, 0.2) 24%, rgba(10, 21, 50, 0) 48%),
+    linear-gradient(90deg, rgba(5, 11, 28, 0.82) 0%, rgba(5, 11, 28, 0.58) 38%, rgba(5, 11, 28, 0.26) 64%, rgba(5, 11, 28, 0) 86%);
+}
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-train.webp"])::after {
+  background:
+    linear-gradient(0deg, rgba(8, 17, 42, 0.3) 0%, rgba(10, 21, 50, 0.12) 24%, rgba(10, 21, 50, 0) 48%),
+    linear-gradient(90deg, rgba(5, 11, 28, 0.82) 0%, rgba(5, 11, 28, 0.58) 38%, rgba(5, 11, 28, 0.26) 64%, rgba(5, 11, 28, 0) 86%);
+}
+
+/* Small chimney puffs (roulette and light village): start right at the chimney mouth and only rise a short way, so they stay joined to it. */
+@keyframes fxPuffS {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.5); }
+  18% { opacity: 0.75; }
+  100% { opacity: 0; transform: translate(calc(-50% - 25%), calc(-50% - 120%)) scale(1.5); }
+}
+
+/* Gift idea roulette: the picture is anchored to the top, so the clock, smoke and lights layer is too. */
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img:is([src$="/bg-sleigh.webp"], [src$="/bg-square.webp"])) :is(.fx-frame, .art-fullframe) {
+  top: 0;
+  transform: none;
+}
+
+/* Start page: soften the boxy patch and hard edge of the village picture beside the buttons (only that band; the water below stays). */
+html:not([data-theme="light"]) .start-scene {
+  -webkit-mask-image:
+    linear-gradient(90deg, #000 0%, #000 34%, transparent 37%, transparent 40.5%, #000 46%),
+    linear-gradient(180deg, #000 0%, #000 50%, transparent 54%, transparent 66%, #000 74%);
+  mask-image:
+    linear-gradient(90deg, #000 0%, #000 34%, transparent 37%, transparent 40.5%, #000 46%),
+    linear-gradient(180deg, #000 0%, #000 50%, transparent 54%, transparent 66%, #000 74%);
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}

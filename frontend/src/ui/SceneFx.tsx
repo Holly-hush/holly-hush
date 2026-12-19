@@ -15,6 +15,7 @@ const TWINKLES = Array.from({ length: 16 }, (_, i) => ({
 /** Where a picture has a clock face, as a percentage of the picture: centre, and the second hand's length. */
 const CLOCKS: Record<string, { ar: number; x: number; y: number; len: number }> = {
   '/art/light/bg-states.jpg': { ar: 1310 / 768, x: 85.27, y: 42.84, len: 4.6 },
+  '/art/dark/bg-village.webp': { ar: 1672 / 941, x: 82.7, y: 23.9, len: 4.2 },
 }
 
 /** Where a train picture's chimney is, as a percentage of the picture. */

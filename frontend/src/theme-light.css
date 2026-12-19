@@ -3489,3 +3489,26 @@
   border-radius: 0;
   box-shadow: none !important;
 }
+
+/* Page titles: all italic serif at one weight, the same as Playground, Start a group and the rest. */
+[data-theme="light"] .scene-shell .page :is(h1.ex-title, h1.ig-title, h1.mg-title) {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* Edit exclusions: Save and Discard are one size, one type, one shape. */
+[data-theme="light"] .scene-shell .page .ex :is(button.ex-save, button.ex-discard) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: calc(var(--u) * 230);
+  height: max(2.75rem, calc(var(--u) * 60));
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  border-radius: 999px;
+  font: 600 clamp(1.05rem, calc(var(--u) * 30), 1.9rem) / 1 'Playfair Display', serif;
+  font-style: normal;
+}

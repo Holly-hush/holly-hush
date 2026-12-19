@@ -73,7 +73,7 @@ function artFor(route: Route, groupMade: boolean, revealScene: RevealScene, play
     case 'dashboard':
       return darkBg('square', theme, lightBg('letter', theme, { src: artPath('snowmenPair', theme), ratio: 0.67 }))
     case 'exclusions':
-      return darkBg('bridge', theme, lightBg('snowmen', theme, { src: artPath('snowmenLights', theme), ratio: 0.665 }))
+      return darkBg('bridge', theme, lightBg('pairs', theme, { src: artPath('snowmenLights', theme), ratio: 0.665 }))
     case 'integrity':
       return darkBg('library', theme, lightBg('desk', theme, { src: artPath('balconyQuiet', theme), ratio: 0.774 }))
     case 'pairs':

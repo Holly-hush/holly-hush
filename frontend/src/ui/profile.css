@@ -120,7 +120,7 @@
   max-height: calc(100vh - var(--header-h, 68px) - 24px);
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 22px 20px 20px;
+  padding: 16px 18px 14px;
   color: #fbf1dc;
   font-family: var(--body, 'Cormorant Garamond', Georgia, serif);
   font-size: 17px;
@@ -168,11 +168,11 @@
   inset: 0;
   border-radius: 22px;
   pointer-events: none;
-  opacity: 0.6;
+  opacity: 0.2;
   background-image: radial-gradient(circle, #fff 0 1px, transparent 1.6px), radial-gradient(circle, #fff 0 0.7px, transparent 1.2px);
-  background-size: 53px 61px, 31px 37px;
+  background-size: 97px 113px, 61px 71px;
   background-position: 0 0, 14px 20px;
-  animation: profileSnow 14s linear infinite;
+  animation: profileSnow 26s linear infinite;
   -webkit-mask-image: linear-gradient(#000, transparent 75%);
   mask-image: linear-gradient(#000, transparent 75%);
 }
@@ -212,8 +212,8 @@
 .profile-head {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 14px;
+  margin-bottom: 8px;
 }
 .profile-head > div {
   flex: 1;
@@ -263,7 +263,7 @@
 ul.profile-roles {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin: 0 0 8px;
+  margin: 0 0 2px;
   padding: 0;
   list-style: none;
   overflow: hidden;
@@ -277,7 +277,7 @@ ul.profile-roles {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 12px 6px;
+  padding: 9px 6px;
   font-size: 17px;
   font-weight: 600;
   line-height: 1.15;
@@ -304,9 +304,9 @@ ul.profile-roles {
 
 /* ---- "Pick my character", with Santa leaning over its edge ---- */
 .profile-peek {
-  height: 38px;
-  margin: 6px 6px -10px auto;
-  width: 96px;
+  height: 30px;
+  margin: 0 6px -9px auto;
+  width: 82px;
   pointer-events: none;
   z-index: 2;
 }
@@ -329,7 +329,7 @@ ul.profile-roles {
   width: 100%;
   min-height: 0;
   margin: 0;
-  padding: 12px 16px 13px;
+  padding: 9px 14px 10px;
   text-align: left;
   color: inherit;
   background: linear-gradient(135deg, rgba(255, 226, 150, 0.18), rgba(255, 226, 150, 0.04));
@@ -370,7 +370,7 @@ ul.profile-roles {
 
 /* ---- The picture tiles ---- */
 .profile-picker {
-  margin-top: 14px;
+  margin-top: 10px;
 }
 .profile-grid {
   display: grid;
@@ -412,7 +412,7 @@ ul.profile-roles {
   align-items: center;
   gap: 8px;
   min-height: 0;
-  margin: 14px 0 0;
+  margin: 10px 0 0;
   padding: 0;
   font-family: var(--body, 'Cormorant Garamond', Georgia, serif);
   font-size: 19px;
@@ -439,7 +439,7 @@ ul.profile-roles {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 14px 0 8px;
+  margin: 10px 0 6px;
   font-family: var(--body, 'Cormorant Garamond', Georgia, serif);
   font-size: 20px;
   font-style: italic;
@@ -495,7 +495,7 @@ ul.profile-roles {
     0 0 20px rgba(255, 214, 128, 0.9);
 }
 .profile-note {
-  margin: 12px 0 8px;
+  margin: 8px 0 6px;
   font-size: 15px;
   font-style: italic;
   font-weight: 600;
@@ -506,7 +506,7 @@ ul.profile-roles {
 .profile-pop button.profile-out {
   width: 100%;
   min-height: 42px;
-  margin: 10px 0 18px;
+  margin: 8px 0 12px;
   color: #ffb3bd;
   background: transparent;
   border: 0;

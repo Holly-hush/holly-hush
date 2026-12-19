@@ -18,7 +18,7 @@ export function Home({ notice, hasGroup }: { notice?: string | null; hasGroup: b
         {hasGroup && (
           <div className="hc wide" style={{ animationDelay: '0.1s' }}>
             <div className="hc-words">
-              <span className="hc-title">{theme === 'light' ? 'Open my group' : 'My Secret Santa'}</span>
+              <span className="hc-title">My Secret Santa</span>
               <span className="hc-text">Check the draw or update your wishlist.</span>
               <button type="button" className="hc-go" onClick={() => navigate('/group')}>
                 Open my group

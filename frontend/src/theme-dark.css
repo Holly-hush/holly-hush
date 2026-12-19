@@ -1183,3 +1183,13 @@ html:not([data-theme="light"]) .scene-shell .page :is(section.mg-card, .mg-card,
 html:not([data-theme="light"]) .scene-shell .page :is(button.mg-start, button.secondary) {
   background: linear-gradient(180deg, rgba(8, 15, 36, 0.96), rgba(4, 9, 22, 0.97));
 }
+
+/* My groups: lighter fog, only the snowmen move, and the baubles are bigger, brighter and glow softly. */
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-snowmen.webp"])::after {
+  background: linear-gradient(90deg, rgba(5, 11, 28, 0.55) 0%, rgba(5, 11, 28, 0.32) 38%, rgba(5, 11, 28, 0.1) 64%, rgba(5, 11, 28, 0) 84%);
+}
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-snowmen.webp"]) .scene-fx { display: none; }
+html:not([data-theme="light"]) .scene-shell .page .mg-card .mg-bauble {
+  width: calc(var(--uw) * 156);
+  filter: saturate(1.3) brightness(1.18) contrast(1.05) drop-shadow(0 0 0.7rem rgba(255, 205, 120, 0.55)) drop-shadow(0 0.35rem 0.6rem rgba(0, 0, 0, 0.55));
+}

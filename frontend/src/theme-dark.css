@@ -976,3 +976,12 @@ html:not([data-theme="light"]) .scene-shell .page .sg-money i {
   z-index: 1;
   pointer-events: none;
 }
+
+/* Group page notice: the same size, padding and one-line text as light. */
+html:not([data-theme="light"]) .scene-shell .page .hd p.gp-banner {
+  min-height: 0;
+  margin: calc(var(--u) * 14) 0;
+  padding: calc(var(--u) * 11) calc(var(--uw) * 23);
+  gap: calc(var(--u) * 12);
+  font-size: clamp(1rem, calc(var(--u) * 26), 1.7rem);
+}

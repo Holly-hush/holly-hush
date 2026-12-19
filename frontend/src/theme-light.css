@@ -3503,13 +3503,6 @@
   gap: calc(var(--u) * 20);
   font-size: calc(var(--u) * 31);
 }
-[data-theme="light"] .scene-shell .page .hd p.gp-banner {
-  min-height: calc(var(--u) * 70);
-  margin: calc(var(--u) * 22) 0 calc(var(--u) * 28);
-  padding: calc(var(--u) * 8) calc(var(--u) * 110);
-  gap: calc(var(--u) * 16);
-  font-size: calc(var(--u) * 33);
-}
 
 /* The rupee sign sits in front of the budget field and is shown in the same serif as the field text. */
 [data-theme="light"] .scene-shell .page .sg-money i {

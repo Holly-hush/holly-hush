@@ -1142,3 +1142,35 @@ html:not([data-theme="light"]) .scene-shell .art.art-full::after {
     linear-gradient(0deg, rgba(8, 17, 42, 0.8) 0%, rgba(10, 21, 50, 0.52) 26%, rgba(10, 21, 50, 0.2) 52%, rgba(10, 21, 50, 0) 72%),
     linear-gradient(90deg, rgba(5, 11, 28, 0.82) 0%, rgba(5, 11, 28, 0.58) 38%, rgba(5, 11, 28, 0.26) 64%, rgba(5, 11, 28, 0) 86%);
 }
+
+/* The snowmen rock gently in the dark scene too, the same as light. */
+html:not([data-theme="light"]) .glints .sway {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill;
+  pointer-events: none; will-change: transform;
+  animation: partRock 4s ease-in-out infinite alternate;
+}
+@keyframes partRock {
+  from { transform: rotate(calc(var(--deg, 1deg) * -1)); }
+  to { transform: rotate(var(--deg, 1deg)); }
+}
+html:not([data-theme="light"]) .art-full .art-fullframe {
+  position: absolute; right: 0; top: 50%;
+  height: max(100cqh, calc(100cqw / var(--ar, 1.78)));
+  aspect-ratio: var(--ar, 1.78);
+  transform: translateY(-50%); pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-theme="light"]) .glints .sway { animation: none; display: none; }
+}
+
+/* The train page keeps its fog as it was: the bottom fog is only on the other scenes. */
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-train.webp"])::after {
+  background: linear-gradient(90deg, rgba(5, 11, 28, 0.82) 0%, rgba(5, 11, 28, 0.58) 38%, rgba(5, 11, 28, 0.26) 64%, rgba(5, 11, 28, 0) 86%);
+}
+/* A fuller plume of smoke over the dark train's chimney. */
+.art-full .fx-puff { width: 8%; filter: blur(0.5rem); }
+@keyframes fxPuff {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+  14% { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(calc(-50% - 70%), calc(-50% - 170%)) scale(2.4); }
+}

@@ -183,6 +183,27 @@ export const SCENES: Record<string, Scene> = {
       { k: 'lantern', x: 1596, y: 463, s: 11 },
     ],
   },
+  '/art/signin-scene-2.webp': {
+    w: 1671,
+    h: 869,
+    items: [
+      { k: 'body', x: 1028, y: 275, s: 24 },
+    ],
+  },
+  '/art/light/signin-mailbox.jpg': {
+    w: 869,
+    h: 941,
+    items: [
+      { k: 'lantern', x: 199, y: 475, s: 11 },
+    ],
+  },
+  '/art/light/post-office.jpg': {
+    w: 910,
+    h: 941,
+    items: [
+      { k: 'lantern', x: 793, y: 341, s: 9 },
+    ],
+  },
   '/art/dark/bg-book.webp': {
     w: 1672,
     h: 941,

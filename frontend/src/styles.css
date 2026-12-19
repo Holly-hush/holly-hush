@@ -8648,3 +8648,10 @@ button.float-back:hover:not(:disabled) .leaf {
   outline: 2px solid #8a1226;
   outline-offset: 2px;
 }
+
+/* Moving lights over the sign-in picture: clipped to the picture's own box and kept behind the letter. */
+.auth-glints {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}

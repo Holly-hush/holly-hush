@@ -5,6 +5,7 @@ import { CognitoError, confirmForgotPassword, confirmSignUp, forgotPassword, pas
 import { session } from '../auth/session.ts'
 import type { AppConfig } from '../config.ts'
 import { artPath } from '../ui/art.ts'
+import { AuthGlints } from '../ui/AuthGlints.tsx'
 import { Paper } from '../ui/Paper.tsx'
 import { useTheme } from '../ui/ThemeMenu.tsx'
 
@@ -195,6 +196,7 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
       <img className="scene-extend" src={scene} alt="" style={{ left: 'calc(100vh * 1671 / 869)' }} />
       <div className="scene-fit signin-fit">
         <img className="scene-art" src={scene} alt="" />
+        <AuthGlints src={scene} />
         <div className="lamp-glow" aria-hidden="true" />
         <div className="lamp-pool" aria-hidden="true" />
         <Paper variant="letter">

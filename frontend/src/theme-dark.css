@@ -1370,3 +1370,16 @@ html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-tr
     linear-gradient(0deg, rgba(8, 17, 42, 0.3) 0%, rgba(10, 21, 50, 0.12) 24%, rgba(10, 21, 50, 0) 48%),
     linear-gradient(90deg, rgba(5, 11, 28, 0.82) 0%, rgba(5, 11, 28, 0.58) 38%, rgba(5, 11, 28, 0.26) 64%, rgba(5, 11, 28, 0) 86%);
 }
+
+/* Small chimney puffs (roulette and light village): start right at the chimney mouth and only rise a short way, so they stay joined to it. */
+@keyframes fxPuffS {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.5); }
+  18% { opacity: 0.75; }
+  100% { opacity: 0; transform: translate(calc(-50% - 25%), calc(-50% - 120%)) scale(1.5); }
+}
+
+/* Gift idea roulette: the picture is anchored to the top, so the clock, smoke and lights layer is too. */
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-sleigh.webp"]) :is(.fx-frame, .art-fullframe) {
+  top: 0;
+  transform: none;
+}

@@ -16,13 +16,13 @@ const TWINKLES = Array.from({ length: 16 }, (_, i) => ({
 const CLOCKS: Record<string, { ar: number; x: number; y: number; len: number }> = {
   '/art/light/bg-states.jpg': { ar: 1310 / 768, x: 85.27, y: 42.84, len: 4.6 },
   '/art/dark/bg-village.webp': { ar: 1672 / 941, x: 82.7, y: 23.9, len: 4.2 },
-  '/art/dark/bg-sleigh.webp': { ar: 1672 / 941, x: 81.75, y: 34.8, len: 2.7 },
+  '/art/dark/bg-sleigh.webp': { ar: 1672 / 941, x: 81.75, y: 31.1, len: 2.7 },
 }
 
 /** Where a train picture's chimney is, as a percentage of the picture. */
 const CHIMNEYS: Record<string, { ar: number; pts: [number, number][]; size?: number }> = {
   '/art/dark/bg-train.webp': { ar: 1672 / 941, pts: [[88.2, 46]] },
-  '/art/dark/bg-sleigh.webp': { ar: 1672 / 941, pts: [[74.4, 47.2]], size: 2.4 },
+  '/art/dark/bg-sleigh.webp': { ar: 1672 / 941, pts: [[74.4, 43.9]], size: 2.4 },
   '/art/light/bg-village.jpg': { ar: 1672 / 941, pts: [[81.6, 29.7], [74.4, 37.5], [84.45, 32.5]], size: 3.6 },
 }
 
@@ -45,7 +45,7 @@ export function SceneFx({ src, night }: { src: string; night: boolean; smoke?: b
             <span className="fx-clock" style={{ left: `${clock.x}%`, top: `${clock.y}%`, height: `${clock.len}%` }} />
           )}
           {chimney && chimney.pts.flatMap(([px, py], j) => [0, 1.3, 2.6, 3.9, 5.2].map((d) => (
-            <span key={`${j}-${d}`} className="fx-puff" style={{ left: `${px}%`, top: `${py}%`, animationDelay: `${-d - j * 0.9}s`, ...(chimney.size ? { width: `${chimney.size}%`, filter: 'blur(0.25rem)' } : {}) }} />
+            <span key={`${j}-${d}`} className="fx-puff" style={{ left: `${px}%`, top: `${py}%`, animationDelay: `${-d - j * 0.9}s`, ...(chimney.size ? { width: `${chimney.size}%`, filter: 'blur(0.25rem)', animationName: 'fxPuffS' } : {}) }} />
           )))}
         </div>
       )}

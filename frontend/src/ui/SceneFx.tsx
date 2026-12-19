@@ -22,8 +22,8 @@ const CLOCKS: Record<string, { ar: number; x: number; y: number; len: number }> 
 /** Where a train picture's chimney is, as a percentage of the picture. */
 const CHIMNEYS: Record<string, { ar: number; pts: [number, number][]; size?: number }> = {
   '/art/dark/bg-train.webp': { ar: 1672 / 941, pts: [[88.2, 46]] },
-  '/art/dark/bg-sleigh.webp': { ar: 1672 / 941, pts: [[74.4, 42.9]], size: 3.4 },
-  '/art/light/bg-village.jpg': { ar: 1672 / 941, pts: [[81.6, 29.7], [74.4, 35.5], [84.7, 31]], size: 3.6 },
+  '/art/dark/bg-sleigh.webp': { ar: 1672 / 941, pts: [[74.4, 47.2]], size: 2.4 },
+  '/art/light/bg-village.jpg': { ar: 1672 / 941, pts: [[81.6, 29.7], [74.4, 37.5], [84.45, 32.5]], size: 3.6 },
 }
 
 /** In the night scenes twinkling stars and now and then a shooting star. */

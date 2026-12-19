@@ -957,20 +957,20 @@ html:not([data-theme="light"]) .td-scrim {
 
 /* Start a group and Join a group: larger field text, the helper line and the rupee sign in the same serif as light. */
 html:not([data-theme="light"]) .scene-shell .page .sg-field :is(input, select) {
-  font-size: calc(var(--u) * 32);
+  font-size: calc(var(--u) * 29);
 }
 html:not([data-theme="light"]) .scene-shell .page .sg-money i {
   font-family: 'Cormorant Garamond', serif;
   font-weight: 700;
-  font-size: calc(var(--u) * 32);
+  font-size: calc(var(--u) * 29);
   line-height: 1;
   color: #f6eedb;
 }
 html:not([data-theme="light"]) .scene-shell .page .sg-help {
   font-family: 'Cormorant Garamond', serif;
   font-style: italic;
-  font-weight: 600;
-  font-size: calc(var(--u) * 27);
+  font-weight: 500;
+  font-size: calc(var(--u) * 25);
 }
 html:not([data-theme="light"]) .scene-shell .page .sg-money i {
   z-index: 1;

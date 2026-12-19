@@ -847,3 +847,17 @@ html:not([data-theme="light"]) .scene-shell .page :is(.td, .td *) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+/* Every sidebar screen: the picture melts into the blue night on the side where the words are, so the page keeps its blue fog and the scene shows mostly on the right. */
+html:not([data-theme="light"]) .scene-shell .art.art-full > img {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.22) 20%, rgba(0, 0, 0, 0.62) 40%, #000 62%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.22) 20%, rgba(0, 0, 0, 0.62) 40%, #000 62%);
+}
+@media (max-aspect-ratio: 16/10) {
+  html:not([data-theme="light"]) .scene-shell .art.art-full > img {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.22) 20%, rgba(0, 0, 0, 0.62) 40%, #000 62%), linear-gradient(180deg, #000 82%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.22) 20%, rgba(0, 0, 0, 0.62) 40%, #000 62%), linear-gradient(180deg, #000 82%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+}

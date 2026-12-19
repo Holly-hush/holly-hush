@@ -3510,3 +3510,13 @@
   gap: calc(var(--u) * 16);
   font-size: calc(var(--u) * 33);
 }
+
+/* The rupee sign sits in front of the budget field and is shown in the same serif as the field text. */
+[data-theme="light"] .scene-shell .page .sg-money i {
+  z-index: 1;
+  pointer-events: none;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: calc(var(--u) * 29);
+  line-height: 1;
+}

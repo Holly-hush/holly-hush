@@ -954,3 +954,25 @@ html:not([data-theme="light"]) .td-peekcard button.td-close {
 html:not([data-theme="light"]) .td-scrim {
   padding: 0;
 }
+
+/* Start a group and Join a group: larger field text, the helper line and the rupee sign in the same serif as light. */
+html:not([data-theme="light"]) .scene-shell .page .sg-field :is(input, select) {
+  font-size: calc(var(--u) * 32);
+}
+html:not([data-theme="light"]) .scene-shell .page .sg-money i {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: calc(var(--u) * 32);
+  line-height: 1;
+  color: #f6eedb;
+}
+html:not([data-theme="light"]) .scene-shell .page .sg-help {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: calc(var(--u) * 27);
+}
+html:not([data-theme="light"]) .scene-shell .page .sg-money i {
+  z-index: 1;
+  pointer-events: none;
+}

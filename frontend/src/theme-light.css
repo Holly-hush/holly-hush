@@ -3433,3 +3433,29 @@
   margin-bottom: calc(var(--uw) * 20);
   border-radius: calc(var(--uw) * 25);
 }
+
+/* A group that cannot be loaded: the same card shape as the group rows, a quiet message and a button sized like "Open group" */
+[data-theme="light"] .scene-shell .page section.mg-fail {
+  width: min(100%, calc(var(--uw) * 775));
+  margin-block: 0 calc(var(--u) * 17);
+  padding: calc(var(--u) * 20) calc(var(--uw) * 24);
+  border-radius: calc(var(--u) * 24);
+}
+[data-theme="light"] .scene-shell .page section.mg-fail .message.error {
+  margin: 0 0 calc(var(--u) * 16);
+  padding: calc(var(--u) * 12) calc(var(--uw) * 18);
+  border: 1px solid #bb6770;
+  border-left-width: 0.25rem;
+  border-radius: calc(var(--u) * 14);
+  background: #ffece7;
+  box-shadow: none;
+  color: var(--light-error);
+  font: 600 clamp(0.95rem, calc(var(--u) * 24), 1.5rem) / 1.35 'Playfair Display', serif;
+}
+[data-theme="light"] .scene-shell .page section.mg-fail .actions { margin: 0; }
+[data-theme="light"] .scene-shell .page section.mg-fail button {
+  min-height: 0;
+  height: max(2.5rem, calc(var(--u) * 48));
+  padding: 0 calc(var(--u) * 34);
+  font: 600 clamp(0.9rem, calc(var(--u) * 26), 1.7rem) / 1 'Playfair Display', serif;
+}

@@ -602,3 +602,45 @@ html:not([data-theme="light"]) .sb .sb-icon img[src$="/nav/fox.png"] {
   mask-image: radial-gradient(ellipse 66% 66% at 50% 50%, #000 62%, transparent 100%);
 }
 html:not([data-theme="light"]) .sb button.sb-item.small { padding-left: calc(var(--u) * 10); }
+
+/* ---------- A group that cannot be loaded: the same card shape as the group rows, a quiet message and a button sized like "Open group" ---------- */
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail {
+  width: min(100%, calc(var(--uw) * 775));
+  margin-block: 0 calc(var(--u) * 17);
+  padding: calc(var(--u) * 20) calc(var(--uw) * 24);
+  border: 1px solid rgba(236, 200, 130, 0.2);
+  border-radius: calc(var(--u) * 24);
+  background: linear-gradient(180deg, rgba(14, 27, 58, 0.93), rgba(7, 15, 36, 0.95));
+  box-shadow: 0 0.12rem 0.3rem rgba(0, 0, 0, 0.3), 0 1rem 2.2rem -0.5rem rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error {
+  margin: 0 0 calc(var(--u) * 16);
+  padding: calc(var(--u) * 12) calc(var(--uw) * 18);
+  border: 1px solid rgba(226, 96, 120, 0.4);
+  border-left-width: 0.25rem;
+  border-radius: calc(var(--u) * 14);
+  background: rgba(190, 40, 70, 0.14);
+  box-shadow: none;
+  color: #ffd9de;
+  font: 600 clamp(0.95rem, calc(var(--u) * 24), 1.5rem) / 1.35 'Playfair Display', serif;
+}
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .actions { margin: 0; }
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail button {
+  min-height: 0;
+  height: max(2.5rem, calc(var(--u) * 48));
+  padding: 0 calc(var(--u) * 34);
+  font: 600 clamp(0.9rem, calc(var(--u) * 26), 1.7rem) / 1 'Playfair Display', serif;
+}
+
+/* The Home page and the side panel hold still, like light: no sliding in, no lifting on hover. */
+html:not([data-theme="light"]) :is(.sb-arch, .sb-sub, .sb-item, .sb-icon, .sb-icon img),
+html:not([data-theme="light"]) .home .hc,
+html:not([data-theme="light"]) .home .hc .hc-art {
+  animation: none;
+}
+html:not([data-theme="light"]) .home button.hc:hover:not(:disabled),
+html:not([data-theme="light"]) .home .hc:hover .hc-art {
+  transform: none;
+}

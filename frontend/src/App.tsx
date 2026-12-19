@@ -165,6 +165,7 @@ function useDemo(): Api | null {
         state: state === 'DRAWN' || state === 'LOCKED' ? state : 'OPEN',
         asHost: params.get('as') !== 'member',
         integrityFails: params.get('check') === 'fail',
+        groupFails: params.get('groups') === 'fail',
         revealDay: params.get('day') === '1',
         pairsOpen: params.get('open') === '1',
         people: Number(params.get('n')) || undefined,

@@ -1262,3 +1262,34 @@ html:not([data-theme="light"]) .scene-shell .page section.mg-fail button {
   color: #fbf0de;
   box-shadow: none;
 }
+
+/* "I have an invite" is the same pill as "Start a group", not an underlined link. */
+html:not([data-theme="light"]) .scene-shell .page .mg-actions button.mg-invite {
+  box-sizing: border-box;
+  height: calc(var(--u) * 54);
+  min-height: 0;
+  padding: 0 calc(var(--u) * 30);
+  font-size: calc(var(--u) * 26);
+  font-weight: 500;
+  text-decoration: none;
+  color: #fbf3e2;
+  background: linear-gradient(180deg, rgba(8, 15, 36, 0.96), rgba(4, 9, 22, 0.97));
+  border: 1px solid rgba(240, 206, 140, 0.36);
+  border-radius: 999px;
+  box-shadow: 0 0.12rem 0.3rem rgba(0, 0, 0, 0.32), 0 0.6rem 1.4rem -0.4rem rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html:not([data-theme="light"]) .scene-shell .page .mg-actions button.mg-invite:hover:not(:disabled) {
+  text-decoration: none;
+  border-color: rgba(240, 206, 140, 0.6);
+}
+
+/* The load error is a shade of blue, like the rest of the dark theme: no purple or crimson. */
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error {
+  border-color: rgba(120, 165, 235, 0.35);
+  background: rgba(70, 120, 210, 0.14);
+  color: #e6efff;
+}
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error::before {
+  background: linear-gradient(180deg, #5b8be0, #2f5aa8);
+  box-shadow: 0 0 0 1px rgba(200, 220, 255, 0.3), 0 0.2rem 0.5rem rgba(0, 0, 0, 0.4);
+}

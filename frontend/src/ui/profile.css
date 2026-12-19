@@ -660,3 +660,48 @@ html:not([data-theme="light"]) .profile-pop {
 html:not([data-theme="light"]) .profile-pop::-webkit-scrollbar { width: 8px; height: 0; }
 html:not([data-theme="light"]) .profile-pop::-webkit-scrollbar-track { background: transparent; }
 html:not([data-theme="light"]) .profile-pop::-webkit-scrollbar-thumb { background: rgba(220, 170, 110, 0.55); border-radius: 8px; }
+
+/* ---- Border, shade and colours in line with the rest of the dark theme: a soft gold edge, the card shadow, no bright rim or glow ---- */
+html:not([data-theme="light"]) .profile-pop {
+  border: 1px solid rgba(236, 200, 130, 0.2);
+  box-shadow:
+    0 0.12rem 0.3rem rgba(0, 0, 0, 0.3),
+    0 1rem 2.2rem -0.5rem rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+html:not([data-theme="light"]) .profile-title,
+html:not([data-theme="light"]) .pick-title,
+html:not([data-theme="light"]) .profile-here {
+  color: #f3dfae;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+html:not([data-theme="light"]) .profile-email { color: #fbf0de; }
+html:not([data-theme="light"]) ul.profile-roles {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(236, 200, 130, 0.2);
+  box-shadow: none;
+}
+html:not([data-theme="light"]) .profile-roles li + li { border-left-color: rgba(236, 200, 130, 0.2); }
+html:not([data-theme="light"]) .profile-pop button.profile-pick-toggle {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(236, 200, 130, 0.3);
+  box-shadow: none;
+}
+html:not([data-theme="light"]) .profile-pop button.pick {
+  border: 1px solid rgba(236, 200, 130, 0.18);
+  box-shadow: 0 2px 8px rgba(2, 6, 22, 0.4);
+}
+html:not([data-theme="light"]) .role-icon,
+html:not([data-theme="light"]) .title-tree,
+html:not([data-theme="light"]) .toggle-spark { filter: none; }
+
+/* Light theme: the same shaded, softly edged card look as the light cards. */
+[data-theme='light'] .profile-pop {
+  border: 1px solid #e6cfa57a;
+  box-shadow: 0 0.15rem 0.3rem #60412d14, 0 1rem 2.2rem -0.4rem #60412d33, inset 0 0.1rem 0 #ffffffd9;
+}
+[data-theme='light'] ul.profile-roles { border-color: #e6cfa57a; box-shadow: none; }
+[data-theme='light'] .profile-pop button.profile-pick-toggle {
+  border: 1px solid rgba(152, 116, 60, 0.35);
+  box-shadow: none;
+}

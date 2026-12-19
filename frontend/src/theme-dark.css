@@ -1046,10 +1046,25 @@ html:not([data-theme="light"]) .scene-shell .page :is(.rv-ideas, .rv-shop-note) 
     width: calc(var(--u) * 20);
     border-top: 1px solid rgba(224, 168, 58, 0.45);
   }
-  html:not([data-theme="light"]) .sb-arch,
-  [data-theme="light"] .sb-arch { overflow-y: hidden; }
 }
-@media (min-width: 821px) and (min-height: 521px) and (max-height: 700px) {
-  html:not([data-theme="light"]) .sb-arch:has(.sb-sub),
-  [data-theme="light"] .sb-arch:has(.sb-sub) { padding-bottom: 0; }
+
+/* Side panel: it scrolls when the window is short, with a slim gold scrollbar in both themes. */
+html:not([data-theme="light"]) .sb-arch,
+[data-theme="light"] .sb-arch {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
 }
+html:not([data-theme="light"]) .sb-arch { scrollbar-color: rgba(220, 170, 110, 0.55) transparent; }
+[data-theme="light"] .sb-arch { scrollbar-color: rgba(152, 116, 60, 0.45) transparent; }
+
+/* Darker boxes so the words read clearly over the scenes. */
+html:not([data-theme="light"]) .scene-shell .page :is(.pg-state, .pg-panel) {
+  background: linear-gradient(180deg, rgba(8, 15, 36, 0.97), rgba(4, 9, 22, 0.98));
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html:not([data-theme="light"]) .scene-shell .page :is(.rv-idea, .rv-wishes li) {
+  background: linear-gradient(145deg, rgba(10, 18, 42, 0.98), rgba(5, 10, 26, 0.98));
+}
+html:not([data-theme="light"]) .scene-shell .page .rv-shop-note,
+html:not([data-theme="light"]) .scene-shell .page .rv-ideas-title { text-shadow: 0 1px 8px #000, 0 0 14px rgba(0, 0, 0, 0.9); }

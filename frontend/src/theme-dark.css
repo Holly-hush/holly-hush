@@ -775,3 +775,34 @@ html:not([data-theme="light"]) .scene-shell .page :is(.pg-note-panel .pg-actions
     mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
   }
 }
+
+/* Check the draw: "Back to the group" and "See my match" are one size, one type, one shape. */
+html:not([data-theme="light"]) .scene-shell .page .ig :is(button.ig-btn, button.ig-pill-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: max(2.75rem, calc(var(--u) * 60));
+  min-height: 0;
+  width: calc(var(--u) * 330);
+  min-width: 0;
+  padding: 0;
+  border-radius: 999px;
+  font: 600 clamp(1.05rem, calc(var(--u) * 30), 1.9rem) / 1 'Playfair Display', serif;
+  white-space: nowrap;
+}
+
+/* Start a group and Join a group: the fields use the same serif type as light and the other pages, not the system sans. */
+html:not([data-theme="light"]) .scene-shell .page .sg-field :is(input, select) {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  font-size: calc(var(--u) * 29);
+}
+
+/* Add a pair sits inside the Pairs to avoid card, so it is not a card of its own: no box, no shadow */
+html:not([data-theme="light"]) .scene-shell .page fieldset.ex-add {
+  background: none;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none !important;
+}

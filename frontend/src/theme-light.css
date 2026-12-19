@@ -3465,3 +3465,27 @@
   transform: scale(1.1);
   transform-origin: 90% 80%;
 }
+
+/* Check the draw: "Back to the group" and "See my match" are one size, one type, one shape. */
+[data-theme="light"] .scene-shell .page .ig :is(button.ig-btn, button.ig-pill-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: max(2.75rem, calc(var(--u) * 60));
+  min-height: 0;
+  width: calc(var(--u) * 330);
+  min-width: 0;
+  padding: 0;
+  border-radius: 999px;
+  font: 600 clamp(1.05rem, calc(var(--u) * 30), 1.9rem) / 1 'Playfair Display', serif;
+  white-space: nowrap;
+}
+
+/* Add a pair sits inside the Pairs to avoid card, so it is not a card of its own: no box, no shadow */
+[data-theme="light"] .scene-shell .page fieldset.ex-add {
+  background: none;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none !important;
+}

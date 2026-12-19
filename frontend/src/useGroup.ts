@@ -4,7 +4,7 @@ import type { Api } from './api/client.ts'
 import { ApiError } from './api/errors.ts'
 import { session } from './auth/session.ts'
 import { characterToSend, PROFILE_CHANGED } from './characterSync.ts'
-import { loadProfile } from './ui/profile.ts'
+import { hasPickedCharacter, loadProfile } from './ui/profile.ts'
 
 const POLL_MS = 15_000
 
@@ -35,7 +35,7 @@ export function useGroup(api: Api, groupId: string): GroupView {
           // Share this person's character with the group: the choice lives on this device, and the server keeps a copy
           // so the others see it on the members list and the pairs board. Best effort: a failure changes nothing on screen.
           const email = session.email()
-          const toSend = email ? characterToSend(next, loadProfile(email).character) : undefined
+          const toSend = email ? characterToSend(next, loadProfile(email).character, hasPickedCharacter(email)) : undefined
           if (toSend !== undefined && !(sent.current?.groupId === groupId && sent.current.value === toSend)) {
             sent.current = { groupId, value: toSend }
             api.setCharacter(groupId, { character: toSend }).then(

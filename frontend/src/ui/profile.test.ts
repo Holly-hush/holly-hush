@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { jwtText } from '../auth/jwt.ts'
-import { BACKGROUNDS, CHARACTERS, characterOf, defaultProfile, initialOf, loadProfile, profileKey, roleHeadline, roleInfo, saveProfile } from './profile.ts'
+import { BACKGROUNDS, CHARACTERS, characterOf, defaultProfile, initialOf, hasPickedCharacter, loadProfile, markCharacterPicked, profileKey, roleHeadline, roleInfo, saveProfile } from './profile.ts'
 
 /** A stand-in for the browser's storage, so these run without a browser. */
 function memory() {
@@ -146,5 +146,31 @@ describe('host or guest', () => {
     expect(roleHeadline({ hosting: 0, guest: 2, here: null })).toBe('Guest')
     expect(roleHeadline({ hosting: 1, guest: 1, here: null })).toBe('Host and guest')
     expect(roleHeadline({ hosting: 0, guest: 0, here: null })).toBe('Not in a group yet')
+  })
+})
+
+describe('telling a picked character from a default', () => {
+  const memory = () => {
+    const data = new Map<string, string>()
+    return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) }
+  }
+  it('is not picked for someone who never chose', () => {
+    expect(hasPickedCharacter('a@example.com', memory())).toBe(false)
+  })
+  it('is picked once the person chose, even if it is the same as the default', () => {
+    const store = memory()
+    markCharacterPicked('a@example.com', store)
+    expect(hasPickedCharacter(' A@example.com ', store)).toBe(true)
+  })
+  it('counts an older saved choice that differs from the default, and not one that matches it', () => {
+    const store = memory()
+    const fallback = defaultProfile('a@example.com')
+    const other = CHARACTERS.find((c) => c.id !== fallback.character)!.id
+    saveProfile('a@example.com', { character: fallback.character, background: 'pine' }, store)
+    expect(hasPickedCharacter('a@example.com', store)).toBe(false)
+    saveProfile('a@example.com', { character: other, background: 'pine' }, store)
+    expect(hasPickedCharacter('a@example.com', store)).toBe(true)
+    saveProfile('a@example.com', { character: null, background: 'pine' }, store)
+    expect(hasPickedCharacter('a@example.com', store)).toBe(true)
   })
 })

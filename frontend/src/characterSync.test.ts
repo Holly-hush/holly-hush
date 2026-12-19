@@ -13,20 +13,34 @@ const status = (character?: string) => ({
 
 describe('sharing my character with the group', () => {
   it('sends the local choice when the server does not hold it yet', () => {
-    expect(characterToSend(status(), 'bell')).toBe('bell')
-    expect(characterToSend(status('tree'), 'bell')).toBe('bell')
+    expect(characterToSend(status(), 'bell', true)).toBe('bell')
+    expect(characterToSend(status('tree'), 'bell', true)).toBe('bell')
   })
   it('sends nothing when the server already holds the same one', () => {
-    expect(characterToSend(status('bell'), 'bell')).toBeUndefined()
-    expect(characterToSend(status(), null)).toBeUndefined()
+    expect(characterToSend(status('bell'), 'bell', true)).toBeUndefined()
+    expect(characterToSend(status(), null, true)).toBeUndefined()
   })
   it('clears the server copy when the person went back to their initial', () => {
-    expect(characterToSend(status('bell'), null)).toBeNull()
+    expect(characterToSend(status('bell'), null, true)).toBeNull()
   })
   it('never sends an id that is not on the fixed list, and looks only at my own entry', () => {
-    expect(characterToSend(status(), 'dragon')).toBeUndefined()
-    expect(characterToSend(status('dragon'), null)).toBeUndefined()
-    expect(characterToSend({ ...status(), me: { ...status().me, memberId: 'nobody' } }, 'bell')).toBeUndefined()
+    expect(characterToSend(status(), 'dragon', true)).toBeUndefined()
+    expect(characterToSend(status('dragon'), null, true)).toBeUndefined()
+    expect(characterToSend({ ...status(), me: { ...status().me, memberId: 'nobody' } }, 'bell', true)).toBeUndefined()
+  })
+})
+
+describe('a default character never overwrites a pick', () => {
+  it('is sent when the server has none yet', () => {
+    expect(characterToSend(status(), 'bell', false)).toBe('bell')
+  })
+  it('is not sent when the server already holds a character, whatever it is', () => {
+    expect(characterToSend(status('tree'), 'bell', false)).toBeUndefined()
+    expect(characterToSend(status('bell'), null, false)).toBeUndefined()
+  })
+  it('a pick is sent over a different one on the server, including going back to the initial', () => {
+    expect(characterToSend(status('tree'), 'bell', true)).toBe('bell')
+    expect(characterToSend(status('tree'), null, true)).toBeNull()
   })
 })
 

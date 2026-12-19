@@ -85,6 +85,10 @@ async function groupOfSix(call: ReturnType<typeof world>['call']) {
   const hostStatus = await call('status', 'GET', `/groups/${groupId}`, subOf('Asha'))
   ids['Asha'] = (hostStatus.json['me'] as { memberId: string }).memberId
   for (const name of NAMES) await call('wishlist-put', 'PUT', `/groups/${groupId}/me/wishlist`, subOf(name), { items: tokensOf(name) })
+  // Three of the six pick a character; the others never do. Every later status and reveal answer then carries some and lacks others.
+  for (const [name, character] of [['Asha', 'bell'], ['Ravi', 'star'], ['Isha', 'tree']] as const) {
+    await call('character-put', 'PUT', `/groups/${groupId}/me/character`, subOf(name), { character })
+  }
   for (const name of NAMES) {
     await call('wishlist-get', 'GET', `/groups/${groupId}/me/wishlist`, subOf(name))
     await call('status', 'GET', `/groups/${groupId}`, subOf(name))
@@ -108,6 +112,12 @@ async function groupOfSix(call: ReturnType<typeof world>['call']) {
   await call('refused', 'POST', `/groups/${groupId}/draw`, subOf('Priya'), { expectedVersion: drawn.json['version'] })
   await call('refused', 'POST', `/groups/${groupId}/members/${ids['Ravi']}/remove`, subOf('Priya'), { expectedVersion: drawn.json['version'] })
   await call('refused', 'PUT', `/groups/${groupId}/me/wishlist`, subOf('Priya'), { items: ['too late'] })
+  await call('refused', 'PUT', `/groups/${groupId}/me/character`, 'sub-outsider', { character: 'bell' })
+  await call('refused', 'PUT', `/groups/${groupId}/me/character`, subOf('Priya'), { character: 'dragon' })
+  await call('refused', 'PUT', `/groups/${groupId}/me/character`, subOf('Priya'), { character: { $set: 1 } })
+  // A pick after the draw and after the lock is allowed and changes nothing else.
+  await call('character-put', 'PUT', `/groups/${groupId}/me/character`, subOf('Meera'), { character: 'snowman' })
+  await call('character-put', 'PUT', `/groups/${groupId}/me/character`, subOf('Meera'), { character: null })
   await call('refused', 'POST', `/groups/${groupId}/reveal`, subOf('Priya'), {})
   await call('refused', 'POST', '/join', subOf('Priya'), { inviteCode: code, displayName: 'again' })
   await call('refused', 'POST', '/join', 'sub-late', { inviteCode: 'AAAA-AAAA-AAAA', displayName: 'Late' })
@@ -234,9 +244,10 @@ describe('leak scan: a full six-person group and a group with a repair, through 
       else if (r.path.endsWith('/invite')) expect(sorted(r.json), tag).toEqual(['inviteCode', 'inviteExpiresAt'])
       else if (r.path === '/join') expect(sorted(r.json), tag).toEqual(['groupId', 'memberId'])
       else if (r.path.endsWith('/me/wishlist')) expect(sorted(r.json), tag).toEqual(['items'])
+      else if (r.path.endsWith('/me/character')) expect(sorted(r.json), tag).toEqual(['character'])
       else if (r.path.endsWith('/exclusions')) expect(sorted(r.json), tag).toEqual(['blocks', 'version'])
       else if (r.path.endsWith('/draw')) expect(sorted(r.json), tag).toEqual(['state', 'version'])
-      else if (r.path.endsWith('/reveal')) expect(sorted(r.json), tag).toEqual(['receiverName', 'state', 'wishlist'])
+      else if (r.path.endsWith('/reveal')) expect(sorted(r.json).filter((k) => k !== 'receiverCharacter'), tag).toEqual(['receiverName', 'state', 'wishlist'])
       else if (r.path.endsWith('/integrity')) {
         expect(sorted(r.json), tag).toEqual(['assignmentCount', 'checks', 'memberCount', 'ok', 'state'])
         expect(sorted(r.json['checks'] as object), tag).toEqual(['everyoneGivesOnce', 'everyoneReceivesOnce', 'noBlockedPair', 'noSelfPair'])
@@ -250,7 +261,9 @@ describe('leak scan: a full six-person group and a group with a repair, through 
         const isHost = (status.me as { role: string }).role === 'HOST'
         const expected = ['budgetInr', 'exchangeDate', 'groupId', 'me', 'memberCount', 'members', 'name', 'reveal', 'state', 'version', ...(isHost ? ['blocks'] : [])].sort()
         expect(sorted(r.json), tag).toEqual(expected)
-        for (const m of status.members) expect(sorted(m), tag).toEqual(['displayName', 'hasWishlist', 'memberId'])
+        for (const m of status.members) expect(sorted(m).filter((k) => k !== 'character'), tag).toEqual(['displayName', 'hasWishlist', 'memberId'])
+        // A character is one of the fixed ids, never anything else.
+        for (const m of status.members as { character?: unknown }[]) if ('character' in m) expect(['bell', 'star', 'tree', 'snowman'], tag).toContain(m.character)
         expect(sorted(status.me), tag).toEqual(['hasWishlist', 'matchUpdated', 'memberId', 'ready', 'role'])
         // Final reveal: counts and flags only, never who has ticked.
         expect(sorted((status as unknown as { reveal: object }).reveal), tag).toEqual(['autoOpensOn', 'dayReached', 'opensOn', 'pairsOpen', 'readyCount'])

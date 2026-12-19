@@ -593,3 +593,12 @@ html:not([data-theme="light"]) .scene-shell .art .sparkles {
   html:not([data-theme="light"]) .sb .sb-sub button.sb-item.small { height: calc(var(--u) * 40); }
   html:not([data-theme="light"]) .sb button.sb-item:not(.small) .sb-icon { height: calc(var(--u) * 73); }
 }
+
+/* Step icons: soft edges instead of a dark square behind the picture, and room so the round badge is not cut by the pill. */
+html:not([data-theme="light"]) .sb .sb-icon img[src$="/nav/gift.png"],
+html:not([data-theme="light"]) .sb .sb-icon img[src$="/nav/book.png"],
+html:not([data-theme="light"]) .sb .sb-icon img[src$="/nav/fox.png"] {
+  -webkit-mask-image: radial-gradient(ellipse 66% 66% at 50% 50%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(ellipse 66% 66% at 50% 50%, #000 62%, transparent 100%);
+}
+html:not([data-theme="light"]) .sb button.sb-item.small { padding-left: calc(var(--u) * 10); }

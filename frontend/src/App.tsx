@@ -83,7 +83,7 @@ function artFor(route: Route, groupMade: boolean, revealScene: RevealScene, play
       if (theme === 'dark') return { src: `/art/dark/bg-${revealScene === 'globe' ? 'globe' : revealScene === 'quiet' ? 'sleigh' : 'gift'}.webp` }
       return revealScene === 'globe' ? { src: artPath('globe', theme), ratio: 0.806 } : revealScene === 'quiet' && theme === 'dark' ? { src: artPath('balconyQuiet', theme), ratio: 0.774 } : { src: artPath('balconyWrapped', theme), ratio: 0.95, position: 'center top' }
     default:
-      return darkBg('home', theme, { src: artPath('sleighMoon', theme), position: theme === 'light' ? 'right top' : 'center 30%' })
+      return darkBg('home', theme, lightBg('home', theme, { src: artPath('sleighMoon', theme), position: theme === 'light' ? 'right top' : 'center 30%' }))
   }
 }
 

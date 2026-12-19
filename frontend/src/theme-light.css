@@ -3459,3 +3459,9 @@
   padding: 0 calc(var(--u) * 34);
   font: 600 clamp(0.9rem, calc(var(--u) * 26), 1.7rem) / 1 'Playfair Display', serif;
 }
+
+/* Home scene: the little village is scaled up a touch and anchored to the bottom right, so the houses read larger without leaving the frame. */
+[data-theme="light"] .scene-shell .art.art-full > img[src$="/bg-home.jpg"] {
+  transform: scale(1.1);
+  transform-origin: 90% 80%;
+}

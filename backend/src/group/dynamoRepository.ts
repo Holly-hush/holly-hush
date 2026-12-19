@@ -28,6 +28,8 @@ interface StoredMemberItem {
   matchUpdated: boolean
   /** Final reveal tick. Missing on items written before this existed. */
   ready?: boolean
+  /** The picked character id. Missing until chosen. */
+  character?: string
   /** Join order, so reads return members in a stable order. */
   order: number
 }
@@ -70,6 +72,7 @@ function toCore(item: GroupItem): GroupCore {
       revealed: m.revealed,
       matchUpdated: m.matchUpdated,
       ready: m.ready === true,
+      ...(m.character ? { character: m.character } : {}),
     }))
   return {
     groupId: item.groupId,
@@ -333,6 +336,18 @@ export class DynamoGroupRepository implements GroupRepository {
         values[':items'] = [...change.items]
         values[':open'] = 'OPEN'
         break
+      case 'SET_CHARACTER':
+        // No version bump and any state. Only the caller's own member entry is touched.
+        names['#m'] = change.memberId
+        names['#c'] = 'character'
+        if (change.character === null) {
+          update = 'REMOVE members.#m.#c'
+        } else {
+          update = 'SET members.#m.#c = :character'
+          values[':character'] = change.character
+        }
+        condition = 'attribute_exists(pk) AND attribute_exists(members.#m)'
+        break
       case 'SET_READY':
         // Version-checked and only while LOCKED: the last tick and an untick are serialised by the version.
         names['#m'] = change.memberId
@@ -355,6 +370,7 @@ export class DynamoGroupRepository implements GroupRepository {
     }
     // Do not send names the expression does not use: DynamoDB rejects unused aliases.
     if (!update.includes('#version') && !condition.includes('#version')) delete names['#version']
+    if (!update.includes('#state') && !condition.includes('#state')) delete names['#state']
 
     try {
       // ReturnValues NONE: nothing comes back, so the Lambda never holds the assignment it just wrote.
@@ -365,12 +381,13 @@ export class DynamoGroupRepository implements GroupRepository {
           UpdateExpression: update,
           ConditionExpression: condition,
           ExpressionAttributeNames: names,
-          ExpressionAttributeValues: values,
+          // DynamoDB rejects an empty values map (a REMOVE has no values), so it is sent only when there is something in it.
+          ...(Object.keys(values).length > 0 ? { ExpressionAttributeValues: values } : {}),
           ReturnValues: 'NONE',
         }),
       )
       // The condition held, so the new state and version are known without reading them back.
-      if (change.kind === 'LATER_REVEAL' || change.kind === 'SET_WISHLIST') {
+      if (change.kind === 'LATER_REVEAL' || change.kind === 'SET_WISHLIST' || change.kind === 'SET_CHARACTER') {
         const fresh = await this.get(groupId) // these writes do not bump the version
         return fresh ? { ok: true, state: fresh.state, version: fresh.version } : { ok: false, reason: 'NOT_FOUND' }
       }
@@ -497,12 +514,23 @@ export class DynamoGroupRepository implements GroupRepository {
     if (!allow(core)) return { open: false }
     if (!item.assignment) throw new Error('open group has no assignment')
     const assignment = item.assignment
-    const nameOf = (id: string | undefined): string => {
+    const find = (id: string | undefined) => {
       const found = core.members.find((m) => m.memberId === id)
       if (!found) throw new Error('stored pair names a member who is not in the group')
-      return found.displayName
+      return found
     }
-    return { open: true, pairs: core.members.map((m) => ({ giverName: m.displayName, receiverName: nameOf(assignment[m.memberId]) })) }
+    return {
+      open: true,
+      pairs: core.members.map((m) => {
+        const receiver = find(assignment[m.memberId])
+        return {
+          giverName: m.displayName,
+          receiverName: receiver.displayName,
+          ...(m.character ? { giverCharacter: m.character } : {}),
+          ...(receiver.character ? { receiverCharacter: receiver.character } : {}),
+        }
+      }),
+    }
   }
 
   async readRecipient(groupId: string, memberId: string): Promise<RevealedRecipient | null> {
@@ -527,12 +555,12 @@ export class DynamoGroupRepository implements GroupRepository {
         TableName: this.tableName,
         Key: { pk: pkOf(groupId) },
         ConsistentRead: true,
-        ProjectionExpression: 'members.#recipient.displayName, members.#recipient.wishlist',
-        ExpressionAttributeNames: { '#recipient': recipientId },
+        ProjectionExpression: 'members.#recipient.displayName, members.#recipient.wishlist, members.#recipient.#character',
+        ExpressionAttributeNames: { '#recipient': recipientId, '#character': 'character' },
       }),
-    )) as { Item?: { members?: Record<string, Pick<StoredMemberItem, 'displayName' | 'wishlist'>> } }
+    )) as { Item?: { members?: Record<string, Pick<StoredMemberItem, 'displayName' | 'wishlist' | 'character'>> } }
     const recipient = second.Item?.members?.[recipientId]
     if (!recipient) return null
-    return { receiverName: recipient.displayName, wishlist: [...recipient.wishlist] }
+    return { receiverName: recipient.displayName, ...(recipient.character ? { receiverCharacter: recipient.character } : {}), wishlist: [...recipient.wishlist] }
   }
 }

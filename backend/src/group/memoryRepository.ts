@@ -148,6 +148,12 @@ export class InMemoryGroupRepository implements GroupRepository {
         if (!updateMember(change.memberId, { wishlist: [...change.items] })) return { ok: false, reason: 'STALE' }
         break
       }
+      case 'SET_CHARACTER': {
+        // No version bump and any state: a picture never fights with host actions.
+        const next = change.character === null ? { character: undefined } : { character: change.character }
+        if (!updateMember(change.memberId, next)) return { ok: false, reason: 'STALE' }
+        break
+      }
       case 'SET_READY': {
         if (core.version !== change.expectedVersion || core.state !== 'LOCKED') return { ok: false, reason: 'STALE' }
         if (!updateMember(change.memberId, { ready: change.ready })) return { ok: false, reason: 'STALE' }
@@ -203,7 +209,7 @@ export class InMemoryGroupRepository implements GroupRepository {
     const recipientId = row.assignment.get(memberId)
     const recipient = row.core.members.find((m) => m.memberId === recipientId)
     if (!recipient) return null
-    return { receiverName: recipient.displayName, wishlist: [...recipient.wishlist] }
+    return { receiverName: recipient.displayName, ...(recipient.character ? { receiverCharacter: recipient.character } : {}), wishlist: [...recipient.wishlist] }
   }
 
   async inspectDraw<T>(groupId: string, inspect: (view: DrawView) => T): Promise<T | null> {
@@ -224,12 +230,20 @@ export class InMemoryGroupRepository implements GroupRepository {
     if (!row) return null
     if (!allow(copyCore(row.core))) return { open: false }
     if (!row.assignment) throw new Error('open group has no assignment')
-    const name = (id: string): string => {
+    const find = (id: string) => {
       const found = row.core.members.find((m) => m.memberId === id)
       if (!found) throw new Error('stored pair names a member who is not in the group')
-      return found.displayName
+      return found
     }
-    const pairs = row.core.members.map((m) => ({ giverName: m.displayName, receiverName: name(row.assignment!.get(m.memberId) ?? '') }))
+    const pairs = row.core.members.map((m) => {
+      const receiver = find(row.assignment!.get(m.memberId) ?? '')
+      return {
+        giverName: m.displayName,
+        receiverName: receiver.displayName,
+        ...(m.character ? { giverCharacter: m.character } : {}),
+        ...(receiver.character ? { receiverCharacter: receiver.character } : {}),
+      }
+    })
     return { open: true, pairs }
   }
 

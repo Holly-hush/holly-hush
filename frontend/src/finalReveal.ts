@@ -1,4 +1,4 @@
-import { LIMITS, type GroupStatus, type PairsResponse, type SetReadyRequest, type SetReadyResponse } from '@holly-hush/shared'
+import { LIMITS, isCharacterId, type GroupStatus, type PairsResponse, type SetReadyRequest, type SetReadyResponse } from '@holly-hush/shared'
 import { formatShortDate } from './share.ts'
 
 /**
@@ -33,9 +33,15 @@ export function readPairs(json: unknown): PairsResponse | null {
   const clean: PairsResponse['pairs'] = []
   for (const item of pairs as unknown[]) {
     if (typeof item !== 'object' || item === null) return null
-    const { giverName, receiverName } = item as Record<string, unknown>
+    const { giverName, receiverName, giverCharacter, receiverCharacter } = item as Record<string, unknown>
     if (!isName(giverName) || !isName(receiverName)) return null
-    clean.push({ giverName, receiverName })
+    // A character is a fixed id or nothing: anything else is dropped.
+    clean.push({
+      giverName,
+      receiverName,
+      ...(isCharacterId(giverCharacter) ? { giverCharacter } : {}),
+      ...(isCharacterId(receiverCharacter) ? { receiverCharacter } : {}),
+    })
   }
   return { pairs: clean }
 }

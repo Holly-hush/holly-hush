@@ -1,4 +1,4 @@
-import type { GroupStatus } from '@holly-hush/shared'
+import { CHARACTER_IDS, type GroupStatus, type Member } from '@holly-hush/shared'
 import type { Api } from '../api/client.ts'
 import { ApiError } from '../api/errors.ts'
 
@@ -15,7 +15,7 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
   let state = options.state
   let version = 4
   let blocks = [{ memberAId: 'm1', memberBId: 'm2' }, { memberAId: 'm0', memberBId: 'm3' }]
-  let members = names.map((displayName, i) => ({ memberId: `m${i}`, displayName, hasWishlist: i !== 3 }))
+  let members = names.map((displayName, i): Member => ({ memberId: `m${i}`, displayName, hasWishlist: i !== 3, ...(i % 3 === 2 ? { character: CHARACTER_IDS[(i * 7) % CHARACTER_IDS.length] } : {}) }))
   const meId = options.asHost ? 'm0' : 'm1'
   // Groups made in this demo session, so "My groups" shows what was just created.
   const made: { groupId: string; name: string; exchangeDate: string }[] = []
@@ -68,6 +68,10 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
       wishlist = [...req.items]
       return delay({ items: [...wishlist] })
     },
+    setCharacter: (_id, req) => {
+      members = members.map((m) => (m.memberId === meId ? { ...m, ...(req.character ? { character: req.character } : { character: undefined }) } : m))
+      return delay({ character: req.character })
+    },
     // Like the real route: the first look needs the person's confirmation, and it locks the group.
     reveal: async (_id, req) => {
       if (state === 'OPEN') throw new ApiError(409, 'WRONG_STATE')
@@ -106,7 +110,10 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
     pairs: () => {
       if (!pairsOpen()) return Promise.reject(new ApiError(409, 'WRONG_STATE'))
       return delay({
-        pairs: members.map((m, i) => ({ giverName: m.displayName, receiverName: (members[(i + 1) % members.length] as { displayName: string }).displayName })),
+        pairs: members.map((m, i) => {
+          const next = members[(i + 1) % members.length] as Member
+          return { giverName: m.displayName, receiverName: next.displayName, ...(m.character ? { giverCharacter: m.character } : {}), ...(next.character ? { receiverCharacter: next.character } : {}) }
+        }),
       })
     },
     // Like the real route: the whole list is replaced, a stale version is refused, and only an open group can change.

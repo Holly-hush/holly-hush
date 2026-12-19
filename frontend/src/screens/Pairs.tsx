@@ -4,6 +4,7 @@ import type { Api } from '../api/client.ts'
 import { apiMessage, ApiError } from '../api/errors.ts'
 import { dayView, notYetLine, readyBody, readyLine, waitLine } from '../finalReveal.ts'
 import { useGroup } from '../useGroup.ts'
+import { CHARACTER_PICTURE } from '../ui/Characters.tsx'
 
 const PETS = ['fox', 'bear', 'bunny', 'penguin', 'deer', 'hedgehog', 'raccoon', 'owl'] as const
 /** Up to this many pairs the board shows cards; above it, a searchable list. */
@@ -20,7 +21,9 @@ function petsFor(pairs: PairsResponse['pairs']): Map<string, (typeof PETS)[numbe
   return map
 }
 
-function Pet({ pet, big }: { pet: (typeof PETS)[number]; big?: boolean }) {
+/** The character the person picked, or the ornament this board hands out when they have not picked one. */
+function Pet({ pet, character, big }: { pet: (typeof PETS)[number]; character?: string | undefined; big?: boolean }) {
+  if (character) return <img className={`pairs-pet chosen${big ? ' big' : ''}`} src={CHARACTER_PICTURE(character)} alt="" />
   return <img className={`pairs-pet${big ? ' big' : ''}`} src={`/art/pets/${pet}.png`} alt="" />
 }
 
@@ -160,7 +163,7 @@ export function Pairs({ api, groupId, onState, onBack }: { api: Api; groupId: st
             <li key={i} style={{ '--i': i } as CSSProperties}>
               <Topper holly={i % 4 === 1 || i % 4 === 2} />
               <div className="pairs-who">
-                <Pet pet={pet(p.giverName)} big />
+                <Pet pet={pet(p.giverName)} character={p.giverCharacter} big />
                 <span>{p.giverName}</span>
               </div>
               <div className="pairs-mid" aria-label="gifts to">
@@ -169,7 +172,7 @@ export function Pairs({ api, groupId, onState, onBack }: { api: Api; groupId: st
                 <b aria-hidden="true">→</b>
               </div>
               <div className="pairs-who">
-                <Pet pet={pet(p.receiverName)} big />
+                <Pet pet={pet(p.receiverName)} character={p.receiverCharacter} big />
                 <span>{p.receiverName}</span>
               </div>
             </li>
@@ -197,7 +200,7 @@ export function Pairs({ api, groupId, onState, onBack }: { api: Api; groupId: st
               {shown.map((p, i) => (
                 <li key={`${p.giverName}-${i}`}>
                   <span className="pairs-cell">
-                    <Pet pet={pet(p.giverName)} />
+                    <Pet pet={pet(p.giverName)} character={p.giverCharacter} />
                     {p.giverName}
                   </span>
                   <span className="pairs-gifts">
@@ -205,7 +208,7 @@ export function Pairs({ api, groupId, onState, onBack }: { api: Api; groupId: st
                     <em>gifts to</em>
                   </span>
                   <span className="pairs-cell">
-                    <Pet pet={pet(p.receiverName)} />
+                    <Pet pet={pet(p.receiverName)} character={p.receiverCharacter} />
                     {p.receiverName}
                   </span>
                 </li>

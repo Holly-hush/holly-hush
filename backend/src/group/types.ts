@@ -16,6 +16,8 @@ export interface StoredMember {
   matchUpdated: boolean
   /** Final reveal: ticked "I am ready to reveal my pair". Missing on older stored members, which counts as false. */
   ready?: boolean
+  /** The character this person picked (one of CHARACTER_IDS). Missing until they choose. Not sensitive. */
+  character?: string
 }
 
 /**
@@ -39,6 +41,7 @@ export interface GroupCore {
 /** Which person revealed, and nothing else. */
 export interface RevealedRecipient {
   receiverName: string
+  receiverCharacter?: string
   wishlist: readonly string[]
 }
 
@@ -57,6 +60,8 @@ export type GroupChange =
   | { kind: 'SET_WISHLIST'; memberId: string; items: readonly string[] }
   /** Final reveal: one member's tick. Version-checked and only while LOCKED, so the last tick and an untick cannot cross. Bumps the version. */
   | { kind: 'SET_READY'; expectedVersion: number; memberId: string; ready: boolean }
+  /** The caller's own character (null clears it). Does not bump the version and works in every state. */
+  | { kind: 'SET_CHARACTER'; memberId: string; character: string | null }
 
 export type CommitResult =
   | { ok: true; state: GroupState; version: number }
@@ -99,6 +104,8 @@ export interface DrawView {
 export interface PairNames {
   giverName: string
   receiverName: string
+  giverCharacter?: string
+  receiverCharacter?: string
 }
 
 /** The lookup item that lets `POST /join` find a group from a code alone. Only the hash is stored. */

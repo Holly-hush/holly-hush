@@ -232,6 +232,12 @@ Resources:
             ApiId: !Ref Api
             Path: /groups/{groupId}/me/wishlist
             Method: GET
+        PutCharacter:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref Api
+            Path: /groups/{groupId}/me/character
+            Method: PUT
 
   # A metrics-only dashboard for the demo: how many requests, how many failed, how fast. It reads counts and times
   # that AWS already records. It has no log widget and no query, so it can never show an item, a name or a pairing.

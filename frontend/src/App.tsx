@@ -65,6 +65,7 @@ function artFor(route: Route, groupMade: boolean, revealScene: RevealScene, play
       return darkBg('train', theme, lightBg('train', theme, { src: artPath('train', theme), ratio: 0.796, fx: 'smoke' }))
     case 'playground':
       if (playScene === 'draw') return darkBg('draw', theme, lightBg('draw', theme, { src: artPath('drawScene', theme), ratio: 0.9 }))
+      if (playScene === 'hub' && theme === 'light') return lightBg('states', theme, { src: '' })
       if (playScene !== 'hub' && theme === 'light') return lightBg(playScene === 'roulette' ? 'village' : playScene === 'note' ? 'note' : 'desk', theme, { src: '' })
       if (theme === 'dark') return { src: playScene === 'hub' ? '/art/dark/bg-workshop.webp' : playScene === 'roulette' ? '/art/dark/bg-sleigh.webp' : playScene === 'wish' ? '/art/dark/bg-wrap.webp' : '/art/dark/bg-desk.webp' }
       return { src: artPath(playScene === 'hub' ? 'playWorkshop' : playScene === 'roulette' ? 'playRouletteScene' : 'playScene', theme), ratio: 0.676 }

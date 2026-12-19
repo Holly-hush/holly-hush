@@ -1214,3 +1214,11 @@ html:not([data-theme="light"]) .scene-shell .page .hd p.gp-banner {
 html:not([data-theme="light"]) .scene-shell .page .pg-state {
   background: linear-gradient(180deg, rgba(8, 15, 36, 0.97), rgba(4, 9, 22, 0.98));
 }
+
+/* Start a group: the whole market picture, anchored to the bottom so nothing is cut off underneath. */
+html:not([data-theme="light"]) .scene-shell .art.art-full > img[src$="/bg-market.webp"] {
+  object-position: right bottom;
+}
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-market.webp"])::after {
+  background: linear-gradient(90deg, rgba(5, 11, 28, 0.6) 0%, rgba(5, 11, 28, 0.34) 38%, rgba(5, 11, 28, 0.1) 64%, rgba(5, 11, 28, 0) 84%);
+}

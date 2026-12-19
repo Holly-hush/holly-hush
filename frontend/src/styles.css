@@ -8597,3 +8597,61 @@ button.float-back:hover:not(:disabled) .leaf {
   padding-inline: 0;
   white-space: nowrap;
 }
+
+/* Show or hide the password: the page's own eye button sits inside the field, in both themes. The browser's own one is hidden so there are not two. */
+.paper .pw-wrap {
+  position: relative;
+  display: block;
+}
+.paper .pw-wrap input {
+  box-sizing: border-box;
+  width: 100%;
+  padding-right: 8.5cqw;
+}
+.paper input[type='password']::-ms-reveal,
+.paper input[type='password']::-ms-clear {
+  display: none;
+}
+.paper button.pw-eye {
+  position: absolute;
+  top: 50%;
+  right: 2.4cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.8cqw;
+  height: 3.8cqw;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  transform: translateY(-50%);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  filter: none;
+  opacity: 0.75;
+  cursor: pointer;
+}
+.paper button.pw-eye::after {
+  display: none;
+}
+.paper button.pw-eye:hover:not(:disabled),
+.paper button.pw-eye:active:not(:disabled) {
+  transform: translateY(-50%);
+  box-shadow: none;
+  filter: none;
+  opacity: 1;
+}
+.paper button.pw-eye:focus-visible {
+  outline: 2px solid #8a1226;
+  outline-offset: 2px;
+}
+
+/* Moving lights over the sign-in picture: clipped to the picture's own box and kept behind the letter. */
+.auth-glints {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}

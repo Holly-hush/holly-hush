@@ -72,6 +72,11 @@ const LIGHT_ART: Partial<Record<ArtName, string>> = {
   playNote: '/art/light/play-note.webp',
 }
 
+/** Dark uses the clean cut-out drum on the Try a draw card. The three small cards keep the older pictures, which have their titles painted in. */
+const DARK_ART: Partial<Record<ArtName, string>> = {
+  playDrum: '/art/dark/play-drum.webp',
+}
+
 export function artPath(name: ArtName, theme: Theme): string {
-  return (theme === 'light' ? LIGHT_ART[name] : undefined) ?? ART[name]
+  return (theme === 'light' ? LIGHT_ART[name] : DARK_ART[name]) ?? ART[name]
 }

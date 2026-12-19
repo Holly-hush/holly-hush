@@ -16,6 +16,7 @@ import { ThemeProvider } from './ui/ThemeMenu.tsx'
 import './styles.css'
 import './responsive.css'
 import './theme-light.css'
+import './theme-dark.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

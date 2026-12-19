@@ -33,7 +33,7 @@ function GroupCard({ api, groupId }: { api: Api; groupId: string }) {
   const { status, error, reload } = useGroup(api, groupId)
   if (!status) {
     return (
-      <section className="card">
+      <section className={error ? 'card mg-fail' : 'card'}>
         {error ? (
           <>
             <p className="message error" role="alert">{apiMessage(error)}</p>

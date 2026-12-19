@@ -22,9 +22,11 @@ export function Playground({ onScene }: { onScene?: (scene: PlayScene) => void }
   if (toy === 'hub') return <Hub onPick={setToy} onState={(phase) => { setStartAt(phase); setToy('draw') }} />
   return (
     <div className="pg">
-      <button type="button" className={toy === 'draw' ? 'pg-back hidden' : 'pg-back'} onClick={() => setToy('hub')}>
-        <span aria-hidden="true">←</span> <u>Playground</u>
-      </button>
+      {toy !== 'draw' && (
+        <button type="button" className="pg-back" onClick={() => setToy('hub')}>
+          <span aria-hidden="true">←</span> <u>Playground</u>
+        </button>
+      )}
       {toy === 'wish' && <WishlistToy />}
       {toy === 'roulette' && <RouletteToy />}
       {toy === 'note' && <NoteToy />}

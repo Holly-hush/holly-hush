@@ -60,6 +60,11 @@ export function Landing() {
         {theme === 'light' ? (
           <div className="start-light-scene" aria-hidden="true">
             <img className="start-scene" src={scene} alt="" />
+            <div className="start-trees">
+              <img className="sway sway-left" src={scene} alt="" />
+              <img className="sway sway-branch" src={scene} alt="" />
+              <img className="sway sway-right" src={scene} alt="" />
+            </div>
             <SceneGlints src={scene} />
           </div>
         ) : (

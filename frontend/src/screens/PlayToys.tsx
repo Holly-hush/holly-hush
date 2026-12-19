@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { LIMITS } from '@holly-hush/shared'
 import { HollyFlourish } from '../ui/Ornaments.tsx'
+import { useTheme } from '../ui/ThemeMenu.tsx'
 import { addWish, clampNote, IDEAS, NOTE_MAX, removeWish, spinTo, toggleWish, wishNotice, type Wish } from '../playToys.ts'
 
 function ToyHead({ title, id }: { title: string; id: string }) {
@@ -26,7 +27,7 @@ export function WishlistToy() {
     } else setNotice(wishNotice(r.reason))
   }
   return (
-    <section className="pg-panel pg-paper-panel">
+    <section className="pg-panel pg-paper-panel pg-toy-panel">
       <ToyHead title="Build a wishlist" id="tw" />
       <p className="pg-hint">Up to {LIMITS.wishlistItems.max} ideas. Tick them off as you like.</p>
       <form
@@ -63,6 +64,7 @@ export function WishlistToy() {
 
 /** A wheel of gift ideas. */
 export function RouletteToy() {
+  const light = useTheme() === 'light'
   const [turn, setTurn] = useState(0)
   const [pick, setPick] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
@@ -84,7 +86,7 @@ export function RouletteToy() {
   }
   const idea = pick === null ? null : IDEAS[pick]
   return (
-    <section className="pg-panel pg-roulette-panel">
+    <section className="pg-panel pg-roulette-panel pg-toy-panel">
       <ToyHead title="Gift idea roulette" id="tr" />
       <div className="pg-wheelbox">
         <span className="pg-pointer" aria-hidden="true">
@@ -93,7 +95,7 @@ export function RouletteToy() {
         <div className="pg-wheel" style={{ transform: `rotate(${turn}deg)` }} aria-hidden="true">
           {IDEAS.map((x, i) => (
             <span key={x.key} className={`pg-seg seg-${i}${pick === i ? ' win' : ''}`}>
-              <img src={x.img} alt="" />
+              <img src={light ? x.light : x.img} alt="" />
             </span>
           ))}
           <span className="pg-axle" />
@@ -102,7 +104,7 @@ export function RouletteToy() {
       <div className={`pg-result${idea ? ' show' : ''}`} role="status">
         {idea ? (
           <>
-            <img src={idea.img} alt="" />
+            <img src={light ? idea.light : idea.img} alt="" />
             <div>
               <strong>{idea.label}</strong>
               <span>{idea.tip}</span>
@@ -119,25 +121,43 @@ export function RouletteToy() {
   )
 }
 
-/** A card to write a note on. */
+/** A card to write a note on. Sealing it shows a closed envelope, and the note can be copied. */
 export function NoteToy() {
   const [text, setText] = useState('')
   const [sealed, setSealed] = useState(false)
+  const [copied, setCopied] = useState(false)
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text || 'Merry Christmas!')
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      setCopied(false)
+    }
+  }
   return (
-    <section className="pg-panel pg-paper-panel">
-      <ToyHead title="Write a gift note" id="tn" />
-      <div className={`pg-notecard${sealed ? ' sealed' : ''}`}>
-        {sealed ? (
-          <p className="pg-sealed-text">{text || 'Merry Christmas!'}</p>
-        ) : (
+    <section className={`pg-panel pg-paper-panel pg-toy-panel pg-note-panel${sealed ? ' pg-sealed-panel' : ''}`}>
+      <ToyHead title={sealed ? 'Your note is sealed' : 'Write a gift note'} id="tn" />
+      {sealed ? (
+        <div className="pg-sealed-view">
+          <img src="/art/light/note-sealed.webp" alt="A sealed envelope with a red wax snowflake seal" />
+        </div>
+      ) : (
+        <div className="pg-notecard">
           <textarea value={text} maxLength={NOTE_MAX} onChange={(e) => setText(clampNote(e.target.value))} placeholder="Dear friend, merry Christmas…" aria-label="Your note" rows={4} />
-        )}
-        <span className="pg-count">
-          {text.length}/{NOTE_MAX}
-        </span>
-      </div>
+          <img className="pg-wax" src="/art/light/seal.png" alt="" />
+          <span className="pg-count">
+            {text.length}/{NOTE_MAX}
+          </span>
+        </div>
+      )}
       <div className="pg-actions">
-        <button type="button" className="pg-red" onClick={() => setSealed((v) => !v)}>
+        {sealed && (
+          <button type="button" className="pg-red" onClick={copy} aria-live="polite">
+            {copied ? 'Copied' : 'Copy note'}
+          </button>
+        )}
+        <button type="button" className={sealed ? 'pg-red pg-ghost' : 'pg-red'} onClick={() => setSealed((v) => !v)}>
           {sealed ? 'Edit note' : 'Seal it'}
         </button>
         {text && !sealed && (

@@ -44,20 +44,20 @@ export const ART = {
 type ArtName = keyof typeof ART
 
 const LIGHT_ART: Partial<Record<ArtName, string>> = {
-  startScene: '/art/light/welcome-santa.png',
-  startLogo: '/art/light/welcome-logo.png',
+  startScene: '/art/light/welcome-santa.webp',
+  startLogo: '/art/light/welcome-logo.webp',
   signinScene: '/art/light/signin-mailbox.jpg',
   postOffice: '/art/light/post-office.jpg',
-  sleighMoon: '/art/light/home-village.png',
-  homeOrnaments: '/art/light/home-ornaments.png',
+  sleighMoon: '/art/light/home-village.webp',
+  homeOrnaments: '/art/light/home-ornaments.webp',
   homeGift: '/art/light/home-gift.png',
   homeLetter: '/art/light/home-letter.png',
-  snowmenPair: '/art/light/my-groups-snowmen.png',
+  snowmenPair: '/art/light/my-groups-snowmen.webp',
   snowmenLights: '/art/light/exclusions-snowmen.jpg',
   market: '/art/light/market.jpg',
   bells: '/art/light/group-ready.jpg',
   train: '/art/light/train.jpg',
-  hallTree: '/art/light/group-square.png',
+  hallTree: '/art/light/group-square.webp',
   balconyWrapped: '/art/light/balcony.jpg',
   balconyQuiet: '/art/light/integrity-book.jpg',
   globe: '/art/light/snow-globe.jpg',
@@ -66,10 +66,10 @@ const LIGHT_ART: Partial<Record<ArtName, string>> = {
   playScene: '/art/light/workshop-room.jpg',
   playWorkshop: '/art/light/workshop.jpg',
   playRouletteScene: '/art/light/roulette-workshop.jpg',
-  playDrum: '/art/light/play-drum.jpg',
-  playWish: '/art/light/play-wish.jpg',
-  playRoulette: '/art/light/play-roulette.jpg',
-  playNote: '/art/light/play-note.jpg',
+  playDrum: '/art/light/play-drum.webp',
+  playWish: '/art/light/play-wish.webp',
+  playRoulette: '/art/light/play-roulette.webp',
+  playNote: '/art/light/play-note.webp',
 }
 
 export function artPath(name: ArtName, theme: Theme): string {

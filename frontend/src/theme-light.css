@@ -234,11 +234,6 @@
   max-width: 100%;
 }
 
-[data-theme="light"] .scene-shell .page .sg-form:has(.sg-first) .sg-actions {
-  flex-direction: column;
-  align-items: center;
-}
-
 [data-theme="light"] .scene-shell .page :is(.rv-idea, .pairs-cards li, .mg-card.compact.finished) {
   opacity: 1;
 }
@@ -378,17 +373,6 @@
 
 [data-theme="light"] .scene-shell .page .pairs-search input {
   background: transparent;
-}
-
-[data-theme="light"] .scene-shell .page .pairs-daycard::after {
-  content: '';
-  position: absolute;
-  inset: auto auto 0 100%;
-  width: calc(var(--uw) * 220);
-  aspect-ratio: 167 / 201;
-  background: url('/art/light/ready-globe.jpg') center / contain no-repeat;
-  mask-image: radial-gradient(ellipse 67% 72%, #000 55%, transparent 98%);
-  pointer-events: none;
 }
 
 [data-theme="light"] .scene-shell .page :is(
@@ -1239,10 +1223,6 @@
     object-position: right center;
   }
 
-  [data-theme="light"] .scene-shell .page .pairs-daycard::after {
-    display: none;
-  }
-
   [data-theme="light"] .scene-shell:has(.home) .page {
     padding-block: calc(var(--u) * 34) calc(var(--u) * 46);
   }
@@ -1493,12 +1473,6 @@
 }
 
 @media (min-width: 821px) and (min-height: 521px), (min-width: 821px) and (orientation: portrait) {
-  [data-theme="light"] .scene-shell:has(.home) .page {
-    --u: max(0.5px, min(calc(100vw / 1672), calc(100vh / 941)));
-    --uw: var(--u);
-    padding-top: calc(var(--u) * 72);
-  }
-
   [data-theme="light"] .scene-shell:has(.home) .art:has(img[src$="/home-village.png"]) {
     --light-scene-width: calc(var(--uw) * 558);
   }
@@ -1613,10 +1587,6 @@
 [data-theme="light"] .home .hc-go {
   box-shadow: inset 0 0.08em #ffffff4f, inset 0 -0.09em #68081f32,
     0 0.3rem 0.55rem #7d102630;
-}
-
-[data-theme="light"] .scene-shell:has(.home) .page {
-  animation: none;
 }
 
 [data-theme="light"] .scene-shell:has(.home) .art:has(img[src$="/home-village.png"]) .flake {
@@ -2243,7 +2213,7 @@
   mask-image: none;
 }
 
-[data-theme="light"] .scene-shell .art.art-full img {
+[data-theme="light"] .scene-shell .art.art-full > img {
   animation: none;
   filter: none;
   object-position: right center;
@@ -2619,12 +2589,822 @@
   text-underline-offset: 0.2em;
 }
 
-/* Falling snow and twinkling gold on the start picture: soft, and above the picture only */
-[data-theme="light"] .start-light-scene .glints .flake {
-  background: #fff;
-  box-shadow: 0 0 0.35rem #ffffffd9, 0 0 0.12rem #9db7d68c;
+/* Start page: the trees sway a little. Each layer is the same picture, cut out around one tree with a soft edge and rocked
+   from its base. The box has the picture's shape and sits where the picture sits, so the cut-outs line up at any window size. */
+[data-theme="light"] .start-trees {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: max(100%, calc(100vw * 941 / 1672));
+  aspect-ratio: 1672 / 941;
+  pointer-events: none;
+}
+[data-theme="light"] .start-trees .sway {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  animation: treeSway 7s ease-in-out infinite alternate;
+  will-change: transform;
+}
+[data-theme="light"] .start-trees .sway-left {
+  mask-image: radial-gradient(ellipse 8.4% 22% at 5.7% 51%, #000 52%, transparent 100%);
+  transform-origin: 5.7% 70%;
+}
+[data-theme="light"] .start-trees .sway-branch {
+  mask-image: radial-gradient(ellipse 8.8% 12% at 5.5% 79%, #000 52%, transparent 100%);
+  transform-origin: 4% 92%;
+  animation-duration: 8.5s;
+  animation-delay: -3s;
+}
+[data-theme="light"] .start-trees .sway-right {
+  mask-image: radial-gradient(ellipse 9.6% 21% at 93% 16%, #000 52%, transparent 100%);
+  transform-origin: 100% 38%;
+  animation-duration: 9s;
+  animation-delay: -5s;
+}
+@keyframes treeSway {
+  from { transform: rotate(-0.55deg) translateX(-0.12%); }
+  to { transform: rotate(0.55deg) translateX(0.12%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="light"] .start-trees .sway { animation: none; }
 }
 
-[data-theme="light"] .start-light-scene .glints .spark {
-  filter: drop-shadow(0 0 0.3rem #ffd98a) drop-shadow(0 0 0.1rem #fff);
+/* Start page type as in the design: serif on the buttons, bold Cormorant on the two links */
+[data-theme="light"] .start .start-btn {
+  font-family: 'Playfair Display', serif;
+  font-weight: 500;
+}
+[data-theme="light"] .start .start-links .link {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: clamp(1.1rem, calc(var(--u) * 36), 2.3rem);
+}
+
+/* Start a group and Join a group: one layout, no scrolling.
+   Same title gap, card padding, field spacing and button row on both; the card shrinks with the window height. */
+[data-theme="light"] .scene-shell .page .sg {
+  padding-top: calc(var(--u) * 8);
+}
+[data-theme="light"] .scene-shell .page h1.sg-title {
+  margin-bottom: clamp(10px, 3.2vh, calc(var(--u) * 36));
+}
+[data-theme="light"] .scene-shell .page :is(.sg-form, .sg-ready) {
+  padding: clamp(14px, 2.6vh, calc(var(--u) * 24)) calc(var(--u) * 24);
+}
+[data-theme="light"] .scene-shell .page .sg-grid {
+  gap: clamp(8px, 1.6vh, calc(var(--u) * 18)) calc(var(--u) * 32);
+}
+[data-theme="light"] .scene-shell .page .sg-wide {
+  max-width: none;
+  margin-top: clamp(8px, 1.6vh, calc(var(--u) * 18));
+}
+[data-theme="light"] .scene-shell .page .sg-field > span:first-child {
+  margin-bottom: clamp(4px, 0.9vh, calc(var(--u) * 12));
+}
+[data-theme="light"] .scene-shell .page .sg-help {
+  margin-top: clamp(4px, 0.8vh, calc(var(--u) * 8));
+}
+[data-theme="light"] .scene-shell .page .sg-rule {
+  margin: clamp(10px, 2.2vh, calc(var(--u) * 30)) 0 clamp(8px, 1.8vh, calc(var(--u) * 24));
+}
+[data-theme="light"] .scene-shell .page .sg-actions {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+}
+@media (max-height: 700px) {
+  [data-theme="light"] .scene-shell .page h1.sg-title {
+    font-size: clamp(34px, 7vh, calc(var(--u) * 79));
+  }
+  [data-theme="light"] .scene-shell .page .sg-field input,
+  [data-theme="light"] .scene-shell .page .sg-field select {
+    min-height: 0;
+    height: clamp(34px, 5.6vh, 46px);
+  }
+}
+
+/* Sidebar pages: one title, one subtitle, one top spacing, and cards with shading only (no gold ring) */
+[data-theme="light"] .scene-shell .page :is(.home-title, h1.mg-title, h1.sg-title, h1.pg-title) {
+  margin: 0;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(2.35rem, calc(var(--u) * 79), 6rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--light-navy);
+  text-shadow: none;
+}
+[data-theme="light"] .scene-shell .page :is(.home-sub, p.mg-note, p.pg-lead) {
+  margin: calc(var(--u) * 8) 0 calc(var(--u) * 30);
+  font-family: var(--body);
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(1.05rem, calc(var(--u) * 25), 1.8rem);
+  line-height: 1.3;
+  color: var(--light-navy);
+  text-shadow: none;
+}
+[data-theme="light"] .scene-shell .page h1.sg-title {
+  margin-bottom: clamp(10px, 3.2vh, calc(var(--u) * 36));
+}
+[data-theme="light"] .scene-shell .page .home,
+[data-theme="light"] .scene-shell .page .sg,
+[data-theme="light"] .scene-shell .page .pg-hub,
+[data-theme="light"] .scene-shell .page .mg {
+  padding-top: calc(var(--u) * 8);
+  margin-top: 0;
+}
+[data-theme="light"] .home .hc,
+[data-theme="light"] .home button.hc:hover:not(:disabled),
+[data-theme="light"] .scene-shell .page section.mg-card {
+  border-color: transparent;
+  box-shadow: 0 0.15rem 0.3rem #60412d14, 0 1rem 2.4rem -0.4rem #60412d38, 0 2.2rem 4rem -1.2rem #3a2a4a33, inset 0 0.1rem 0 #ffffffd9, inset 0 -0.1rem 0.4rem #ffffff55;
+}
+[data-theme="light"] .scene-shell .page:is(:has(> .home), :has(> .sg), :has(> .pg-hub), :has(> h1.mg-title)) {
+  padding-top: calc(var(--u) * 33);
+}
+[data-theme="light"] .scene-shell .page h1.mg-title {
+  margin-top: calc(var(--u) * 8);
+}
+
+/* Header: the same size, spacing and type as the dark header, centred top to bottom */
+[data-theme="light"] .hh-top .hh-logo img {
+  height: calc(var(--u) * 49);
+  filter: none;
+}
+[data-theme="light"] .hh-top button.hh-signout {
+  font-family: 'Nunito Sans', var(--body);
+  font-weight: 600;
+}
+[data-theme="light"] .hh-top .theme-menu summary {
+  color: #c9861b;
+}
+[data-theme="light"] .theme-menu-corner summary {
+  color: #c9861b;
+}
+
+/* Try a draw steps: the same type as the group names on My groups, a little larger */
+[data-theme="light"] .scene-shell .page .td :is(.td-lab, .td-stepname) {
+  font-family: 'Playfair Display', serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(1.3rem, calc(var(--u) * 34), 2rem);
+  color: var(--light-navy);
+}
+
+/* Stage pills: a soft lift on hover so they read as links */
+[data-theme="light"] .scene-shell .page .td-steps button.td-stepbtn:hover .td-lab {
+  background: #f6d7d899;
+}
+[data-theme="light"] .scene-shell .page .td-steps button.td-stepbtn:focus-visible {
+  outline-color: var(--light-focus);
+}
+
+/* Back to Playground: plain text, no box */
+[data-theme="light"] .scene-shell .page .td-presets button.td-back,
+[data-theme="light"] .scene-shell .page .td-presets button.td-back:hover:not(:disabled) {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: var(--light-navy);
+  text-decoration: underline;
+  text-decoration-color: #17274166;
+  text-underline-offset: 0.2em;
+}
+
+/* Group page, exclusions and the rest: cards and banners are shaded, not outlined */
+[data-theme="light"] .scene-shell .page .hd :is(section.gp-card, .hd-side > section.card) {
+  box-shadow: 0 0.15rem 0.3rem #60412d14, 0 1rem 2.2rem -0.4rem #60412d33, 0 2rem 3.6rem -1.2rem #3a2a4a2e, inset 0 0.1rem 0 #ffffffd9;
+}
+[data-theme="light"] .scene-shell .page .hd p.gp-banner {
+  box-shadow: 0 0.2rem 0.5rem #2d577326, 0 0.9rem 1.8rem -0.5rem #2d57733d, inset 0 0.1rem 0 #ffffffcc;
+}
+[data-theme="light"] .scene-shell .page fieldset.ex-add {
+  border-color: transparent;
+  box-shadow: 0 0.15rem 0.3rem #60412d14, 0 0.9rem 2rem -0.5rem #60412d2e, inset 0 0.1rem 0 #ffffffd9;
+}
+[data-theme="light"] .scene-shell .page ul.ex-list {
+  border-color: transparent;
+}
+
+/* Red buttons: one size, one type, one shape on every screen
+   (Open my group, Open group, Create group, Join group, Start here, Draw the names, Reveal my match, Save, and the rest). */
+[data-theme="light"] :is(.home .hc-go, .scene-shell .page :is(
+  button.sg-cta, .mg-card button.mg-open, .hd .gp-draw button.gp-cta, button.gp-cta, button.rv-cta,
+  button.gi-go, button.ex-save, button.ig-btn, .td button.td-draw, .pg-hub .pg-card-draw .pg-card-kicker
+)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  box-sizing: border-box;
+  height: max(2.75rem, calc(var(--u) * 60));
+  min-height: 0;
+  min-width: calc(var(--u) * 270);
+  padding: 0 calc(var(--u) * 36);
+  border-radius: 999px;
+  font-family: 'Playfair Display', serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: clamp(1.05rem, calc(var(--u) * 30), 1.9rem);
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+[data-theme="light"] .scene-shell .page :is(button.sg-cta, button.sg-cta.ready, button.ex-save, button.gp-cta, button.rv-cta, .hd .gp-draw button.gp-cta) {
+  width: auto;
+}
+[data-theme="light"] .scene-shell .page .td button.td-draw {
+  width: 100%;
+}
+[data-theme="light"] .scene-shell .page .pg-hub .pg-card-draw .pg-card-kicker {
+  margin-top: calc(var(--u) * 12);
+  min-width: 0;
+  padding: 0 calc(var(--u) * 30);
+}
+
+/* Playground: narrower, so the cards stop short of the house and lamp in the picture (Home and My groups end about here too) */
+@media (min-width: 1050px) and (min-height: 521px) {
+  [data-theme="light"] .scene-shell .page:has(.pg-hub) {
+    max-width: min(calc(var(--uw) * 880), 92%);
+  }
+}
+
+/* Home: the cards run up to the edge of the picture, as the cards do on the other pages */
+[data-theme="light"] .home .home-cards {
+  max-width: calc(var(--uw) * 840);
+}
+[data-theme="light"] .home button.hc:not(.wide) .hc-title {
+  font-size: clamp(1.15rem, calc(var(--uw) * 29), 1.9rem);
+  white-space: nowrap;
+}
+[data-theme="light"] .home button.hc:not(.wide) .hc-art {
+  width: calc(var(--uw) * 130);
+}
+
+/* Try a draw: the stage pills hold their number circles inside the pill */
+[data-theme="light"] .scene-shell .page .td-steps .td-lab {
+  align-items: center;
+  gap: calc(var(--uw) * 12);
+  min-height: max(2.4rem, calc(var(--u) * 52));
+  padding-block: 0;
+}
+[data-theme="light"] .scene-shell .page .td-steps .td-dot {
+  box-sizing: border-box;
+  width: max(1.7rem, calc(var(--u) * 40));
+  height: max(1.7rem, calc(var(--u) * 40));
+  border-width: max(1.5px, calc(var(--u) * 2));
+}
+[data-theme="light"] .scene-shell .page .td-steps .td-dot::before {
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+  font-size: max(0.85rem, calc(var(--u) * 22));
+}
+
+/* Drawn and Locked: no string of lights, snowflake or flourish crowding the title; a single gold rule under it instead */
+[data-theme="light"] .scene-shell .page .td-drawn :is(.td-lights, .td-snow, .orn-flourish) {
+  display: none;
+}
+[data-theme="light"] .scene-shell .page .td-drawn .td-state {
+  margin: calc(var(--u) * 4) 0 0;
+}
+[data-theme="light"] .scene-shell .page .td-drawn .td-state::after {
+  content: '';
+  display: block;
+  width: min(60%, calc(var(--u) * 260));
+  height: max(1px, calc(var(--u) * 2));
+  margin: calc(var(--u) * 14) auto calc(var(--u) * 6);
+  background: linear-gradient(90deg, transparent, #c9964a 30%, #c9964a 70%, transparent);
+}
+
+/* Start again and Back to Playground: two plain links on one line, no boxes */
+[data-theme="light"] .scene-shell .page .td:not(:has(.td-people)) .td-presets {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 48);
+  margin-top: calc(var(--u) * 22);
+}
+[data-theme="light"] .scene-shell .page .td:not(:has(.td-people)) .td-presets span {
+  display: flex;
+  align-items: center;
+}
+[data-theme="light"] .scene-shell .page .td:not(:has(.td-people)) .td-presets button,
+[data-theme="light"] .scene-shell .page .td:not(:has(.td-people)) .td-presets button:hover:not(:disabled) {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: var(--light-navy);
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: clamp(1.1rem, calc(var(--u) * 30), 1.8rem);
+  line-height: 1.2;
+  text-decoration: underline;
+  text-decoration-color: #17274166;
+  text-underline-offset: 0.2em;
+}
+
+/* Train picture: soft steam rises from the chimney and drifts left, over the picture's own painted cloud.
+   The frame has the picture's shape and sits where the picture sits (right edge, centred), so the chimney stays under the puffs. */
+[data-theme="light"] .scene-shell .art.art-full {
+  container-type: size;
+}
+[data-theme="light"] .art-full .train-smoke {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  height: max(100cqh, calc(100cqw * 9 / 16));
+  aspect-ratio: 16 / 9;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+[data-theme="light"] .art-full .train-smoke .puff {
+  position: absolute;
+  left: 80.3%;
+  top: 39.5%;
+  width: 6.5%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffffeb 0%, #fff7f3b3 42%, transparent 70%);
+  filter: blur(0.4rem);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.35);
+  animation: trainPuff 6.5s ease-out infinite;
+}
+@keyframes trainPuff {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+  14% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(calc(-50% - 110%), calc(-50% - 150%)) scale(2.4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="light"] .art-full .train-smoke .puff { animation: none; display: none; }
+}
+
+/* Try a draw stage pills: even inset all round, one flat colour for the current stage in every state */
+[data-theme="light"] .scene-shell .page .td .td-steps {
+  gap: calc(var(--u) * 8);
+  padding: max(4px, calc(var(--u) * 7));
+  box-shadow: 0 0.15rem 0.3rem #60412d14, 0 0.7rem 1.6rem -0.5rem #60412d2e;
+}
+[data-theme="light"] .scene-shell .page .td[data-draw-state] .td-steps li.now .td-lab {
+  background: #f6d7d8;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* The repaired / locked notice: no picture cut off in the corner */
+[data-theme="light"] .scene-shell .page .td-status img {
+  display: none;
+}
+
+/* Add a person stays in the top left of the list; people are added after it */
+[data-theme="light"] .scene-shell .page .td-people ul > li:last-child {
+  order: -1;
+}
+
+/* Home never scrolls: no bottom padding, so the cards fit the window at any shape */
+[data-theme="light"] .scene-shell .page:has(> .home) {
+  padding-bottom: 0;
+}
+
+/* Stage pills: the pill is the same height as the space inside the bar, with the same gap on all four sides,
+   so the rounded ends sit evenly inside the bar's ends */
+[data-theme="light"] .scene-shell .page .td .td-steps {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 0;
+  padding: max(4px, calc(var(--u) * 6));
+  gap: max(4px, calc(var(--u) * 6));
+  border: 0;
+  border-radius: 999px;
+}
+[data-theme="light"] .scene-shell .page .td .td-steps li,
+[data-theme="light"] .scene-shell .page .td .td-steps button.td-stepbtn,
+[data-theme="light"] .scene-shell .page .td .td-steps .td-lab {
+  border-radius: 999px;
+}
+[data-theme="light"] .scene-shell .page .td[data-draw-state] .td-steps li,
+[data-theme="light"] .scene-shell .page .td[data-draw-state] .td-steps li.now,
+[data-theme="light"] .scene-shell .page .td[data-draw-state] .td-steps li.done {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+
+/* Parts of a picture that rock gently (the snowmen, the star): the same picture cut out around them and turned about a pivot */
+[data-theme="light"] .glints .sway {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  will-change: transform;
+  animation: partRock 4s ease-in-out infinite alternate;
+}
+@keyframes partRock {
+  from { transform: rotate(calc(var(--deg, 1deg) * -1)); }
+  to { transform: rotate(var(--deg, 1deg)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="light"] .glints .sway { animation: none; display: none; }
+}
+
+/* Lights and moving parts on a full-width scene: a frame with the picture's shape, where the picture sits (right edge, centred) */
+[data-theme="light"] .art-full .art-fullframe {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  height: max(100cqh, calc(100cqw / var(--ar, 1.78)));
+  aspect-ratio: var(--ar, 1.78);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* Softer edges: the header line and the sidebar outline are a light gold, not a hard brown or gold line */
+[data-theme="light"] .hh-top::after {
+  background: linear-gradient(90deg, #e3c9a000, #e3c9a0cc 12%, #e3c9a0cc 88%, #e3c9a000);
+  height: 2px;
+}
+[data-theme="light"] .scene-shell .sb-arch {
+  border-color: #e6cfa57a;
+  box-shadow: inset 0 0 0 0.15rem #fff9edc7, 0 0.75rem 1.35rem #72503622, 0 1.35rem 2.4rem -0.65rem #7250363d;
+}
+
+/* Sidebar: every icon sits in the same box, so the labels start on one line */
+[data-theme="light"] .sb button.sb-item:not(.small) .sb-icon {
+  flex: none;
+  width: calc(var(--u) * 90) !important;
+  display: grid;
+  place-items: center;
+}
+[data-theme="light"] .sb button.sb-item:not(.small) .sb-icon img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(var(--u) * 78);
+  object-fit: contain;
+}
+[data-theme="light"] .sb button.sb-item:not(.small) .sb-label {
+  text-align: left;
+}
+
+/* Theme choices, light: a cream pill with a gold edge, the chosen part tinted */
+[data-theme="light"] .theme-menu,
+[data-theme="light"] .hh-top .theme-menu,
+[data-theme="light"] .theme-menu-corner {
+  border-color: #c9a45a;
+  background: #fdf6ea;
+  color: #8a7456;
+  box-shadow: 0 0.15rem 0.5rem #72503624;
+}
+[data-theme="light"] .theme-menu button:hover {
+  background: #f6ead3;
+  color: #7a5a22;
+}
+[data-theme="light"] .theme-menu button[aria-pressed='true'],
+[data-theme="light"] .theme-menu button[aria-pressed='true']:hover {
+  background: #f4e6cf;
+  color: #9a6a1c;
+  box-shadow: 0 0 0 0.1rem #e6cfa5, 0 0.1rem 0.35rem #72503622;
+}
+
+/* The Playground pictures are cut-outs with a clear background, so they sit straight on the cards with no edge fade */
+[data-theme="light"] .scene-shell .page .pg-hub .pg-card img {
+  mask-image: none;
+  -webkit-mask-image: none;
+  filter: drop-shadow(0 calc(var(--u) * 8) calc(var(--u) * 10) #5a3a2a33);
+}
+@media (min-width: 821px) {
+  [data-theme="light"] .scene-shell .page .pg-hub .pg-card-draw img {
+    width: auto;
+    max-width: 52%;
+    height: 94%;
+    object-fit: contain;
+    object-position: right center;
+  }
+  [data-theme="light"] .scene-shell .page .pg-hub button.pg-card:not(.pg-card-draw) img {
+    width: 40%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
+
+/* Sealed note buttons match the other large buttons */
+[data-theme="light"] .scene-shell .page .pg-note-panel .pg-actions button {
+  height: max(2.75rem, calc(var(--u) * 60));
+  min-width: calc(var(--u) * 230);
+  padding: 0 calc(var(--u) * 30);
+  font: 600 clamp(1.05rem, calc(var(--u) * 30), 1.9rem) / 1 'Playfair Display', serif;
+  border-radius: 999px;
+}
+
+/* Sidebar as in the reference: a fine gold edge and a soft rose-tinted shadow */
+[data-theme="light"] .scene-shell .sb-arch {
+  border-color: #d4a94f;
+  box-shadow: inset 0 0 0 0.12rem #fff9edd9, 0 0 0 0.06rem #d4a94f99, 0 0.6rem 1.4rem #d98a8a38, 0 1.6rem 3rem -0.6rem #c9707a47;
+}
+[data-theme="light"] .scene-shell .page .pg-note-panel .pg-actions button {
+  width: calc(var(--u) * 230);
+  min-width: 0;
+  padding: 0;
+}
+
+/* Try a draw: the title, line and stage bar sit in the same places in every stage */
+[data-theme="light"] .scene-shell .page .td:not(:has(.td-people)) .td-lead {
+  margin-block-start: calc(var(--u) * 19);
+}
+[data-theme="light"] .scene-shell .page .td:not(:has(.td-people)) .td-steps {
+  margin-inline: 0;
+  margin-block-end: calc(var(--u) * 4);
+}
+[data-theme="light"] .scene-shell .page .td:not(:has(.td-people)) .td-steps + .td-card {
+  margin-block-start: calc(var(--u) * 16);
+}
+
+/* "Join instead" and "Start a group instead" are the same outlined pill as "Edit note", the same size as the red button beside them */
+[data-theme="light"] .scene-shell .page .sg button.sg-join {
+  box-sizing: border-box;
+  height: max(2.75rem, calc(var(--u) * 60));
+  min-width: calc(var(--u) * 270);
+  padding: 0 calc(var(--u) * 36);
+  border: 1px solid #98743c;
+  border-radius: 999px;
+  background: #fff8ee;
+  box-shadow: none;
+  color: var(--light-navy);
+  font: 600 clamp(1.05rem, calc(var(--u) * 30), 1.9rem) / 1 'Playfair Display', serif;
+  text-decoration: none;
+}
+[data-theme="light"] .scene-shell .page .sg button.sg-join:hover:not(:disabled) {
+  background: #f6ead3;
+  box-shadow: none;
+}
+
+/* Sidebar icons: a soft warm shadow instead of the dark one, so pressing a tab shows no black edge */
+[data-theme="light"] .sb .sb-icon {
+  filter: drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 6) #7a4a2a33);
+}
+[data-theme="light"] .sb .sb-item.small .sb-icon img {
+  filter: drop-shadow(0 calc(var(--u) * 2) calc(var(--u) * 3) #7a4a2a33) saturate(1.05);
+}
+[data-theme="light"] .sb button.sb-item,
+[data-theme="light"] .sb button.sb-item:active:not(:disabled),
+[data-theme="light"] .sb button.sb-item:focus {
+  -webkit-tap-highlight-color: transparent;
+  text-shadow: none;
+}
+[data-theme="light"] .sb button.sb-item:active:not(:disabled) {
+  transform: none;
+}
+
+/* Gift idea roulette, light: pastel quarters, a gold rim and cut-out pictures, small enough to sit in the same card size as the other two toys */
+[data-theme="light"] .scene-shell .page .pg-toy-panel {
+  box-sizing: border-box;
+  height: calc(var(--u) * 565);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+[data-theme="light"] .scene-shell .page .pg-wishes {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+[data-theme="light"] .scene-shell .page .pg-wheelbox {
+  width: calc(var(--u) * 270);
+  height: calc(var(--u) * 285);
+  margin-top: calc(var(--u) * 4);
+}
+[data-theme="light"] .scene-shell .page .pg-wheel {
+  left: calc(var(--u) * 15);
+  top: calc(var(--u) * 30);
+  width: calc(var(--u) * 240);
+  height: calc(var(--u) * 240);
+  border: calc(var(--u) * 5) solid #dcae55;
+  background: conic-gradient(from 0deg, #d9e8d3 0 25%, #d6e7ef 0 50%, #e0d6ef 0 75%, #f7d8d8 0 100%);
+  box-shadow: 0 calc(var(--u) * 6) calc(var(--u) * 16) #7a4a2a33, inset 0 0 calc(var(--u) * 10) #ffffff99;
+}
+[data-theme="light"] .scene-shell .page .pg-wheel::before {
+  display: none;
+}
+[data-theme="light"] .scene-shell .page .pg-seg {
+  width: calc(var(--u) * 84);
+  height: calc(var(--u) * 84);
+  margin: calc(var(--u) * -42) 0 0 calc(var(--u) * -42);
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 4) #5a3a2a33);
+}
+[data-theme="light"] .scene-shell .page .pg-seg img {
+  object-fit: contain;
+}
+[data-theme="light"] .scene-shell .page .pg-seg.win {
+  filter: drop-shadow(0 0 calc(var(--u) * 8) #f2b94acc);
+}
+[data-theme="light"] .scene-shell .page .pg-seg.seg-0 { transform: rotate(45deg) translateY(calc(var(--u) * -66)) rotate(-45deg); }
+[data-theme="light"] .scene-shell .page .pg-seg.seg-1 { transform: rotate(135deg) translateY(calc(var(--u) * -66)) rotate(-135deg); }
+[data-theme="light"] .scene-shell .page .pg-seg.seg-2 { transform: rotate(225deg) translateY(calc(var(--u) * -66)) rotate(-225deg); }
+[data-theme="light"] .scene-shell .page .pg-seg.seg-3 { transform: rotate(315deg) translateY(calc(var(--u) * -66)) rotate(-315deg); }
+[data-theme="light"] .scene-shell .page .pg-axle {
+  width: calc(var(--u) * 30);
+  height: calc(var(--u) * 30);
+  margin: calc(var(--u) * -15) 0 0 calc(var(--u) * -15);
+  box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 4) #7a4a2a55, inset 0 0 0 calc(var(--u) * 2) #fff3c8;
+}
+[data-theme="light"] .scene-shell .page .pg-pointer {
+  font-size: calc(var(--u) * 34);
+  text-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 4) #7a1a2a55;
+}
+[data-theme="light"] .scene-shell .page .pg-roulette-panel .pg-result {
+  width: min(100%, calc(var(--uw) * 420));
+  min-height: calc(var(--u) * 64);
+  margin: calc(var(--u) * 6) 0 calc(var(--u) * 10);
+  padding: calc(var(--u) * 4) calc(var(--uw) * 14);
+}
+[data-theme="light"] .scene-shell .page .pg-roulette-panel .pg-result.show {
+  background: #fff8ee;
+  border-color: transparent;
+  box-shadow: 0 0.1rem 0.25rem #60412d14, 0 0.5rem 1rem -0.4rem #60412d30;
+}
+[data-theme="light"] .scene-shell .page .pg-roulette-panel .pg-result img {
+  width: calc(var(--u) * 52);
+  height: calc(var(--u) * 52);
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
+}
+[data-theme="light"] .scene-shell .page .pg-roulette-panel .pg-result strong {
+  font-size: calc(var(--u) * 26);
+  color: var(--light-navy);
+}
+[data-theme="light"] .scene-shell .page .pg-roulette-panel .pg-result span {
+  font-size: calc(var(--u) * 19);
+  color: var(--light-muted);
+}
+[data-theme="light"] .scene-shell .page .pg-roulette-panel .pg-result em {
+  font-size: calc(var(--u) * 28);
+  color: var(--light-navy);
+}
+[data-theme="light"] .scene-shell .page .pg-roulette-panel button.pg-red {
+  width: calc(var(--u) * 230);
+  height: max(2.75rem, calc(var(--u) * 60));
+  padding: 0;
+  font: 600 clamp(1.05rem, calc(var(--u) * 30), 1.9rem) / 1 'Playfair Display', serif;
+  border-radius: 999px;
+}
+
+/* The buttons sit centred between the line above them and the bottom of the card */
+[data-theme="light"] .scene-shell .page .sg-form:has(.sg-rule) {
+  padding-bottom: clamp(8px, 1.8vh, calc(var(--u) * 24));
+}
+
+/* Try a draw colours follow the theme: blue people, peach block, mint couples and drawn card; Locked is a soft pink */
+[data-theme="light"] .scene-shell .page .td[data-draw-state='locked'] .td-drawn {
+  --panel-bg: #fbe3e9;
+}
+[data-theme="light"] .scene-shell .page .td[data-draw-state='locked'] :is(.td-ribbon span, .td-status.locked) {
+  background: #f7d3de;
+}
+
+/* Drawn and Locked on shorter windows: tighter spacing so the whole stage fits without scrolling */
+@media (min-width: 821px) and (max-height: 900px) {
+  [data-theme="light"] .scene-shell .page .td[data-draw-state='drawn'],
+  [data-theme="light"] .scene-shell .page .td[data-draw-state='locked'] {
+    --tight: clamp(0.5, calc((100vh - 640px) / 260), 1);
+  }
+  [data-theme="light"] .scene-shell .page .td-drawn .td-state {
+    font-size: clamp(1.7rem, 4.6vh, 3rem);
+    margin: 0;
+  }
+  [data-theme="light"] .scene-shell .page .td-drawn .td-state::after {
+    margin: calc(var(--u) * 6) auto calc(var(--u) * 2);
+  }
+  [data-theme="light"] .scene-shell .page .td-drawn .td-ribbon {
+    margin-bottom: calc(var(--u) * 2);
+  }
+  [data-theme="light"] .scene-shell .page .td-drawn .td-ribbon span {
+    padding-block: calc(var(--u) * 4);
+  }
+  [data-theme="light"] .scene-shell .page .td-drawn .td-checks {
+    margin-bottom: calc(var(--u) * 6);
+  }
+  [data-theme="light"] .scene-shell .page .td-drawn .td-checks li {
+    padding-block: 0;
+    line-height: 1.25;
+  }
+  [data-theme="light"] .scene-shell .page .td-drawn .td-rows {
+    gap: calc(var(--u) * 5);
+  }
+  [data-theme="light"] .scene-shell .page .td-drawn .td-rows li {
+    padding-block: calc(var(--u) * 2);
+    min-height: 0;
+  }
+  [data-theme="light"] .scene-shell .page .td-drawn .td-stress {
+    margin-top: calc(var(--u) * 8);
+  }
+  [data-theme="light"] .scene-shell .page .td:not(:has(.td-people)) .td-presets {
+    margin-top: calc(var(--u) * 8);
+  }
+}
+
+/* Try a draw: the gap under the title is the same as on the Playground page */
+[data-theme="light"] .scene-shell .page .td:not(:has(.td-people)) .td-lead {
+  margin-block-start: calc(var(--u) * 8.6);
+}
+@media (min-width: 1050px) and (min-height: 521px) {
+  [data-theme="light"] .scene-shell .page .td:has(.td-people) .td-lead {
+    margin-block-start: calc(var(--u) * -10.5);
+  }
+}
+
+/* The peach boxes are a soft cream, matching the rest of the page */
+[data-theme="light"] .scene-shell .page .td .td-block {
+  --panel-bg: #fdf1e0;
+}
+@media (min-width: 1050px) and (min-height: 521px) {
+  [data-theme="light"] .td:has(.td-people) .td-presets span:nth-child(2) button {
+    background: #fdf1e0;
+  }
+}
+
+/* One card shadow everywhere: the soft layered shadow and white edge light that Home and My groups use */
+[data-theme="light"] .scene-shell .page :is(
+  .sg-form, .sg-ready, .mg-card, section.gp-card, .hd-side > section.card, .hd p.gp-banner, .gp-banner, .ig-card, .pairs-daycard,
+  .pairs-panel, .ex-panel, fieldset.ex-add, ul.ex-list, .hd-invite, .hd-excl, .td-card, .td-steps, .td-stressreport,
+  .pg-panel, button.pg-card, button.pg-state, .rv-idea, .pairs-cards li, .rv-wishes li
+) {
+  box-shadow: 0 0.15rem 0.3rem #60412d14, 0 1rem 2.4rem -0.4rem #60412d38, 0 2.2rem 4rem -1.2rem #3a2a4a33, inset 0 0.1rem 0 #ffffffd9, inset 0 -0.1rem 0.4rem #ffffff55;
+}
+
+/* One gap between a page title and the line under it, on every page that has one */
+[data-theme="light"] .scene-shell .page :is(h1.ex-title, h1.rv-title) {
+  margin-bottom: 0;
+}
+[data-theme="light"] .scene-shell .page :is(p.ex-lead, p.rv-lead) {
+  margin-top: calc(var(--u) * 8.6);
+}
+[data-theme="light"] .scene-shell .page p.gi-lead {
+  margin-top: calc(var(--u) * -4.9);
+}
+
+/* Start again and Back to Playground: identical plain links, with no shadow and a clean underline */
+[data-theme="light"] .scene-shell .page .td:not(:has(.td-people)) .td-presets button,
+[data-theme="light"] .scene-shell .page .td:not(:has(.td-people)) .td-presets button:hover:not(:disabled),
+[data-theme="light"] .scene-shell .page .td:not(:has(.td-people)) .td-presets button.td-back {
+  box-shadow: none;
+  text-shadow: none;
+  text-decoration-skip-ink: none;
+}
+
+/* Locked: the notice sits inside the card with the same side and bottom space as the Drawn card's content, not out over its edge */
+[data-theme="light"] .scene-shell .page .td-drawn .td-status {
+  margin: calc(var(--u) * 12) 0 0;
+  padding: calc(var(--u) * 10) calc(var(--u) * 16);
+  border-radius: calc(var(--u) * 14);
+}
+[data-theme="light"] .scene-shell .page .td-drawn {
+  padding-bottom: calc(var(--u) * 20);
+}
+
+/* The Remove button in a blocked pair: one pill that holds both the word and the cross */
+[data-theme="light"] .scene-shell .page .td .td-pairs li button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  height: auto;
+  padding: calc(var(--u) * 3) calc(var(--u) * 12);
+  border: 0;
+  border-radius: 999px;
+  background: #fff8ee;
+  box-shadow: 0 0.1rem 0.25rem #60412d1f;
+  overflow: visible;
+}
+[data-theme="light"] .scene-shell .page .td .td-pairs li button b {
+  display: inline-block;
+  line-height: 1;
+}
+
+/* A crisp one-pixel underline on the two links under the card */
+[data-theme="light"] .scene-shell .page .td:not(:has(.td-people)) .td-presets button {
+  text-decoration-thickness: 1px;
+  text-decoration-color: #172741aa;
 }

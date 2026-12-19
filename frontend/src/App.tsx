@@ -45,7 +45,7 @@ function Misconfigured({ missing }: { missing: string[] }) {
 /** Which picture sits beside each page. */
 /** Light theme: inner pages sit on a full-width scene. The sidebar pages keep their own pictures. */
 function lightBg(name: string, theme: Theme, fallback: { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean }) {
-  return theme === 'light' ? { src: `/art/light/bg-${name}.jpg` } : fallback
+  return theme === 'light' ? { src: `/art/light/bg-${name}.jpg`, fx: fallback.fx } : fallback
 }
 
 function artFor(route: Route, groupMade: boolean, revealScene: RevealScene, playScene: PlayScene, theme: Theme): { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean } {

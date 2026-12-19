@@ -49,7 +49,7 @@ export function subSteps(groupState: GroupState | null, isHost: boolean): SubIte
   const drawn = groupState !== 'OPEN'
   return [
     // Before the draw, and only for the host.
-    ...(isHost && groupState === 'OPEN' ? [{ label: 'Pairs to avoid', icon: '/art/nav/scarf.png', path: '/exclusions', name: 'exclusions' as const }] : []),
+    ...(isHost && groupState === 'OPEN' ? [{ label: 'Pairs to avoid', icon: '/art/nav/avoid.svg', path: '/exclusions', name: 'exclusions' as const }] : []),
     // After the draw, everyone can reveal and check.
     { label: 'Reveal my match', icon: '/art/nav/gift.png', path: '/reveal', name: 'reveal' as const, ...(drawn ? {} : { wait: 'After the draw' }) },
     { label: 'Check the draw', icon: '/art/nav/book.png', path: '/integrity', name: 'integrity' as const, ...(drawn ? {} : { wait: 'After the draw' }) },
@@ -177,6 +177,18 @@ export function Art({ src, position = 'center', ratio, fx, rock = false }: { src
     return (
       <div className="art art-full" aria-hidden="true">
         <img src={src} alt="" />
+        {SCENES[src] && (
+          <div className="art-fullframe" style={{ ['--ar' as string]: SCENES[src].w / SCENES[src].h }}>
+            <SceneGlints src={src} />
+          </div>
+        )}
+        {fx === 'smoke' && (
+          <div className="train-smoke">
+            {[0, 1.3, 2.6, 3.9, 5.2].map((d) => (
+              <span key={d} className="puff" style={{ animationDelay: `${-d}s` }} />
+            ))}
+          </div>
+        )}
       </div>
     )
   }

@@ -71,6 +71,19 @@ export function TryDraw({ onBack, startAt = 'OPEN' }: { onBack: () => void; star
   const stressOff = stressHelp(state)
   const totals = report ? summarize(report.steps) : null
   const reset = (preset: PresetName) => run(initialPlayground(preset))
+  // The stage pills are links to the stages. Forward keeps this group (the draw and the first peek are the same actions as the
+  // buttons below, so a blocked pair that cannot be drawn still shows its notice). Back loads a fresh made-up group at that stage.
+  const goTo = (phase: Phase) => {
+    if (phase === state.phase) return
+    const order = STAGES.map((s) => s.phase)
+    if (order.indexOf(phase) < order.indexOf(state.phase)) return run(startState(phase))
+    let next = state.phase === 'OPEN' ? drawNames(state) : state
+    if (phase === 'LOCKED' && next.phase === 'DRAWN' && next.assignment) {
+      const first = next.people[0]
+      if (first) next = closePeek(peekAs(next, first.memberId))
+    }
+    run(next)
+  }
   const notice = state.notice && state.notice.kind !== 'drawn' ? state.notice : null
   const bad = notice !== null && notice.kind !== 'repaired'
 
@@ -92,7 +105,7 @@ export function TryDraw({ onBack, startAt = 'OPEN' }: { onBack: () => void; star
         </span>
       )}
       <span>
-        <button type="button" onClick={onBack}>
+        <button type="button" className="td-back" onClick={onBack}>
           Back to Playground
         </button>
       </span>
@@ -107,10 +120,12 @@ export function TryDraw({ onBack, startAt = 'OPEN' }: { onBack: () => void; star
       <ol className="td-steps" aria-label="Stages of a group">
         {STAGES.map((stage, i) => (
           <li key={stage.phase} className={i < current ? 'done' : i === current ? 'now' : ''} aria-current={i === current ? 'step' : undefined}>
-            <span className="td-lab">
-              <span className="td-dot" aria-hidden="true" />
-              {stage.label}
-            </span>
+            <button type="button" className="td-stepbtn" onClick={() => goTo(stage.phase)}>
+              <span className="td-lab">
+                <span className="td-dot" aria-hidden="true" />
+                {stage.label}
+              </span>
+            </button>
           </li>
         ))}
       </ol>
@@ -334,7 +349,7 @@ function PeekSheet({ name, receiver, onClose }: { name: string; receiver: string
         <h2>Peek</h2>
         <HollyFlourish id="pk" />
         <div className="td-gem">
-          <img src={theme === 'light' ? '/art/light/peek-globe.png' : '/art/td-globe.webp'} alt="" />
+          <img src={theme === 'light' ? '/art/light/peek-globe.webp' : '/art/td-globe.webp'} alt="" />
           <span className="td-spark s1" aria-hidden="true">
             ✦
           </span>

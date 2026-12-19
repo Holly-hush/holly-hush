@@ -10,14 +10,14 @@ import { TryDraw } from './TryDraw.tsx'
 type Toy = 'hub' | 'wish' | 'roulette' | 'note' | 'draw'
 
 /** Which picture sits beside the page. */
-export type PlayScene = 'hub' | 'room' | 'wish' | 'draw' | 'roulette'
+export type PlayScene = 'hub' | 'room' | 'wish' | 'note' | 'draw' | 'roulette'
 
 /** Three small Christmas toys. Nothing here is saved or sent anywhere: it is only for fun. */
 export function Playground({ onScene }: { onScene?: (scene: PlayScene) => void }) {
   const [toy, setToy] = useState<Toy>('hub')
   const [startAt, setStartAt] = useState<Phase>('OPEN')
   useEffect(() => {
-    onScene?.(toy === 'draw' || toy === 'hub' || toy === 'roulette' || toy === 'wish' ? toy : 'room')
+    onScene?.(toy === 'draw' || toy === 'hub' || toy === 'roulette' || toy === 'wish' || toy === 'note' ? toy : 'room')
   }, [toy, onScene])
   if (toy === 'hub') return <Hub onPick={setToy} onState={(phase) => { setStartAt(phase); setToy('draw') }} />
   return (

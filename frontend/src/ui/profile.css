@@ -705,3 +705,6 @@ html:not([data-theme="light"]) .toggle-spark { filter: none; }
   border: 1px solid rgba(152, 116, 60, 0.35);
   box-shadow: none;
 }
+
+/* No white snow strip along the bottom: it floated across the character tiles when the panel scrolled. */
+.profile-ground { display: none !important; }

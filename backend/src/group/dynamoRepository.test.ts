@@ -88,16 +88,33 @@ describe('DynamoGroupRepository requests', () => {
       call++
       return call === 1
         ? { Item: { state: 'LOCKED', assignment: { m1: 'm2' } } }
-        : { Item: { members: { m2: { displayName: 'Riya', wishlist: ['mug'] } } } }
+        : { Item: { members: { m2: { displayName: 'Riya', wishlist: ['mug'], character: 'bell' } } } }
     })
     const out = await new DynamoGroupRepository(rec, 'T').readRecipient('g1', 'm1')
-    expect(out).toEqual({ receiverName: 'Riya', wishlist: ['mug'] })
+    expect(out).toEqual({ receiverName: 'Riya', receiverCharacter: 'bell', wishlist: ['mug'] })
     expect(rec.sent).toHaveLength(2)
     const second = rec.sent[1]!.input
-    expect(second['ProjectionExpression']).toBe('members.#recipient.displayName, members.#recipient.wishlist')
+    expect(second['ProjectionExpression']).toBe('members.#recipient.displayName, members.#recipient.wishlist, members.#recipient.#character')
     expect(second['ExpressionAttributeNames']['#recipient']).toBe('m2')
     expect(second['ProjectionExpression']).not.toMatch(/assignment|sub/)
     expect(aliasesMatch(second)).toBe(true)
+  })
+  it('SET_CHARACTER sets or removes only the caller\'s own member entry, in any state, without touching the version', async () => {
+    for (const character of ['bell', null] as const) {
+      const rec = new Recorder((name) => (name === GetCommand.name ? { Item: { state: 'LOCKED', version: 9, members: {}, blocks: [] } } : {}))
+      await new DynamoGroupRepository(rec, 'T').commit('g1', { kind: 'SET_CHARACTER', memberId: 'm1', character })
+      const { name, input } = rec.sent[0]!
+      expect(name).toBe(UpdateCommand.name)
+      expect(input['UpdateExpression']).toBe(character === null ? 'REMOVE members.#m.#c' : 'SET members.#m.#c = :character')
+      expect(input['ConditionExpression']).toBe('attribute_exists(pk) AND attribute_exists(members.#m)')
+      expect(input['ExpressionAttributeNames']['#m']).toBe('m1')
+      expect(input['UpdateExpression']).not.toMatch(/version|state/)
+      expect(input['ConditionExpression']).not.toMatch(/version|#state/)
+      expect(aliasesMatch(input)).toBe(true)
+      // An empty values map is rejected by DynamoDB: a REMOVE must send none at all.
+      if (character === null) expect(input['ExpressionAttributeValues']).toBeUndefined()
+      else expect(input['ExpressionAttributeValues']).toEqual({ ':character': 'bell' })
+    }
   })
   const expectations = [
     { change: { kind: 'SET_EXCLUSIONS', expectedVersion: 4, blocks: [] } as const, version: true, state: ':open' },

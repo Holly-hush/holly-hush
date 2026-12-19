@@ -1,4 +1,4 @@
-import type { GroupStatus, Member } from '@holly-hush/shared'
+import { isCharacterId, type GroupStatus, type Member } from '@holly-hush/shared'
 import { useEffect, useReducer, useRef, useState } from 'react'
 import type { Api } from '../api/client.ts'
 import { ApiError, apiMessage } from '../api/errors.ts'
@@ -19,6 +19,7 @@ import { navigate } from '../router.ts'
 import { useGroup } from '../useGroup.ts'
 import { CalendarIcon, CheckBadge, CoinsIcon, FrostSprig, HollyFlourish, HollySprig } from '../ui/Ornaments.tsx'
 import { Modal } from '../ui/Shell.tsx'
+import { CHARACTER_PICTURE } from '../ui/Characters.tsx'
 import { InviteShare } from './InviteShare.tsx'
 import { Wishlist } from './Wishlist.tsx'
 
@@ -232,7 +233,11 @@ function Body({ api, status, reload, crumb, onGone }: { api: Api; status: GroupS
               const off = removeBlocker(status, m.memberId)
               return (
                 <li key={m.memberId} style={{ animationDelay: `${i * 0.08}s` }}>
-                  <img className="gp-bauble" src={`/art/baubles/${BAUBLES[i % BAUBLES.length]}.png`} alt="" />
+                  {m.character && isCharacterId(m.character) ? (
+                    <img className="gp-bauble gp-chosen" src={CHARACTER_PICTURE(m.character)} alt="" />
+                  ) : (
+                    <img className="gp-bauble" src={`/art/baubles/${BAUBLES[i % BAUBLES.length]}.png`} alt="" />
+                  )}
                   <span className="gp-name">
                     {m.displayName}
                     {me && ' (you)'}

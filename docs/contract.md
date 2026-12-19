@@ -65,6 +65,7 @@ After the gift exchange the group can see the pairs. Nobody sees them early, and
 | Budget | whole number, 1 to 100000 | soft |
 | Blocked pairs | up to 50 | soft |
 | Invite code | 12 characters, valid 48 hours, one active invite per group | soft |
+| Character | one of 25 fixed ids (`CHARACTER_IDS` in `shared/`), or none | soft |
 | Active groups per person | up to 5 (a group stops counting once its pairs have opened, or the wait after the exchange day is over) | soft |
 | Groups listed per person | up to 50 | soft |
 | Stored group item size | 400 KB maximum (DynamoDB item limit) | hard (platform) |
@@ -107,7 +108,8 @@ The group is stored as one small DynamoDB item, and every limit above keeps it f
 
 ```jsonc
 // Member (never includes wishlist or pairing). hasWishlist is visible to every member.
-{ "memberId": "m_8f3k", "displayName": "Priya", "hasWishlist": true }
+// character is the picture the person chose (see PUT /me/character); it is left out until they choose one.
+{ "memberId": "m_8f3k", "displayName": "Priya", "hasWishlist": true, "character": "bell" }
 
 // Group status, as seen by the caller
 {
@@ -191,6 +193,18 @@ Wishlists **freeze at the draw**. A later reveal must return the same result eve
 ### `GET /groups/{groupId}/me/wishlist` (member)
 `200 { "items": [ ... ] }`: only the caller's own list.
 
+### `PUT /groups/{groupId}/me/character` (member, any state)
+```jsonc
+// request: one of the fixed ids in CHARACTER_IDS, or null to clear it
+{ "character": "bell" }
+// 200
+{ "character": "bell" }
+```
+- Identity comes only from the token. A member can change only their own character, never anyone else's.
+- Any other value (a number, free text, an id not in the list) is `422 VALIDATION_FAILED`. A non-member: `403 NOT_A_MEMBER`. Unknown group: `404 NOT_FOUND`.
+- Does not bump `version` and is allowed in every state, so choosing a picture never fights with host actions. It is a targeted update of the caller's own member entry.
+- A character id is not sensitive: every member already sees every other member's name. It adds no pairing information. The members list in `GET /groups/{groupId}` returns it as `character` on each member, `GET /groups/{groupId}/pairs` returns `giverCharacter` and `receiverCharacter` on each pair, and a reveal returns `receiverCharacter`. Each is left out for a person who has not chosen one.
+
 ### `PUT /groups/{groupId}/exclusions` (host, state OPEN)
 ```jsonc
 // request: replaces the whole list. A pair means NEITHER may draw the other.
@@ -243,7 +257,7 @@ Errors: `NOT_HOST`, `WRONG_STATE`, `VERSION_CONFLICT`, `TOO_FEW_MEMBERS`, `DRAW_
 ### `GET /groups/{groupId}/pairs` (member; *final reveal*)
 ```jsonc
 // 200: the whole group, first names only. The one place the full map is returned.
-{ "pairs": [ { "giverName": "Asha", "receiverName": "Riya" }, { "giverName": "Riya", "receiverName": "Dev" } ] }
+{ "pairs": [ { "giverName": "Asha", "receiverName": "Riya", "giverCharacter": "bell" }, { "giverName": "Riya", "receiverName": "Dev" } ] }
 ```
 - Pairs not open yet: `409 WRONG_STATE`. A non-member: `403 NOT_A_MEMBER`. Unknown group: `404 NOT_FOUND`.
 - No `memberId`, no `sub`, no wishlists. Whether the pairs are open is decided in the same read that returns them, so a closed group returns no names at all.

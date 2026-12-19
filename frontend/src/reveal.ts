@@ -1,4 +1,4 @@
-import type { GroupState, RevealRequest, RevealResponse } from '@holly-hush/shared'
+import { isCharacterId, type GroupState, type RevealRequest, type RevealResponse } from '@holly-hush/shared'
 
 /**
  * The reveal screen's steps, as a pure state machine. The view only draws the current step and sends events.
@@ -14,7 +14,7 @@ export type RevealStep =
   | { kind: 'ready'; needsConfirm: boolean }
   | { kind: 'confirm' }
   | { kind: 'loading'; confirmed: boolean }
-  | { kind: 'revealed'; receiverName: string; wishlist: string[] }
+  | { kind: 'revealed'; receiverName: string; receiverCharacter?: string; wishlist: string[] }
   | { kind: 'error'; status: number; code: string; canRetry: boolean; confirmed: boolean }
 
 export type RevealEvent =
@@ -46,7 +46,12 @@ export function revealReducer(step: RevealStep, event: RevealEvent): RevealStep 
       return step.kind === 'confirm' ? { kind: 'ready', needsConfirm: true } : step
     case 'succeeded':
       if (step.kind !== 'loading') return step
-      return { kind: 'revealed', receiverName: event.response.receiverName, wishlist: [...event.response.wishlist] }
+      return {
+        kind: 'revealed',
+        receiverName: event.response.receiverName,
+        ...(event.response.receiverCharacter ? { receiverCharacter: event.response.receiverCharacter } : {}),
+        wishlist: [...event.response.wishlist],
+      }
     case 'failed':
       if (step.kind !== 'loading') return step
       // The group was still DRAWN although our status said LOCKED: show the warning instead of an error.
@@ -81,11 +86,12 @@ export function revealPath(groupId: string): string {
  */
 export function readReveal(json: unknown): RevealResponse | null {
   if (typeof json !== 'object' || json === null) return null
-  const { receiverName, wishlist, state } = json as Record<string, unknown>
+  const { receiverName, receiverCharacter, wishlist, state } = json as Record<string, unknown>
   if (typeof receiverName !== 'string' || receiverName.trim() === '') return null
   if (!Array.isArray(wishlist) || !wishlist.every((item) => typeof item === 'string')) return null
   if (state !== 'LOCKED') return null
-  return { receiverName, wishlist: [...wishlist], state }
+  // A character is a fixed id or nothing: anything else is dropped, so the screen never builds a picture address from free text.
+  return { receiverName, ...(isCharacterId(receiverCharacter) ? { receiverCharacter } : {}), wishlist: [...wishlist], state }
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']

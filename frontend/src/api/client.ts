@@ -14,6 +14,8 @@ import type {
   DrawRequest,
   DrawResponse,
   RevealResponse,
+  SetCharacterRequest,
+  SetCharacterResponse,
   SetExclusionsRequest,
   SetExclusionsResponse,
   SetReadyRequest,
@@ -45,6 +47,8 @@ export interface Api {
   createInvite(groupId: string): Promise<CreateInviteResponse>
   getWishlist(groupId: string): Promise<WishlistResponse>
   setWishlist(groupId: string, request: WishlistRequest): Promise<WishlistResponse>
+  /** The caller's own character in this group (null clears it). Other members see it on the members list and the pairs board. */
+  setCharacter(groupId: string, request: SetCharacterRequest): Promise<SetCharacterResponse>
   removeMember(groupId: string, memberId: string, request: RemoveMemberRequest): Promise<RemoveMemberResponse>
   /** The caller's own recipient. The answer is checked and only its public fields are kept. */
   reveal(groupId: string, request: RevealRequest): Promise<RevealResponse>
@@ -129,6 +133,7 @@ export function createApi(config: AppConfig): Api {
     createInvite: (id) => call<CreateInviteResponse>('POST', `${group(id)}/invite`),
     getWishlist: (id) => call<WishlistResponse>('GET', `${group(id)}/me/wishlist`),
     setWishlist: (id, req) => call<WishlistResponse>('PUT', `${group(id)}/me/wishlist`, req),
+    setCharacter: (id, req) => call<SetCharacterResponse>('PUT', `${group(id)}/me/character`, req),
     removeMember: (id, memberId, req) =>
       call<RemoveMemberResponse>('POST', `${group(id)}/members/${encodeURIComponent(memberId)}/remove`, req),
     reveal: async (groupId, req) => {

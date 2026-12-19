@@ -7,6 +7,8 @@ export interface Member {
   memberId: string
   displayName: string
   hasWishlist: boolean
+  /** The character this person picked (one of CHARACTER_IDS), or missing if they have not picked one. Not sensitive. */
+  character?: string
 }
 
 /** A pair means neither person may draw the other. */
@@ -125,6 +127,8 @@ export interface RevealRequest {
 /** The only response that contains a recipient name: the caller's own. */
 export interface RevealResponse {
   receiverName: string
+  /** The recipient's picked character, if any. */
+  receiverCharacter?: string
   wishlist: string[]
   state: 'LOCKED'
 }
@@ -178,7 +182,7 @@ export interface SetReadyResponse {
 
 /** The whole group's pairs, first names only. The one response that holds the full list. */
 export interface PairsResponse {
-  pairs: { giverName: string; receiverName: string }[]
+  pairs: { giverName: string; receiverName: string; giverCharacter?: string; receiverCharacter?: string }[]
 }
 
 /** One row of "my groups". Only what the person already sees inside the group; no ids of people, no pairs. */
@@ -197,4 +201,13 @@ export interface GroupListItem {
 
 export interface ListGroupsResponse {
   groups: GroupListItem[]
+}
+
+/** The caller's own character in one group. `null` clears it. Only the caller's own member can be changed. */
+export interface SetCharacterRequest {
+  character: string | null
+}
+
+export interface SetCharacterResponse {
+  character: string | null
 }

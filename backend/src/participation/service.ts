@@ -10,6 +10,7 @@ import {
   type GroupStatus,
   type JoinResponse,
   type ListGroupsResponse,
+  type SetCharacterResponse,
   type WishlistResponse,
 } from '@holly-hush/shared'
 import { requireHost, requireMember, subFromClaims } from '../auth.ts'
@@ -17,7 +18,7 @@ import { ServiceError } from '../errors.ts'
 import type { Claims, Deps } from '../group/service.ts'
 import type { GroupCore, GroupRepository, InviteRecord, StoredMember } from '../group/types.ts'
 import { hashInviteCode, newGroupId, newInviteCode, newMemberId, normalizeInviteCode } from './codes.ts'
-import { boundedText, budget, isoDate, wishlistItems } from './validate.ts'
+import { boundedText, budget, characterChoice, isoDate, wishlistItems } from './validate.ts'
 
 /** Join retries this many times with a fresh read when the group changes under it. */
 export const JOIN_ATTEMPTS = 4
@@ -185,6 +186,7 @@ export async function getGroupStatus(deps: Deps, claims: Claims, groupId: string
       memberId: m.memberId,
       displayName: m.displayName,
       hasWishlist: m.wishlist.length > 0,
+      ...(m.character ? { character: m.character } : {}),
     })),
     me: {
       memberId: me.memberId,
@@ -220,6 +222,26 @@ export async function putWishlist(
   const result = await deps.repo.commit(groupId, { kind: 'SET_WISHLIST', memberId: me.memberId, items })
   if (!result.ok) throw new ServiceError(result.reason === 'NOT_FOUND' ? 'NOT_FOUND' : 'WRONG_STATE')
   return { items }
+}
+
+/**
+ * The caller's own character, in this group only. Allowed in every state and never bumps the version. Identity comes from
+ * the token, so a member can change only their own entry.
+ */
+export async function putCharacter(
+  deps: Deps,
+  claims: Claims,
+  groupId: string,
+  request: { character: unknown },
+): Promise<SetCharacterResponse> {
+  const sub = subFromClaims(claims)
+  const group = await load(deps.repo, groupId)
+  const me = requireMember(group, sub)
+  const character = characterChoice(request.character)
+  const result = await deps.repo.commit(groupId, { kind: 'SET_CHARACTER', memberId: me.memberId, character })
+  // STALE here only means the member left the group between the read and the write.
+  if (!result.ok) throw new ServiceError(result.reason === 'NOT_FOUND' ? 'NOT_FOUND' : 'NOT_A_MEMBER')
+  return { character }
 }
 
 /** Only the caller's own list. */

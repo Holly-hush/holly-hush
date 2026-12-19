@@ -188,6 +188,7 @@ export const SCENES: Record<string, Scene> = {
     h: 869,
     items: [
       { k: 'body', x: 1028, y: 275, s: 24 },
+      ...bulbs([[1099, 53], [1170, 14], [1205, 50], [1267, 68], [1313, 14], [1358, 31], [1390, 12], [24, 494], [39, 558], [14, 600], [850, 579], [830, 608]], 2.2),
     ],
   },
   '/art/light/signin-mailbox.jpg': {
@@ -195,6 +196,8 @@ export const SCENES: Record<string, Scene> = {
     h: 941,
     items: [
       { k: 'lantern', x: 199, y: 475, s: 11 },
+      ...wins([[146, 291], [146, 380], [262, 380], [188, 179], [207, 179]], 2.4),
+      ...bulbs([[726, 120], [770, 90]], 2.4),
     ],
   },
   '/art/light/post-office.jpg': {
@@ -202,6 +205,8 @@ export const SCENES: Record<string, Scene> = {
     h: 941,
     items: [
       { k: 'lantern', x: 793, y: 341, s: 9 },
+      ...wins([[380, 393], [574, 83], [81, 383], [78, 305]], 2.4),
+      ...bulbs([[443, 124], [396, 160], [362, 202], [331, 253], [253, 284], [786, 196], [858, 248]], 2.2),
     ],
   },
   '/art/dark/bg-book.webp': {

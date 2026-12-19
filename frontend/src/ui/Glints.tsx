@@ -4,7 +4,7 @@ type Kind = 'bulb' | 'win' | 'lantern' | 'body' | 'spark'
 /** One light or glint: where it sits in the picture (pixels of the picture), and optionally its width as a share of the picture. */
 type Item = { k: Kind; x: number; y: number; s?: number }
 /** A part of the picture that rocks gently: the same picture cut out around it with a soft edge, turned about a pivot. Pixels of the picture. */
-type Sway = { x: number; y: number; rx: number; ry: number; ox: number; oy: number; deg: number; dur: number; delay?: number }
+type Sway = { x: number; y: number; rx: number; ry: number; ox: number; oy: number; deg: number; dur: number; delay?: number; solid?: number }
 type Scene = { w: number; h: number; items: Item[]; sway?: Sway[]; snow?: { x: number; y: number; w: number; h: number; round?: boolean } | 'all'; snowCount?: number; river?: { x: number; y: number; w: number; h: number } }
 
 const bulbs = (pts: [number, number][], s?: number): Item[] => pts.map(([x, y]) => ({ k: 'bulb', x, y, s }))
@@ -45,13 +45,13 @@ export const SCENES: Record<string, Scene> = {
     w: 1403,
     h: 736,
     items: [],
-    sway: [{ x: 1170, y: 235, rx: 110, ry: 120, ox: 1167, oy: 30, deg: 1.5, dur: 3.8 }],
+    sway: [{ x: 1170, y: 235, rx: 190, ry: 200, ox: 1167, oy: 30, deg: 1.2, dur: 3.8, solid: 88 }],
   },
   '/art/dark/bg-market.webp': {
     w: 1403,
     h: 736,
     items: [],
-    sway: [{ x: 993, y: 170, rx: 120, ry: 120, ox: 990, oy: 65, deg: 1.5, dur: 3.8 }],
+    sway: [{ x: 993, y: 170, rx: 190, ry: 190, ox: 990, oy: 65, deg: 1.2, dur: 3.8, solid: 88 }],
   },
   '/art/dark/bg-snowmen.webp': {
     w: 1403,
@@ -242,8 +242,8 @@ export function SceneGlints({ src }: { src: string }) {
           src={src}
           alt=""
           style={{
-            maskImage: `radial-gradient(ellipse ${(s.rx / sc.w) * 100}% ${(s.ry / sc.h) * 100}% at ${(s.x / sc.w) * 100}% ${(s.y / sc.h) * 100}%, #000 55%, transparent 100%)`,
-            WebkitMaskImage: `radial-gradient(ellipse ${(s.rx / sc.w) * 100}% ${(s.ry / sc.h) * 100}% at ${(s.x / sc.w) * 100}% ${(s.y / sc.h) * 100}%, #000 55%, transparent 100%)`,
+            maskImage: `radial-gradient(ellipse ${(s.rx / sc.w) * 100}% ${(s.ry / sc.h) * 100}% at ${(s.x / sc.w) * 100}% ${(s.y / sc.h) * 100}%, #000 ${s.solid ?? 55}%, transparent 100%)`,
+            WebkitMaskImage: `radial-gradient(ellipse ${(s.rx / sc.w) * 100}% ${(s.ry / sc.h) * 100}% at ${(s.x / sc.w) * 100}% ${(s.y / sc.h) * 100}%, #000 ${s.solid ?? 55}%, transparent 100%)`,
             transformOrigin: `${(s.ox / sc.w) * 100}% ${(s.oy / sc.h) * 100}%`,
             animationDuration: `${s.dur}s`,
             animationDelay: `${s.delay ?? 0}s`,

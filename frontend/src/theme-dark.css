@@ -1209,3 +1209,8 @@ html:not([data-theme="light"]) .scene-shell .page :is(.home .hc, .home button.hc
 html:not([data-theme="light"]) .scene-shell .page .hd p.gp-banner {
   background: linear-gradient(180deg, rgba(20, 34, 68, 0.9), rgba(6, 12, 30, 0.94));
 }
+
+/* The Playground state cards (Open, Drawn, Locked) stay the darker shade. */
+html:not([data-theme="light"]) .scene-shell .page .pg-state {
+  background: linear-gradient(180deg, rgba(8, 15, 36, 0.97), rgba(4, 9, 22, 0.98));
+}

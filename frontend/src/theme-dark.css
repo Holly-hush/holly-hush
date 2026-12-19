@@ -698,3 +698,70 @@ html:not([data-theme="light"]) .home .hc.wide .hc-art {
   width: 51%;
   margin: 0;
 }
+
+/* Playground toys (Build a wishlist, Gift idea roulette, Write a gift note): one card size and the same wheel, button and result sizes as light. */
+html:not([data-theme="light"]) .scene-shell .page .pg-toy-panel {
+  box-sizing: border-box;
+  height: calc(var(--u) * 565);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-wishes {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-wheelbox {
+  width: calc(var(--u) * 270);
+  height: calc(var(--u) * 285);
+  margin-top: calc(var(--u) * 4);
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-wheel {
+  left: calc(var(--u) * 15);
+  top: calc(var(--u) * 30);
+  width: calc(var(--u) * 240);
+  height: calc(var(--u) * 240);
+  border-width: calc(var(--u) * 5);
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-seg {
+  width: calc(var(--u) * 84);
+  height: calc(var(--u) * 84);
+  margin: calc(var(--u) * -42) 0 0 calc(var(--u) * -42);
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-seg.seg-0 { transform: rotate(45deg) translateY(calc(var(--u) * -66)) rotate(-45deg); }
+html:not([data-theme="light"]) .scene-shell .page .pg-seg.seg-1 { transform: rotate(135deg) translateY(calc(var(--u) * -66)) rotate(-135deg); }
+html:not([data-theme="light"]) .scene-shell .page .pg-seg.seg-2 { transform: rotate(225deg) translateY(calc(var(--u) * -66)) rotate(-225deg); }
+html:not([data-theme="light"]) .scene-shell .page .pg-seg.seg-3 { transform: rotate(315deg) translateY(calc(var(--u) * -66)) rotate(-315deg); }
+html:not([data-theme="light"]) .scene-shell .page .pg-axle {
+  width: calc(var(--u) * 30);
+  height: calc(var(--u) * 30);
+  margin: calc(var(--u) * -15) 0 0 calc(var(--u) * -15);
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-pointer {
+  font-size: calc(var(--u) * 34);
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-roulette-panel .pg-result {
+  width: min(100%, calc(var(--uw) * 420));
+  min-height: calc(var(--u) * 64);
+  margin: calc(var(--u) * 6) 0 calc(var(--u) * 10);
+  padding: calc(var(--u) * 4) calc(var(--uw) * 14);
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-roulette-panel .pg-result img {
+  width: calc(var(--u) * 52);
+  height: calc(var(--u) * 52);
+}
+html:not([data-theme="light"]) .scene-shell .page .pg-roulette-panel .pg-result strong { font-size: calc(var(--u) * 26); }
+html:not([data-theme="light"]) .scene-shell .page .pg-roulette-panel .pg-result span { font-size: calc(var(--u) * 19); }
+html:not([data-theme="light"]) .scene-shell .page .pg-roulette-panel .pg-result em { font-size: calc(var(--u) * 28); }
+html:not([data-theme="light"]) .scene-shell .page :is(.pg-note-panel .pg-actions button, .pg-roulette-panel button.pg-red) {
+  box-sizing: border-box;
+  width: calc(var(--u) * 230);
+  min-width: 0;
+  height: max(2.75rem, calc(var(--u) * 60));
+  padding: 0;
+  font: 600 clamp(1.05rem, calc(var(--u) * 30), 1.9rem) / 1 'Playfair Display', serif;
+  border-radius: 999px;
+}

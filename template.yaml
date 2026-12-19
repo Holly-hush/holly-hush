@@ -3,6 +3,10 @@ Transform: AWS::Serverless-2016-10-31
 Description: Holly Hush backend. Cognito, HTTP API with JWT authorizer, one router Lambda, one DynamoDB table.
 
 Parameters:
+  EmailAssetsUrl:
+    Type: String
+    Default: https://raw.githubusercontent.com/Holly-hush/holly-hush/main/frontend/public/email
+    Description: Public address of the folder holding the pictures used in the code email (letter-bg.png and title.png). The default is this repository; once the site is hosted, point it at the site's /email folder.
   WebOrigin:
     Type: String
     Default: http://localhost:5173
@@ -24,39 +28,42 @@ Resources:
       AutoVerifiedAttributes: [email]
       # The email people get with a code, both when they create an account and when they reset a password (Cognito uses this
       # one template for both, so the wording suits either). HTML, inline styles only: email apps do not run CSS animation or
-      # scripts, and the default sender cannot host images, so the night scene is emoji and colour. Cognito replaces {####}
+      # scripts. The letter and the title are two pictures loaded from EmailAssetsUrl (the default sender cannot host images); the code and
+      # every sentence stay real text, and the cell has a parchment colour so the email still reads if pictures are blocked. Cognito replaces {####}
       # with the code.
       VerificationMessageTemplate:
         DefaultEmailOption: CONFIRM_WITH_CODE
         EmailSubject: Your Holly Hush code
-        EmailMessage: |
+        EmailMessage: !Sub |
           <!DOCTYPE html>
           <html lang="en">
-          <body style="margin:0;padding:0;background:#f3eee6;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f3eee6" style="background:#f3eee6;">
-          <tr><td align="center" style="padding:24px 12px;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="max-width:520px;background:#ffffff;border:1px solid #e6dccb;border-radius:24px;overflow:hidden;">
-              <tr><td bgcolor="#0e1650" style="background:#0e1650;background:linear-gradient(180deg,#070b24,#17227a);padding:0;font-family:Arial,Helvetica,sans-serif;">
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-                  <td align="left" style="padding:22px 24px 0;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:32px;font-weight:bold;color:#ffffff;">&#127877; Holly <span style="background:#ffd95e;color:#2a1740;padding:0 8px;border-radius:6px;border-bottom:3px solid #a9761a;">Hush</span></td>
-                  <td align="right" style="padding:18px 24px 0;font-size:40px;line-height:46px;">&#127765;</td>
-                </tr></table>
-                <div style="padding:6px 24px 0;font-size:30px;line-height:36px;text-align:right;">&#129420;&#129420;&#128759; <span style="font-size:18px;">&#10024;</span></div>
-                <div style="padding:2px 24px 0;font-size:24px;line-height:30px;letter-spacing:8px;">&#127876;&#127876;&#127876;&#127876;&#127876;&#127876;&#127876;&#127876;</div>
-                <div style="height:26px;line-height:26px;font-size:1px;background:#ffffff;border-radius:60% 60% 0 0 / 100% 100% 0 0;">&nbsp;</div>
+          <body style="margin:0;padding:0;background:#071230;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#071230" style="background:#071230;">
+          <tr><td align="center" style="padding:16px 8px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" align="center" style="width:100%;max-width:576px;">
+              <tr><td valign="top" align="center" bgcolor="#f6e2b6" background="${EmailAssetsUrl}/letter-bg.png" style="background-color:#f6e2b6;background-image:url(${EmailAssetsUrl}/letter-bg.png);background-repeat:no-repeat;background-position:center top;background-size:100% 100%;font-family:Georgia,'Times New Roman',serif;color:#2a190c;">
+                <table role="presentation" width="84%" cellpadding="0" cellspacing="0" align="center" style="width:84%;">
+                  <tr><td height="84" style="height:84px;font-size:1px;line-height:1px;">&nbsp;</td></tr>
+                  <tr><td align="center" style="font-size:18px;line-height:26px;font-style:italic;">A little Secret Santa magic.</td></tr>
+                  <tr><td align="center" style="padding:2px 0 0;"><img src="${EmailAssetsUrl}/title.png" width="440" alt="Your secret code" style="display:block;width:100%;max-width:440px;height:auto;border:0;font-family:Georgia,'Times New Roman',serif;font-size:38px;line-height:50px;font-style:italic;color:#7a1022;"></td></tr>
+                  <tr><td align="center" style="padding:6px 0 14px;">
+                    <table role="presentation" width="90%" cellpadding="0" cellspacing="0" align="center"><tr>
+                      <td style="border-top:1px solid #c9a24e;font-size:1px;line-height:1px;">&nbsp;</td>
+                      <td width="34" align="center" style="font-size:18px;line-height:20px;color:#b8862c;">&#10022;</td>
+                      <td style="border-top:1px solid #c9a24e;font-size:1px;line-height:1px;">&nbsp;</td>
+                    </tr></table>
+                  </td></tr>
+                  <tr><td align="center" style="padding:0 0 16px;font-size:18px;line-height:27px;font-style:italic;">Type it into Holly Hush to finish creating your account, or to choose a new password.</td></tr>
+                  <tr><td style="padding:0 0 6px;font-size:20px;line-height:26px;font-weight:bold;">Your code</td></tr>
+                  <tr><td align="center" bgcolor="#fcf3dc" style="background:#fcf3dc;border:2px solid #2f2a1e;border-radius:12px;padding:12px 10px 10px;">
+                    <div style="font-size:38px;line-height:48px;font-weight:bold;letter-spacing:8px;color:#7a1022;padding-left:8px;">{####}</div>
+                  </td></tr>
+                  <tr><td style="padding:12px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#ecd2a6" style="background:#ecd2a6;border:1px solid #d49a7e;border-radius:8px;padding:10px 14px;font-size:16px;line-height:22px;color:#7a1022;">This code expires, so use it soon. Type it into Holly Hush with your new password.</td></tr></table></td></tr>
+                  <tr><td align="center" style="padding:16px 0 0;font-size:16px;line-height:23px;font-style:italic;">Everyone sees only their own match. No one in the app can see who has whom, not even the host.</td></tr>
+                  <tr><td align="center" style="padding:10px 0 0;font-size:13px;line-height:19px;font-style:italic;color:#6b5a3c;">Didn&rsquo;t ask for this? You can ignore this email. Nothing changes unless someone types this code, so keep it to yourself.</td></tr>
+                  <tr><td height="120" style="height:120px;font-size:1px;line-height:1px;">&nbsp;</td></tr>
+                </table>
               </td></tr>
-              <tr><td bgcolor="#ffffff" style="background:#ffffff;padding:6px 28px 26px;font-family:Arial,Helvetica,sans-serif;color:#1d1a1a;">
-                <div style="font-size:12px;line-height:16px;font-weight:bold;letter-spacing:3px;color:#c4122f;">YOUR SECRET CODE</div>
-                <h1 style="margin:8px 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:32px;line-height:40px;color:#1d1a1a;">Here&rsquo;s your <span style="background:#ffd95e;color:#2a1740;padding:0 8px;border-radius:6px;border-bottom:3px solid #a9761a;">code</span></h1>
-                <p style="margin:0 0 20px;font-size:16px;line-height:24px;color:#6b6561;">Type it into Holly Hush to finish creating your account, or to choose a new password.</p>
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="border:2px dashed #e0c070;border-radius:18px;padding:22px 10px;">
-                  <div style="font-family:'Courier New',monospace;font-size:38px;line-height:44px;font-weight:bold;letter-spacing:10px;color:#1d1a1a;">{####}</div>
-                  <div style="font-size:13px;line-height:18px;color:#6b6561;padding-top:8px;">This code expires, so use it soon.</div>
-                </td></tr></table>
-                <p style="margin:22px 0 0;font-size:14px;line-height:21px;color:#6b6561;">&#129323; Everyone sees only their own match. No one in the app can see who has whom, not even the host.</p>
-                <p style="margin:14px 0 0;font-size:14px;line-height:21px;color:#6b6561;">Didn&rsquo;t ask for this? You can ignore this email. Nothing changes unless someone types this code, so keep it to yourself.</p>
-              </td></tr>
-              <tr><td align="center" bgcolor="#efe4cf" style="background:#efe4cf;border-top:3px solid #b8243f;padding:8px 10px;font-size:20px;line-height:26px;letter-spacing:6px;">&#127876;&#127872;&#127876;&#127872;&#127876;&#127872;&#127876;&#127872;&#127876;&#127872;&#127876;</td></tr>
             </table>
           </td></tr>
           </table>

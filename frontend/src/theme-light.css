@@ -3558,3 +3558,28 @@
   top: calc(var(--u) * 6);
   right: calc(var(--uw) * 12);
 }
+
+/* The big reveal list (more than four pairs): a solid, readable panel instead of a see-through one, clear rows, a gold-edged search pill. */
+[data-theme="light"] .scene-shell .page .pairs-panel {
+  background: #fffaf3;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 1.5px solid #e2bd7a;
+}
+[data-theme="light"] .scene-shell .page .pairs-head {
+  color: #6b4a1f;
+  font-weight: 600;
+  border-bottom: 1.5px solid #e2bd7a;
+}
+[data-theme="light"] .scene-shell .page .pairs-rows li {
+  border-bottom: 1px solid #ecd9b4;
+  color: #172741;
+}
+[data-theme="light"] .scene-shell .page .pairs-rows li:nth-child(even) { background: #fbf0dd; }
+[data-theme="light"] .scene-shell .page .pairs-rows li em { color: #8a5a1c; }
+[data-theme="light"] .scene-shell .page .pairs-search {
+  background: #fffdf9;
+  border: 1.5px solid #e2bd7a;
+}
+[data-theme="light"] .scene-shell .page .pairs-search svg { color: #8a5a1c; }
+[data-theme="light"] .scene-shell .page .pairs-count { color: #172741; font-weight: 600; }

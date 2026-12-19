@@ -77,7 +77,7 @@ export function createDemoApi(options: { state: 'OPEN' | 'DRAWN' | 'LOCKED'; asH
       if (state === 'OPEN') throw new ApiError(409, 'WRONG_STATE')
       if (state === 'DRAWN' && !req.confirmLock) throw new ApiError(409, 'LOCK_CONFIRMATION_REQUIRED')
       state = 'LOCKED'
-      return delay({ receiverName: 'Ivy', wishlist: ['Forest green scarf', 'Dark chocolate', 'Mystery novel'], state: 'LOCKED' as const })
+      return delay({ receiverName: 'Ivy', ...(members.find((m) => m.displayName === 'Ivy')?.character ? { receiverCharacter: members.find((m) => m.displayName === 'Ivy')?.character as string } : {}), wishlist: ['Forest green scarf', 'Dark chocolate', 'Mystery novel'], state: 'LOCKED' as const })
     },
     // Like the real route: flags and counts only, and nothing before the draw. Add `&check=fail` to see a failed flag.
     integrity: () => {

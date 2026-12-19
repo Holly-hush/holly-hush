@@ -8741,7 +8741,26 @@ button.float-back:hover:not(:disabled) .leaf {
 }
 
 /* The character a member picked, shown to the others: round, with the same gold ring as the board's ornaments. */
-.pairs-pet.chosen { object-fit: contain; padding: 6%; box-sizing: border-box; background: rgba(255, 255, 255, 0.06); }
-.gp-members .gp-bauble.gp-chosen { width: calc(var(--u) * 62); height: calc(var(--u) * 62); border-radius: 50%; object-fit: contain; padding: 4%; box-sizing: border-box; box-shadow: 0 0 0 1.5px rgba(224, 168, 58, 0.8); background: rgba(255, 255, 255, 0.06); flex: none; }
+.pairs-pet.chosen { object-fit: cover; background: rgba(255, 255, 255, 0.06); }
+.gp-members .gp-bauble.gp-chosen { width: calc(var(--u) * 62); height: calc(var(--u) * 62); border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px rgba(224, 168, 58, 0.8); background: rgba(255, 255, 255, 0.06); flex: none; }
 [data-theme="light"] .hd .gp-members .gp-bauble.gp-chosen { width: calc(var(--u) * 45); height: calc(var(--u) * 45); filter: none; }
-.rv-character { display: block; width: calc(var(--u) * 150); height: calc(var(--u) * 150); margin: 0 auto calc(var(--u) * 8); border-radius: 50%; object-fit: contain; padding: 4%; box-sizing: border-box; box-shadow: 0 0 0 2px rgba(224, 168, 58, 0.85); }
+.rv-character { display: block; width: calc(var(--u) * 150); height: calc(var(--u) * 150); margin: 0 auto calc(var(--u) * 8); border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px rgba(224, 168, 58, 0.85); }
+
+/* The search box is a pill that already has its border and focus ring. The page-wide input style (box, border, glow, padding) must not
+   draw a second box inside it, in either theme and whether or not it has focus. */
+.pairs-search input,
+.pairs-search input:focus,
+html .scene-shell .page .pairs-search input,
+html .scene-shell .page .pairs-search input:focus,
+html .scene-shell .page .pairs-search input:not(:focus) {
+  width: auto !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+[data-theme="light"] .scene-shell .page .pairs-search:focus-within { box-shadow: var(--soft-inset), 0 0 0 0.2rem #275a9636; }

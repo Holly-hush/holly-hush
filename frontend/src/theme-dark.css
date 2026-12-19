@@ -515,3 +515,30 @@ html:not([data-theme="light"]) .scene-shell .art.art-full::after {
     linear-gradient(90deg, rgba(5, 11, 28, 0.72) 0%, rgba(5, 11, 28, 0.4) 34%, rgba(5, 11, 28, 0) 64%),
     linear-gradient(0deg, rgba(5, 11, 28, 0.35) 0%, rgba(5, 11, 28, 0) 22%);
 }
+
+/* Stars and tops of the pictures stay visible: the scene starts under the header and is held to the top. */
+html:not([data-theme="light"]) .scene-shell .art.art-full { top: var(--header-h); }
+html:not([data-theme="light"]) .scene-shell .art.art-full > img { object-position: right top; }
+
+/* ---------- Blue fog over every dark scene: a soft mist that thickens toward the page side and the ground, and drifts slowly ---------- */
+html:not([data-theme="light"]) .scene-shell .art::before {
+  content: '';
+  position: absolute;
+  inset: -10% -20%;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 38% at 18% 78%, rgba(58, 98, 196, 0.34), transparent 70%),
+    radial-gradient(ellipse 48% 30% at 52% 92%, rgba(46, 84, 178, 0.3), transparent 72%),
+    radial-gradient(ellipse 42% 26% at 30% 30%, rgba(70, 110, 205, 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 22% at 78% 100%, rgba(52, 92, 186, 0.26), transparent 72%);
+  filter: blur(14px);
+  animation: fogDrift 38s ease-in-out infinite alternate;
+}
+@keyframes fogDrift {
+  from { transform: translate3d(-3%, 0, 0); }
+  to { transform: translate3d(4%, -2%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-theme="light"]) .scene-shell .art::before { animation: none; }
+}

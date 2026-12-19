@@ -1331,7 +1331,7 @@ html:not([data-theme="light"]) .scene-shell .art.art-full > img[src$="/bg-gift.w
 
 /* The snow globe pictures (Check the draw, your revealed match): the whole picture, not zoomed and not cropped, sitting to the right so the globe is never under the cards;
    its left edge fades softly into the night colour. */
-html:not([data-theme="light"]) .scene-shell .art.art-full > img[src$="/bg-globe.webp"] {
+html:not([data-theme="light"]) .scene-shell .art.art-full > img:is([src$="/bg-globe.webp"], [src$="/bg-book.webp"]) {
   object-fit: contain;
   object-position: right bottom;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 16%);
@@ -1344,7 +1344,7 @@ html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-gi
   bottom: 0;
   transform: none;
 }
-html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-globe.webp"]) .art-fullframe {
+html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img:is([src$="/bg-globe.webp"], [src$="/bg-book.webp"])) .art-fullframe {
   top: auto;
   bottom: 0;
   right: 0;

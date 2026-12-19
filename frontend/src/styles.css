@@ -8764,3 +8764,16 @@ html .scene-shell .page .pairs-search input:not(:focus) {
   outline: none !important;
 }
 [data-theme="light"] .scene-shell .page .pairs-search:focus-within { box-shadow: var(--soft-inset), 0 0 0 0.2rem #275a9636; }
+
+/* A long member list (up to 20) scrolls inside its own card, so the rest of the page is not pushed far down. Both themes. */
+.gp-members ul {
+  max-height: min(58vh, calc(var(--u) * 520));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #e0a83a transparent;
+  padding-right: calc(var(--u) * 8);
+}
+.gp-members ul::-webkit-scrollbar { width: 8px; }
+.gp-members ul::-webkit-scrollbar-track { background: transparent; }
+.gp-members ul::-webkit-scrollbar-thumb { background: #e0a83a; border-radius: 999px; }

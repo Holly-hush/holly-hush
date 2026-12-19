@@ -5,11 +5,31 @@ import { apiMessage, ApiError } from '../api/errors.ts'
 import { navigate } from '../router.ts'
 import { formatRupees, formatShortDate } from '../share.ts'
 import { CalendarIcon, CoinsIcon } from '../ui/Ornaments.tsx'
+import { useTheme } from '../ui/ThemeMenu.tsx'
 import { useGroup } from '../useGroup.ts'
 
 const BADGE = { OPEN: 'Open', DRAWN: 'Drawn', LOCKED: 'Locked' } as const
 
+function MemberCount({ count }: { count: number }) {
+  return (
+    <span>
+      <img className="mg-people-icon" src="/art/light/mg-people.png" alt="" hidden />
+      {count} {count === 1 ? 'member' : 'members'}
+    </span>
+  )
+}
+
+function OpenGroup({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="mg-open" onClick={onClick}>
+      Open group
+      <span className="mg-chevron" aria-hidden="true" hidden />
+    </button>
+  )
+}
+
 function GroupCard({ api, groupId }: { api: Api; groupId: string }) {
+  const theme = useTheme()
   const { status, error, reload } = useGroup(api, groupId)
   if (!status) {
     return (
@@ -29,17 +49,15 @@ function GroupCard({ api, groupId }: { api: Api; groupId: string }) {
   }
   return (
     <section className="mg-card">
-      <img className="mg-bauble" src="/art/mg-bauble.webp" alt="" />
+      <img className="mg-bauble" src={theme === 'light' ? '/art/light/mg-blue.png' : '/art/mg-bauble.webp'} alt="" />
       <div className="mg-body">
         <h2 className="mg-name">
-          {status.name}
+          <span className="mg-name-text">{status.name}</span>
           <span className={`mg-badge ${status.state.toLowerCase()}`}>{BADGE[status.state]}</span>
           {status.me.role === 'HOST' && <span className="mg-badge host">Host</span>}
         </h2>
         <p className="mg-meta">
-          <span>
-            {status.memberCount} {status.memberCount === 1 ? 'member' : 'members'}
-          </span>
+          <MemberCount count={status.memberCount} />
           <span className="mg-sep" aria-hidden="true" />
           <span>
             <CoinsIcon /> {formatRupees(status.budgetInr)}
@@ -49,9 +67,7 @@ function GroupCard({ api, groupId }: { api: Api; groupId: string }) {
             <CalendarIcon /> {formatShortDate(status.exchangeDate)}
           </span>
         </p>
-        <button type="button" className="mg-open" onClick={() => navigate('/group')}>
-          Open group
-        </button>
+        <OpenGroup onClick={() => navigate('/group')} />
       </div>
     </section>
   )
@@ -59,23 +75,23 @@ function GroupCard({ api, groupId }: { api: Api; groupId: string }) {
 
 /** Five ornaments, so the groups in a list do not all look alike. Taken in order from the top of the list. */
 const ORNAMENTS = ['/art/mg-bauble.webp', '/art/mg-red.webp', '/art/mg-green.webp', '/art/mg-purple.webp', '/art/mg-teal.webp'] as const
+const LIGHT_ORNAMENTS = ['/art/light/mg-red.png', '/art/light/mg-blue.png', '/art/light/mg-green.png'] as const
 
 function ListCard({ group, onOpen, index }: { group: GroupListItem; onOpen: (id: string) => void; index: number }) {
-  const ornament = ORNAMENTS[index % ORNAMENTS.length] as string
+  const theme = useTheme()
+  const ornament = (theme === 'light' ? LIGHT_ORNAMENTS[index] : undefined) ?? ORNAMENTS[index % ORNAMENTS.length]
   return (
     <section className={group.active ? 'mg-card compact' : 'mg-card compact finished'}>
       <img className="mg-bauble" src={ornament} alt="" />
       <div className="mg-body">
         <h2 className="mg-name">
-          {group.name}
+          <span className="mg-name-text">{group.name}</span>
           <span className={`mg-badge ${group.state.toLowerCase()}`}>{BADGE[group.state]}</span>
           <span className={group.role === 'HOST' ? 'mg-badge host' : 'mg-badge member'}>{group.role === 'HOST' ? 'Host' : 'Invited'}</span>
           {!group.active && <span className="mg-badge member">Finished</span>}
         </h2>
         <p className="mg-meta">
-          <span>
-            {group.memberCount} {group.memberCount === 1 ? 'member' : 'members'}
-          </span>
+          <MemberCount count={group.memberCount} />
           <span className="mg-sep" aria-hidden="true" />
           <span>
             <CalendarIcon /> {formatShortDate(group.exchangeDate)}
@@ -87,9 +103,7 @@ function ListCard({ group, onOpen, index }: { group: GroupListItem; onOpen: (id:
             </>
           )}
         </p>
-        <button type="button" className="mg-open" onClick={() => onOpen(group.groupId)}>
-          Open group
-        </button>
+        <OpenGroup onClick={() => onOpen(group.groupId)} />
       </div>
     </section>
   )

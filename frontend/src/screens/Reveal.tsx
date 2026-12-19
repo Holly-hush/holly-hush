@@ -216,6 +216,7 @@ function RevealBody({
           ))}
         </ul>
         <p className="rv-shop-note">Example ideas with made-up prices. Each one opens an Amazon.in search in a new tab.</p>
+        <p className="rv-shop-note"><a href="#/gifts">More gift ideas ›</a></p>
         <p className="rv-note">
           <Padlock className="rv-lock" />
           Keep it secret. This page forgets the name as soon as you leave it.

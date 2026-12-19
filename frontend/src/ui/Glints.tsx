@@ -3,7 +3,9 @@ import type { CSSProperties } from 'react'
 type Kind = 'bulb' | 'win' | 'lantern' | 'body' | 'spark'
 /** One light or glint: where it sits in the picture (pixels of the picture), and optionally its width as a share of the picture. */
 type Item = { k: Kind; x: number; y: number; s?: number }
-type Scene = { w: number; h: number; items: Item[]; snow?: { x: number; y: number; w: number; h: number; round?: boolean } | 'all'; river?: { x: number; y: number; w: number; h: number } }
+/** A part of the picture that rocks gently: the same picture cut out around it with a soft edge, turned about a pivot. Pixels of the picture. */
+type Sway = { x: number; y: number; rx: number; ry: number; ox: number; oy: number; deg: number; dur: number; delay?: number }
+type Scene = { w: number; h: number; items: Item[]; sway?: Sway[]; snow?: { x: number; y: number; w: number; h: number; round?: boolean } | 'all'; snowCount?: number; river?: { x: number; y: number; w: number; h: number } }
 
 const bulbs = (pts: [number, number][], s?: number): Item[] => pts.map(([x, y]) => ({ k: 'bulb', x, y, s }))
 const wins = (pts: [number, number][], s?: number): Item[] => pts.map(([x, y]) => ({ k: 'win', x, y, s }))
@@ -11,6 +13,99 @@ const sparks = (pts: [number, number][], s?: number): Item[] => pts.map(([x, y])
 
 /** The pictures that come alive, by file. Positions were read off each picture. */
 export const SCENES: Record<string, Scene> = {
+  '/art/light/welcome-santa.webp': {
+    w: 1672,
+    h: 941,
+    items: [
+      ...bulbs([[1555, 74], [1633, 117], [1662, 150], [1630, 179], [1646, 277], [1620, 315]], 7),
+      ...wins([[924, 406], [902, 452]], 7),
+    ],
+  },
+  '/art/light/home-village.webp': {
+    w: 510,
+    h: 863,
+    snow: 'all',
+    snowCount: 16,
+    items: [
+      ...wins([[138, 247], [119, 310], [155, 311], [209, 389], [78, 465], [113, 466], [157, 492], [298, 497], [352, 492]], 8),
+      { k: 'lantern', x: 432, y: 348, s: 26 },
+      ...sparks([[298, 590], [376, 598], [338, 556]], 7),
+    ],
+    sway: [{ x: 335, y: 612, rx: 100, ry: 90, ox: 335, oy: 665, deg: 4, dur: 3.4 }],
+  },
+  '/art/light/my-groups-snowmen.webp': {
+    w: 1672, h: 869,
+    items: bulbs([[1247, 118], [1322, 135], [1408, 121], [1446, 176], [1527, 150], [1603, 121]], 2.4),
+    sway: [
+      { x: 1262, y: 480, rx: 150, ry: 235, ox: 1275, oy: 695, deg: 1.2, dur: 4.2 },
+      { x: 1520, y: 500, rx: 150, ry: 215, ox: 1510, oy: 695, deg: 1.2, dur: 4.2, delay: -2.1 },
+    ],
+  },
+  '/art/light/bg-snowmen.jpg': {
+    w: 1672,
+    h: 940,
+    items: bulbs([[1247, 188], [1320, 205], [1409, 192], [1446, 244], [1526, 218], [1603, 190]], 2.4),
+    sway: [
+      { x: 1255, y: 545, rx: 150, ry: 240, ox: 1275, oy: 760, deg: 1.2, dur: 4.2 },
+      { x: 1520, y: 580, rx: 150, ry: 215, ox: 1510, oy: 760, deg: 1.2, dur: 4.2, delay: -2.1 },
+    ],
+  },
+  '/art/light/bg-market.jpg': {
+    w: 1600,
+    h: 900,
+    snow: 'all',
+    snowCount: 20,
+    items: [
+      ...bulbs([[1366, 56], [1432, 36], [1480, 72], [1000, 270], [1090, 240], [1135, 205]], 2.4),
+      ...sparks([[1478, 398], [1440, 440], [1510, 440], [1472, 360]], 2.6),
+      { k: 'lantern', x: 1272, y: 450, s: 6 },
+      { k: 'lantern', x: 1563, y: 358, s: 6 },
+    ],
+    sway: [
+      { x: 1474, y: 415, rx: 90, ry: 95, ox: 1474, oy: 290, deg: 2.2, dur: 3.6 },
+      { x: 1384, y: 480, rx: 45, ry: 60, ox: 1384, oy: 380, deg: 2.5, dur: 3.2, delay: -1 },
+      { x: 1438, y: 545, rx: 45, ry: 55, ox: 1438, oy: 440, deg: 2.5, dur: 3.8, delay: -2 },
+      { x: 1535, y: 555, rx: 45, ry: 55, ox: 1535, oy: 440, deg: 2.5, dur: 3.4, delay: -0.5 },
+    ],
+  },
+  '/art/light/exclusions-snowmen.jpg': {
+    w: 536, h: 865, snow: 'all',
+    items: bulbs([[71, 49], [163, 79], [267, 95], [375, 130], [477, 149]], 8),
+  },
+  '/art/light/market.jpg': {
+    w: 565, h: 864, snow: 'all',
+    items: bulbs([[230, 246], [310, 211], [410, 175], [515, 130]], 10),
+  },
+  '/art/light/group-square.webp': {
+    w: 1602, h: 912,
+    items: [
+      ...bulbs([[1402, 126], [1386, 240], [1429, 324], [1368, 423], [1453, 482]], 2.8),
+      ...wins([[1541, 417], [1536, 167]], 2.4),
+    ],
+  },
+  '/art/light/snow-globe.jpg': {
+    w: 558, h: 865,
+    snow: { x: 33, y: 129, w: 487, h: 470, round: true },
+    items: wins([[261, 421], [291, 450]], 10),
+  },
+  '/art/light/group-ready.jpg': { w: 134, h: 332, snow: 'all', items: [] },
+  '/art/light/train.jpg': { w: 690, h: 864, snow: 'all', items: [] },
+  '/art/light/balcony.jpg': { w: 535, h: 867, snow: 'all', items: [] },
+  '/art/light/integrity-book.jpg': {
+    w: 242, h: 361,
+    items: [{ k: 'lantern', x: 201, y: 97, s: 40 }],
+  },
+  '/art/light/clock-tower.jpg': { w: 123, h: 358, snow: 'all', items: [] },
+  '/art/light/workshop.jpg': {
+    w: 1672, h: 941, snow: 'all', snowCount: 8,
+    items: [{ k: 'lantern', x: 1356, y: 439, s: 7 }],
+  },
+  '/art/light/workshop-room.jpg': { w: 527, h: 865, items: sparks([[255, 91], [418, 87], [436, 205]]) },
+  '/art/light/roulette-workshop.jpg': { w: 533, h: 865, items: sparks([[255, 91], [417, 109], [441, 204]]) },
+  '/art/light/draw-workshop.jpg': {
+    w: 264, h: 810,
+    items: [{ k: 'lantern', x: 130, y: 436, s: 34 }],
+  },
   '/art/snowmen-lights.webp': {
     w: 1154,
     h: 1736,
@@ -119,6 +214,22 @@ export function SceneGlints({ src }: { src: string }) {
   if (!sc) return null
   return (
     <div className="glints" aria-hidden="true">
+      {sc.sway?.map((s, i) => (
+        <img
+          key={`sway${i}`}
+          className="sway"
+          src={src}
+          alt=""
+          style={{
+            maskImage: `radial-gradient(ellipse ${(s.rx / sc.w) * 100}% ${(s.ry / sc.h) * 100}% at ${(s.x / sc.w) * 100}% ${(s.y / sc.h) * 100}%, #000 55%, transparent 100%)`,
+            WebkitMaskImage: `radial-gradient(ellipse ${(s.rx / sc.w) * 100}% ${(s.ry / sc.h) * 100}% at ${(s.x / sc.w) * 100}% ${(s.y / sc.h) * 100}%, #000 55%, transparent 100%)`,
+            transformOrigin: `${(s.ox / sc.w) * 100}% ${(s.oy / sc.h) * 100}%`,
+            animationDuration: `${s.dur}s`,
+            animationDelay: `${s.delay ?? 0}s`,
+            ['--deg' as string]: `${s.deg}deg`,
+          }}
+        />
+      ))}
       {sc.items.map((it, i) => (
         <span
           key={i}
@@ -138,7 +249,7 @@ export function SceneGlints({ src }: { src: string }) {
           ))}
         </div>
       )}
-      {sc.snow === 'all' && <Flakes count={22} />}
+      {sc.snow === 'all' && <Flakes count={sc.snowCount ?? 22} />}
       {sc.snow && sc.snow !== 'all' && (
         <div className="globe-snow" style={{ left: `${(sc.snow.x / sc.w) * 100}%`, top: `${(sc.snow.y / sc.h) * 100}%`, width: `${(sc.snow.w / sc.w) * 100}%`, height: `${(sc.snow.h / sc.h) * 100}%` }}>
           <Flakes count={30} />

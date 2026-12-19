@@ -9,6 +9,7 @@ import { Join } from './screens/Join.tsx'
 import { Landing } from './screens/Landing.tsx'
 import { MyGroups } from './screens/MyGroups.tsx'
 import { Dashboard } from './screens/Dashboard.tsx'
+import { GiftIdeas } from './screens/GiftIdeas.tsx'
 import { Playground, type PlayScene } from './screens/Playground.tsx'
 import { Exclusions } from './screens/Exclusions.tsx'
 import { Reveal, type RevealScene } from './screens/Reveal.tsx'
@@ -17,9 +18,11 @@ import { Pairs } from './screens/Pairs.tsx'
 import { SignIn } from './screens/SignIn.tsx'
 import { forgetGroupId, rememberGroupId, rememberedGroupId } from './storage.ts'
 import { Shell } from './ui/Shell.tsx'
-import { ART } from './ui/art.ts'
+import { artPath } from './ui/art.ts'
 import { Logo } from './ui/Logo.tsx'
 import { Sky } from './ui/Sky.tsx'
+import { ThemeMenu, useTheme } from './ui/ThemeMenu.tsx'
+import type { Theme } from './theme.ts'
 
 function Misconfigured({ missing }: { missing: string[] }) {
   return (
@@ -40,42 +43,53 @@ function Misconfigured({ missing }: { missing: string[] }) {
 }
 
 /** Which picture sits beside each page. */
-function artFor(route: Route, groupMade: boolean, revealScene: RevealScene, playScene: PlayScene): { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean } {
+/** Light theme: inner pages sit on a full-width scene. The sidebar pages keep their own pictures. */
+function lightBg(name: string, theme: Theme, fallback: { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean }) {
+  return theme === 'light' ? { src: `/art/light/bg-${name}.jpg`, fx: fallback.fx } : fallback
+}
+
+function artFor(route: Route, groupMade: boolean, revealScene: RevealScene, playScene: PlayScene, theme: Theme): { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean } {
   switch (route.name) {
     case 'groups':
-      return { src: ART.snowmenPair, ratio: 0.67 }
+      return lightBg('snowmen', theme, { src: artPath('snowmenPair', theme), ratio: 0.67 })
     case 'group':
-      return { src: ART.hallTree, ratio: 0.667 }
+      return lightBg('letter', theme, { src: artPath('hallTree', theme), ratio: 0.667 })
     case 'create':
-      return groupMade ? { src: ART.bells, ratio: 0.689 } : { src: ART.market, ratio: 0.634 }
+      return groupMade ? lightBg('globe', theme, { src: artPath('bells', theme), ratio: 0.689 }) : lightBg('market', theme, { src: artPath('market', theme), ratio: 0.634 })
     case 'join':
-      return { src: ART.train, ratio: 0.796, fx: 'smoke' }
+      return lightBg('train', theme, { src: artPath('train', theme), ratio: 0.796, fx: 'smoke' })
     case 'playground':
-      return playScene === 'draw' ? { src: ART.drawScene, ratio: 0.9 } : { src: ART.playScene, ratio: 0.676, rock: true }
+      if (playScene === 'draw') return lightBg('letter', theme, { src: artPath('drawScene', theme), ratio: 0.9 })
+      if (playScene !== 'hub' && theme === 'light') return lightBg(playScene === 'roulette' ? 'village' : 'desk', theme, { src: '' })
+      return { src: artPath(playScene === 'hub' ? 'playWorkshop' : playScene === 'roulette' ? 'playRouletteScene' : 'playScene', theme), ratio: 0.676, rock: theme === 'dark' }
+    case 'gifts':
+      return lightBg('letter', theme, { src: artPath('globe', theme), ratio: 0.806 })
     case 'dashboard':
-      return { src: ART.hallTree, ratio: 0.667 }
+      return lightBg('letter', theme, { src: artPath('hallTree', theme), ratio: 0.667 })
     case 'exclusions':
-      return { src: ART.snowmenLights, ratio: 0.665 }
+      return lightBg('snowmen', theme, { src: artPath('snowmenLights', theme), ratio: 0.665 })
     case 'integrity':
-      return { src: ART.balconyQuiet, ratio: 0.774 }
+      return lightBg('desk', theme, { src: artPath('balconyQuiet', theme), ratio: 0.774 })
     case 'pairs':
-      return { src: ART.clockSquare, ratio: 0.76, position: 'center 22%' }
+      return lightBg('village', theme, { src: artPath('clockSquare', theme), ratio: 0.76, position: 'center 22%' })
     case 'reveal':
-      return revealScene === 'globe' ? { src: ART.globe, ratio: 0.806 } : revealScene === 'quiet' ? { src: ART.balconyQuiet, ratio: 0.774 } : { src: ART.balconyWrapped, ratio: 0.95, position: 'center top' }
+      if (theme === 'light') return lightBg('globe', theme, { src: '' })
+      return revealScene === 'globe' ? { src: artPath('globe', theme), ratio: 0.806 } : revealScene === 'quiet' && theme === 'dark' ? { src: artPath('balconyQuiet', theme), ratio: 0.774 } : { src: artPath('balconyWrapped', theme), ratio: 0.95, position: 'center top' }
     default:
-      return { src: ART.sleighMoon, position: 'center 30%' }
+      return { src: artPath('sleighMoon', theme), position: theme === 'light' ? 'right top' : 'center 30%' }
   }
 }
 
-function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => void; demo?: boolean }) {
+function Signed({ api, onSignOut, demo = false, demoEmpty = false }: { api: Api; onSignOut: () => void; demo?: boolean; demoEmpty?: boolean }) {
   const route = useRoute()
-  const [groupId, setGroupId] = useState<string | null>(() => (demo ? 'demo' : rememberedGroupId()))
+  const theme = useTheme()
+  const [groupId, setGroupId] = useState<string | null>(() => (demo ? (demoEmpty ? null : 'demo') : rememberedGroupId()))
   const [notice, setNotice] = useState<string | null>(null)
   const [groupMade, setGroupMade] = useState(false)
   const [groupState, setGroupState] = useState<'OPEN' | 'DRAWN' | 'LOCKED' | null>(null)
   const [groupHost, setGroupHost] = useState(false)
   const [revealScene, setRevealScene] = useState<RevealScene>('wrapped')
-  const [playScene, setPlayScene] = useState<PlayScene>('room')
+  const [playScene, setPlayScene] = useState<PlayScene>('hub')
 
   // Signing in from the start page leaves its address behind; go on to where the person was heading (or home).
   const afterSignIn = route.name === 'signin' ? route.next : null
@@ -102,6 +116,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   else if (route.name === 'create') screen = <Create api={api} onDone={enter} onMade={setGroupMade} />
   else if (route.name === 'groups') screen = <MyGroups api={api} groupId={groupId} onOpen={(id) => { rememberGroupId(id); enter(id) }} />
   else if (route.name === 'playground') screen = <Playground onScene={setPlayScene} />
+  else if (route.name === 'gifts') screen = <GiftIdeas onBack={() => window.history.back()} />
   else if (route.name === 'exclusions' && groupId) screen = <Exclusions api={api} groupId={groupId} onState={setGroupState} onHost={setGroupHost} onBack={() => navigate('/group')} />
   else if (route.name === 'reveal' && groupId) screen = <Reveal api={api} groupId={groupId} onScene={setRevealScene} onState={setGroupState} onBack={() => navigate('/group')} onPairs={() => navigate('/pairs')} />
   else if (route.name === 'integrity' && groupId) screen = <Integrity api={api} groupId={groupId} onState={setGroupState} onHost={setGroupHost} onBack={() => navigate('/group')} onReveal={() => navigate('/reveal')} />
@@ -109,7 +124,7 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
   else if ((route.name === 'group' || route.name === 'dashboard') && groupId) screen = <Dashboard api={api} groupId={groupId} onGone={leaveGroup} onState={setGroupState} onHost={setGroupHost} />
   else screen = <Home notice={notice} hasGroup={groupId !== null} />
 
-  const art = artFor(route, groupMade, revealScene, playScene)
+  const art = artFor(route, groupMade, revealScene, playScene, theme)
   return (
     <Shell route={route} art={art.src} artPosition={art.position} artRatio={art.ratio} artFx={art.fx} artRock={art.rock} groupState={groupState} isHost={groupHost} onSignOut={onSignOut}>
       {screen}
@@ -120,8 +135,9 @@ function Signed({ api, onSignOut, demo = false }: { api: Api; onSignOut: () => v
 /** The Playground needs no account: a visitor who is not signed in sees it with only that page offered and a Sign in button. */
 function GuestPlayground() {
   const route = useRoute()
-  const [playScene, setPlayScene] = useState<PlayScene>('room')
-  const art = artFor(route, false, 'wrapped', playScene)
+  const theme = useTheme()
+  const [playScene, setPlayScene] = useState<PlayScene>('hub')
+  const art = artFor(route, false, 'wrapped', playScene, theme)
   return (
     <Shell guest route={route} art={art.src} artPosition={art.position} artRatio={art.ratio} artFx={art.fx} artRock={art.rock} onSignOut={() => navigate('/signin')}>
       <Playground onScene={setPlayScene} />
@@ -138,7 +154,15 @@ function useDemo(): Api | null {
     if (!params.has('demo')) return
     const state = (params.get('demo') ?? '').toUpperCase()
     void import('./demo/demoApi.ts').then((m) =>
-      setApi(m.createDemoApi({ state: state === 'DRAWN' || state === 'LOCKED' ? state : 'OPEN', asHost: params.get('as') !== 'member', integrityFails: params.get('check') === 'fail', revealDay: params.get('day') === '1', pairsOpen: params.get('open') === '1', people: Number(params.get('n')) || undefined })),
+      setApi(m.createDemoApi({
+        state: state === 'DRAWN' || state === 'LOCKED' ? state : 'OPEN',
+        asHost: params.get('as') !== 'member',
+        integrityFails: params.get('check') === 'fail',
+        revealDay: params.get('day') === '1',
+        pairsOpen: params.get('open') === '1',
+        people: Number(params.get('n')) || undefined,
+        empty: state === 'EMPTY',
+      })),
     )
   }, [])
   return api
@@ -157,7 +181,8 @@ function App() {
   const route = useRoute()
   const invitedByLink = route.name === 'join' && route.code !== ''
   const demoApi = useDemo()
-  const demoWanted = import.meta.env.DEV && new URLSearchParams(window.location.search).has('demo')
+  const demoMode = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('demo') : null
+  const demoWanted = demoMode !== null
 
   const config = 'config' in setup ? setup.config : null
   const api = useMemo(() => (config ? createApi(config) : null), [config])
@@ -166,7 +191,7 @@ function App() {
   }, [config])
 
   let screen
-  if (demoWanted) screen = demoApi ? <Signed api={demoApi} demo onSignOut={() => window.location.assign(window.location.pathname)} /> : null
+  if (demoWanted) screen = demoApi ? <Signed api={demoApi} demo demoEmpty={demoMode?.toUpperCase() === 'EMPTY'} onSignOut={() => window.location.assign(window.location.pathname)} /> : null
   else if (!config) screen = <Misconfigured missing={'missing' in setup ? setup.missing : []} />
   else if (restoring) screen = <div className="public"><div className="auth" style={{ gridTemplateColumns: '1fr' }}><p className="lead center">One moment…</p></div></div>
   else if (signedIn && api) screen = <Signed api={api} onSignOut={() => session.end()} />
@@ -177,6 +202,7 @@ function App() {
   return (
     <>
       <Sky />
+      {!demoWanted && (!config || restoring || (!signedIn && route.name !== 'playground')) && <ThemeMenu corner />}
       {screen}
     </>
   )

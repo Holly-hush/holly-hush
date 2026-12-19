@@ -1,0 +1,98 @@
+.hh-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+/* The theme choice sits in the header as one short pill: an icon and a word for each choice, the chosen one lifted */
+.theme-menu {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  height: calc(var(--u, 1rem / 16) * 42);
+  padding: calc(var(--u, 1rem / 16) * 3);
+  border: max(1px, calc(var(--u, 1rem / 16) * 1.5)) solid #c9a45a;
+  border-radius: 999px;
+  background: #0b142b;
+  color: #8fa0bd;
+  font: 600 calc(var(--u, 1rem / 16) * 15) 'Nunito Sans', sans-serif;
+}
+
+.theme-menu-corner {
+  position: fixed;
+  z-index: 35;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.875rem, env(safe-area-inset-right));
+}
+
+.theme-menu button,
+.theme-menu button:hover {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u, 1rem / 16) * 6);
+  min-height: 0;
+  height: 100%;
+  padding: 0 calc(var(--u, 1rem / 16) * 12);
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  transform: none;
+  cursor: pointer;
+}
+
+.theme-menu button::after {
+  display: none;
+}
+
+.theme-menu .theme-icon {
+  display: block;
+  flex: none;
+  width: max(17px, calc(var(--u, 1rem / 16) * 20));
+  height: max(17px, calc(var(--u, 1rem / 16) * 20));
+}
+
+.theme-menu button:hover {
+  background: #ffffff0d;
+  color: #d9e1f0;
+}
+
+.theme-menu button[aria-pressed='true'],
+.theme-menu button[aria-pressed='true']:hover {
+  background: linear-gradient(180deg, #1c2e55, #16254a);
+  color: #fbf1dc;
+  box-shadow: 0 0 0 1px #ffffff2e, 0 0 0.7rem #e9c97a40;
+}
+
+.theme-menu button:focus-visible {
+  outline: 0.15rem solid #fff0c8;
+  outline-offset: 0.1rem;
+}
+
+@media (max-width: 820px) {
+  .theme-menu {
+    height: 38px;
+    padding: 2px;
+    border-width: 1px;
+    font-size: 0.8rem;
+  }
+  .theme-menu button,
+  .theme-menu button:hover {
+    gap: 4px;
+    padding: 0 8px;
+  }
+  .theme-menu .theme-icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* In the header the pill is as tall as the Sign out button */
+.hh-top .theme-menu {
+  height: auto;
+  align-self: stretch;
+}

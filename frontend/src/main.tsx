@@ -12,11 +12,15 @@ import '@fontsource/cormorant-garamond/600-italic.css'
 import '@fontsource/nunito-sans/500.css'
 import '@fontsource/nunito-sans/600.css'
 import App from './App.tsx'
+import { ThemeProvider } from './ui/ThemeMenu.tsx'
 import './styles.css'
 import './responsive.css'
+import './theme-light.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ThemeProvider>
+      <App />
+    </ThemeProvider>
   </StrictMode>,
 )

@@ -3,10 +3,12 @@ import { createPortal } from 'react-dom'
 import { navigate, type Route } from '../router.ts'
 import { SceneGlints, SCENES } from './Glints.tsx'
 import { Snowfall, Sparkles } from './Sky.tsx'
+import { ThemeMenu, useTheme } from './ThemeMenu.tsx'
 
 interface NavItem {
   label: string
   icon: string
+  lightIcon?: string
   path: string
   names: Route['name'][]
   /** Width of the icon slot, so each label starts where the design puts it. */
@@ -15,7 +17,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { label: 'Home', icon: '/art/nav/home.png', path: '', names: ['home'], iw: 103 },
-  { label: 'My groups', icon: '/art/nav/globe.png', path: '/groups', names: ['groups', 'group', 'exclusions', 'dashboard', 'integrity', 'reveal', 'pairs'], iw: 102 },
+  { label: 'My groups', icon: '/art/nav/globe.png', lightIcon: '/art/light/nav/bauble.png', path: '/groups', names: ['groups', 'group', 'exclusions', 'dashboard', 'integrity', 'reveal', 'pairs', 'gifts'], iw: 102 },
   { label: 'Start a group', icon: '/art/nav/start.png', path: '/create', names: ['create'], iw: 85 },
   { label: 'Join a group', icon: '/art/nav/join.png', path: '/join', names: ['join'], iw: 93 },
   { label: 'Playground', icon: '/art/nav/play.png', path: '/playground', names: ['playground'], iw: 90 },
@@ -30,6 +32,12 @@ export interface SubItem {
   wait?: string
 }
 
+const LIGHT_STEP_ICONS: Partial<Record<Route['name'], string>> = {
+  reveal: '/art/light/nav/reveal-gift.png',
+  integrity: '/art/light/nav/check-shield.png',
+  pairs: '/art/light/nav/reveal-calendar.png',
+}
+
 type GroupState = 'OPEN' | 'DRAWN' | 'LOCKED'
 
 /**
@@ -41,7 +49,7 @@ export function subSteps(groupState: GroupState | null, isHost: boolean): SubIte
   const drawn = groupState !== 'OPEN'
   return [
     // Before the draw, and only for the host.
-    ...(isHost && groupState === 'OPEN' ? [{ label: 'Pairs to avoid', icon: '/art/nav/scarf.png', path: '/exclusions', name: 'exclusions' as const }] : []),
+    ...(isHost && groupState === 'OPEN' ? [{ label: 'Pairs to avoid', icon: '/art/nav/avoid.svg', path: '/exclusions', name: 'exclusions' as const }] : []),
     // After the draw, everyone can reveal and check.
     { label: 'Reveal my match', icon: '/art/nav/gift.png', path: '/reveal', name: 'reveal' as const, ...(drawn ? {} : { wait: 'After the draw' }) },
     { label: 'Check the draw', icon: '/art/nav/book.png', path: '/integrity', name: 'integrity' as const, ...(drawn ? {} : { wait: 'After the draw' }) },
@@ -91,10 +99,12 @@ function Lights() {
 
 /** The side panel from the design: the arch of pages with lights and a snowflake on top. */
 export function Sidebar({ route, subs = [], guest = false }: { route: Route; subs?: SubItem[]; guest?: boolean }) {
+  const theme = useTheme()
   return (
     <aside className="sb">
       <nav className="sb-arch" aria-label="Main">
         <img className="sb-flake" src="/art/nav/flake.png" alt="" />
+        <img className="sb-sprig" src="/art/light/nav/sprig.png" alt="" hidden />
         <Lights />
         <ul>
           {(guest ? NAV.filter((item) => item.names.includes('playground')) : NAV).map((item) => {
@@ -103,7 +113,7 @@ export function Sidebar({ route, subs = [], guest = false }: { route: Route; sub
               <li key={item.label}>
                 <button type="button" className={active ? 'sb-item on' : 'sb-item'} aria-current={active ? 'page' : undefined} onClick={() => navigate(item.path)}>
                   <span className="sb-icon" aria-hidden="true" style={{ width: `calc(var(--u) * ${item.iw})` }}>
-                    <img src={item.icon} alt="" />
+                    <img src={(theme === 'light' ? item.lightIcon : undefined) ?? item.icon} alt="" />
                   </span>
                   <span className="sb-label">{item.label}</span>
                   {active && <span className="sb-spark" aria-hidden="true">✦</span>}
@@ -123,7 +133,7 @@ export function Sidebar({ route, subs = [], guest = false }: { route: Route; sub
                           onClick={() => navigate(sub.path)}
                         >
                           <span className="sb-icon" aria-hidden="true">
-                            <img src={sub.icon} alt="" />
+                            <img src={(theme === 'light' ? LIGHT_STEP_ICONS[sub.name] : undefined) ?? sub.icon} alt="" />
                           </span>
                           <span className="sb-label">
                             {sub.label}
@@ -163,12 +173,33 @@ const HORSE = { bg: '/art/play-scene-bg.webp', fg: '/art/play-horse.webp', aspec
 export function Art({ src, position = 'center', ratio, fx, rock = false }: { src: string; position?: string; ratio?: number; fx?: 'smoke'; rock?: boolean }) {
   // With a ratio, the box takes the picture's own shape (width over height), so a tall picture is not zoomed in.
   const style = ratio ? { width: `min(68vw, max(36vw, calc((100vh - var(--header-h)) * ${ratio} * 1.16)))` } : undefined
+  if (src.startsWith('/art/light/bg-')) {
+    return (
+      <div className="art art-full" aria-hidden="true">
+        <img src={src} alt="" />
+        {SCENES[src] && (
+          <div className="art-fullframe" style={{ ['--ar' as string]: SCENES[src].w / SCENES[src].h }}>
+            <SceneGlints src={src} />
+          </div>
+        )}
+        {fx === 'smoke' && (
+          <div className="train-smoke">
+            {[0, 1.3, 2.6, 3.9, 5.2].map((d) => (
+              <span key={d} className="puff" style={{ animationDelay: `${-d}s` }} />
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
   const scene = SCENES[src]
   if (scene) {
     const aspect = scene.w / scene.h
+    const light = src.startsWith('/art/light/')
+    const sceneWidth = light ? `var(--light-scene-width, min(58vw, calc((100vh - var(--header-h)) * ${aspect})))` : undefined
     return (
-      <div className="art" aria-hidden="true" style={style}>
-        <div className="art-frame" style={{ aspectRatio: String(aspect), width: `max(100%, calc((100vh - var(--header-h)) * ${aspect}))` }}>
+      <div className={light ? 'art art-light' : 'art'} aria-hidden="true" style={sceneWidth ? { width: sceneWidth } : style}>
+        <div className="art-frame" style={{ aspectRatio: String(aspect), width: light ? 'var(--light-frame-width, 100%)' : `max(100%, calc((100vh - var(--header-h)) * ${aspect}))` }}>
           <img className="art-bg" src={src} alt="" />
           <SceneGlints src={src} />
         </div>
@@ -225,14 +256,18 @@ export function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
 
 /** The header on every signed-in page, as in the design: the logo, Sign out, and a gold line underneath. */
 export function TopBar({ onSignOut, guest = false }: { onSignOut: () => void; guest?: boolean }) {
+  const theme = useTheme()
   return (
     <header className="hh-top">
       <button type="button" className="hh-logo" onClick={() => navigate('')} aria-label="Holly Hush, home">
-        <img src="/art/logo.png" alt="" />
+        <img src={theme === 'light' ? '/art/light/logo.png' : '/art/logo.png'} alt="" />
       </button>
-      <button type="button" className="hh-signout" onClick={guest ? () => navigate('/signin') : onSignOut}>
-        {guest ? 'Sign in' : 'Sign out'}
-      </button>
+      <div className="hh-top-actions">
+        <ThemeMenu />
+        <button type="button" className="hh-signout" onClick={guest ? () => navigate('/signin') : onSignOut}>
+          {guest ? 'Sign in' : 'Sign out'}
+        </button>
+      </div>
     </header>
   )
 }
@@ -264,10 +299,11 @@ export function Shell({
   onSignOut: () => void
   children: ReactNode
 }) {
+  const theme = useTheme()
   return (
     <div className="shell-app scene-shell">
       <TopBar onSignOut={onSignOut} guest={guest} />
-      {route.name === 'home' && <Snowfall />}
+      {route.name === 'home' && theme === 'dark' && <Snowfall />}
       <Sidebar route={route} guest={guest} subs={guest || route.name === 'groups' ? [] : subSteps(groupState, isHost || route.name === 'dashboard' || route.name === 'exclusions')} />
       <div className="stage">
         <Art src={art} position={artPosition} ratio={artRatio} fx={artFx} rock={artRock} />

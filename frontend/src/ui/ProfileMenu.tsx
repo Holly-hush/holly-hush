@@ -214,13 +214,11 @@ export function ProfileMenu({
                   />
                 ))}
               </div>
-              <p className="profile-note" role="status">
-                {saved === 'failed'
-                  ? 'This browser would not save your choice, so it will reset when you leave.'
-                  : saved === 'ok'
-                    ? 'Saved on this device.'
-                    : 'Kept on this device only. Nobody else sees it.'}
-              </p>
+              {saved !== 'idle' && (
+                <p className="profile-note" role="status">
+                  {saved === 'failed' ? 'This browser would not save your choice, so it will reset when you leave.' : 'Saved on this device.'}
+                </p>
+              )}
             </div>
           )}
 

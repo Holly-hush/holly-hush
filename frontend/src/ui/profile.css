@@ -69,6 +69,9 @@
   min-height: 0;
   width: 44px;
   height: 44px;
+  min-width: 44px;
+  flex: none;
+  aspect-ratio: 1;
   padding: 0;
   display: grid;
   place-items: center;
@@ -116,6 +119,7 @@
   width: min(380px, calc(100vw - 24px));
   max-height: calc(100vh - var(--header-h, 68px) - 24px);
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 22px 20px 20px;
   color: #fbf1dc;
   font-family: var(--body, 'Cormorant Garamond', Georgia, serif);
@@ -624,4 +628,22 @@ ul.profile-roles {
 [data-theme='light'] .hh-top button.hh-profile:focus-visible,
 [data-theme='light'] .profile-pop button:focus-visible {
   outline-color: #275a96;
+}
+
+/* With no character picked, the letter stands alone: no dark disc behind it. */
+.face:not(.has-character) {
+  background: none;
+}
+.face:not(.has-character) .face-gloss {
+  display: none;
+}
+
+/* The letter takes the chosen colour: the bright glow on dark, the deep body colour on light. */
+.face:not(.has-character) .face-initial {
+  color: var(--g, #f4d58e);
+  font-weight: 700;
+}
+[data-theme='light'] .face:not(.has-character) .face-initial {
+  color: var(--c, #7a4e10);
+  text-shadow: none;
 }

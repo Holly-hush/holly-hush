@@ -84,9 +84,10 @@ export function profileKey(email: string): string {
 
 const known = (list: readonly { id: string }[], id: unknown): id is string => typeof id === 'string' && list.some((item) => item.id === id)
 
-/** What a new person gets before choosing: no character (their initial shows) on a glow colour picked from the email, the same every time. */
+/** What a new person gets before choosing: a character and a glow colour picked from the email, the same every time. */
 export function defaultProfile(email: string): Profile {
-  return { character: null, background: BACKGROUNDS[hash(email.trim().toLowerCase()) % BACKGROUNDS.length]?.id ?? 'night' }
+  const h = hash(email.trim().toLowerCase())
+  return { character: CHARACTERS[h % CHARACTERS.length]?.id ?? null, background: BACKGROUNDS[(h >>> 3) % BACKGROUNDS.length]?.id ?? 'night' }
 }
 
 /** The first letter or digit of the name part of an email, in capitals. This is the "initial" shown in the circle. */
@@ -106,7 +107,7 @@ export function loadProfile(email: string, storage: Pick<Storage, 'getItem'> = l
     if (typeof parsed !== 'object' || parsed === null) return fallback
     const { character, background } = parsed as Record<string, unknown>
     return {
-      character: known(CHARACTERS, character) ? character : null,
+      character: character === null ? null : known(CHARACTERS, character) ? character : fallback.character,
       background: known(BACKGROUNDS, background) ? background : fallback.background,
     }
   } catch {

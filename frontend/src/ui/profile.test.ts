@@ -34,7 +34,7 @@ describe('the saved choice', () => {
   it('starts with a default that is the same every time and ignores case and spaces', () => {
     const a = defaultProfile('Asha@Example.com')
     expect(a).toEqual(defaultProfile('  asha@example.com '))
-    expect(a.character).toBeNull()
+    expect(CHARACTERS.some((c) => c.id === a.character)).toBe(true)
     expect(BACKGROUNDS.some((b) => b.id === a.background)).toBe(true)
   })
 
@@ -118,9 +118,8 @@ describe('the initial in the circle', () => {
     expect(initialOf('')).toBe('?')
     expect(initialOf('@example.com')).toBe('?')
   })
-  it('has no default character: a new person shows the initial', () => {
-    expect(defaultProfile('a@example.com').character).toBeNull()
-    expect(characterOf(defaultProfile('a@example.com'))).toBeNull()
+  it('gives a new person a character, so a picture always shows', () => {
+    expect(characterOf(defaultProfile('a@example.com'))).not.toBeNull()
   })
   it('can go back to the initial after choosing a character', () => {
     const store = memory()

@@ -3427,3 +3427,9 @@
 [data-theme="light"] .authpage .paper {
   animation-name: lightAuthFade;
 }
+
+/* Home: the notice has the same corners as the cards and the same gap above them as the cards have between them. */
+[data-theme="light"] .home .message {
+  margin-bottom: calc(var(--uw) * 20);
+  border-radius: calc(var(--uw) * 25);
+}

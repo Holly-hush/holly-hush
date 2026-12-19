@@ -53,7 +53,7 @@ function artFor(route: Route, groupMade: boolean, revealScene: RevealScene, play
     case 'groups':
       return lightBg('snowmen', theme, { src: artPath('snowmenPair', theme), ratio: 0.67 })
     case 'group':
-      return lightBg('letter', theme, { src: artPath('hallTree', theme), ratio: 0.667 })
+      return lightBg('letter', theme, { src: artPath('snowmenPair', theme), ratio: 0.67 })
     case 'create':
       return groupMade ? lightBg('globe', theme, { src: artPath('bells', theme), ratio: 0.689 }) : lightBg('market', theme, { src: artPath('market', theme), ratio: 0.634 })
     case 'join':
@@ -65,7 +65,7 @@ function artFor(route: Route, groupMade: boolean, revealScene: RevealScene, play
     case 'gifts':
       return lightBg('letter', theme, { src: artPath('globe', theme), ratio: 0.806 })
     case 'dashboard':
-      return lightBg('letter', theme, { src: artPath('hallTree', theme), ratio: 0.667 })
+      return lightBg('letter', theme, { src: artPath('snowmenPair', theme), ratio: 0.67 })
     case 'exclusions':
       return lightBg('snowmen', theme, { src: artPath('snowmenLights', theme), ratio: 0.665 })
     case 'integrity':

@@ -224,3 +224,134 @@ html:not([data-theme="light"]) .start .start-btn .start-chevron[hidden] {
   border-width: 0.1em 0.1em 0 0;
   transform: rotate(45deg);
 }
+
+/* Home: the line under the headline is one line, as in light; the notice has the cards' corners and a gap above them. */
+html:not([data-theme="light"]) .home-sub {
+  font-size: calc(var(--uw) * 25);
+  font-weight: 600;
+  line-height: 1.3;
+}
+html:not([data-theme="light"]) .home .message {
+  margin-bottom: calc(var(--uw) * 20);
+  border-radius: calc(var(--uw) * 22);
+}
+
+/* The names in the pairs-to-avoid pickers are cream on dark in the open list, so they can be read. */
+html:not([data-theme="light"]) .ex-pickers select option {
+  color: #fbf3e2;
+  background-color: #0b1530;
+}
+
+/* Sidebar pages (Home, My groups, Start, Join, Playground): one title size, one subtitle size and one top spacing, the same as light. */
+html:not([data-theme="light"]) .scene-shell .page :is(.home-title, h1.mg-title, h1.sg-title, h1.pg-title) {
+  margin: 0;
+  font-size: clamp(2.35rem, calc(var(--u) * 79), 6rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+html:not([data-theme="light"]) .scene-shell .page :is(.home-sub, p.mg-note, p.pg-lead) {
+  margin: calc(var(--u) * 8) 0 calc(var(--u) * 30);
+  font-size: clamp(1.05rem, calc(var(--u) * 25), 1.8rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+html:not([data-theme="light"]) .scene-shell .page h1.sg-title {
+  margin-bottom: clamp(10px, 3.2vh, calc(var(--u) * 36));
+}
+html:not([data-theme="light"]) .scene-shell .page :is(.home, .sg, .pg-hub, .mg) {
+  padding-top: calc(var(--u) * 8);
+  margin-top: 0;
+}
+html:not([data-theme="light"]) .scene-shell .page:is(:has(> .home), :has(> .sg), :has(> .pg-hub), :has(> h1.mg-title)) {
+  padding-top: calc(var(--u) * 33);
+}
+html:not([data-theme="light"]) .scene-shell .page h1.mg-title {
+  margin-top: calc(var(--u) * 8);
+}
+/* The group page title is the same size as in light. */
+html:not([data-theme="light"]) .scene-shell .page .hd h1.gp-title {
+  font-size: clamp(2rem, calc(var(--u) * 64), 4.65rem);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Soft edges and shadows (dark), in the same spirit as light ----------
+   No hard gold rings: a hairline edge, a light inner highlight, and layered shadows that lift each box off the picture. */
+
+/* Cards and panels: one corner radius, one edge, one shadow. */
+html:not([data-theme="light"]) .scene-shell .page :is(
+  .hc, section.mg-card, .mg-card, .gp-card, .pg-card, .pg-panel, .pg-state, .ig-card, .ex-panel, .sg-form, .sg-ready, .card.wl-holly, .pairs-daycard
+) {
+  border: 1px solid rgba(236, 200, 130, 0.2);
+  border-radius: calc(var(--u) * 24);
+  box-shadow:
+    0 0.12rem 0.3rem rgba(0, 0, 0, 0.3),
+    0 1rem 2.2rem -0.5rem rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -0.1rem 0.5rem rgba(255, 255, 255, 0.025);
+}
+html:not([data-theme="light"]) .scene-shell .page :is(.gp-banner, .pairs-list li, .pairs-card, ul.pairs li) {
+  border: 1px solid rgba(236, 200, 130, 0.2);
+  border-radius: calc(var(--u) * 16);
+  box-shadow: 0 0.1rem 0.25rem rgba(0, 0, 0, 0.28), 0 0.6rem 1.4rem -0.4rem rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Pills, secondary buttons, pickers and fields: a soft edge, a little depth, no bright ring. */
+html:not([data-theme="light"]) .scene-shell .page :is(
+  button.mg-start, button.hd-pill, button.ex-addbtn, button.ex-discard, button.ig-btn, button.ig-pill-btn, button.rv-pill,
+  button.secondary, button.pg-ghost, button.td-add, .ex-pickers select
+) {
+  border-color: rgba(240, 206, 140, 0.36);
+  box-shadow: 0 0.15rem 0.6rem rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html:not([data-theme="light"]) .scene-shell .page :is(button.mg-start, button.hd-pill, button.ex-addbtn, button.ex-discard, button.ig-btn, button.ig-pill-btn, button.rv-pill, button.secondary, button.pg-ghost, button.td-add):hover:not(:disabled) {
+  border-color: rgba(240, 206, 140, 0.6);
+  box-shadow: 0 0.2rem 0.9rem rgba(0, 0, 0, 0.38), 0 0 1rem rgba(255, 205, 120, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+html:not([data-theme="light"]) .scene-shell .page :is(input, select):not(:focus):not(.ex-pickers select) {
+  border-color: rgba(240, 206, 140, 0.3);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+/* The big red buttons: a soft gold edge and a red glow instead of a bright ring. */
+html:not([data-theme="light"]) .scene-shell .page :is(
+  button.sg-cta, .home .hc-go, .mg-card button.mg-open, button.gp-cta, button.rv-cta, button.gi-go, button.ex-save, button.pg-red:not(.pg-ghost), .td button.td-draw
+) {
+  border-color: rgba(255, 214, 150, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 0.5rem 1.2rem -0.2rem rgba(170, 16, 44, 0.55),
+    0 0.12rem 0.3rem rgba(0, 0, 0, 0.35);
+}
+
+/* Small danger buttons: a softer red edge. */
+html:not([data-theme="light"]) .scene-shell .page :is(button.gp-remove, button.ex-remove) {
+  border-color: rgba(224, 48, 76, 0.55);
+}
+html:not([data-theme="light"]) .scene-shell .page :is(.ex-list, .gp-members ul) {
+  border-color: rgba(232, 200, 150, 0.22);
+}
+
+/* Side panel: a hairline edge with a gentle glow; the open page has a soft gold rim, not a white ring. */
+html:not([data-theme="light"]) .sb-arch {
+  border: 1px solid rgba(220, 160, 97, 0.38);
+  box-shadow:
+    0 0 1.4rem rgba(255, 170, 90, 0.12),
+    inset 0 0 1.1rem rgba(255, 170, 90, 0.07),
+    0 1.6rem 3rem rgba(0, 0, 0, 0.5);
+}
+html:not([data-theme="light"]) .sb button.sb-item.on {
+  background-image: linear-gradient(180deg, #c41d3b 0%, #8d0f26 55%, #690a1c 100%), linear-gradient(160deg, rgba(255, 231, 163, 0.5), rgba(184, 134, 44, 0.3) 50%, rgba(255, 231, 163, 0.5));
+  box-shadow: 0 0.4rem 1.1rem rgba(170, 16, 44, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+/* Header: a fine gold line that fades at the ends, not a bright bar. */
+html:not([data-theme="light"]) .hh-top::after {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(244, 213, 142, 0.55) 18%, rgba(255, 240, 200, 0.75) 50%, rgba(244, 213, 142, 0.55) 82%, transparent);
+  box-shadow: 0 0 0.8rem rgba(255, 214, 140, 0.22);
+}
+html:not([data-theme="light"]) .hh-top .theme-menu {
+  border-color: rgba(240, 206, 140, 0.4);
+  box-shadow: 0 0.15rem 0.6rem rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}

@@ -561,7 +561,35 @@ html:not([data-theme="light"]) .scene-shell .art .sparkles {
   display: none;
 }
 
-/* With "My groups" open, the side panel lists four more steps. Its size then follows the window height, so the whole panel always fits and "Playground" is never pushed off the bottom. */
-html:not([data-theme="light"]) .scene-shell .sb:has(.sb-sub) {
-  --u: max(0.5px, min(calc((100vw / 1672 + 100vh / 940) / 2), calc(100dvh / 1010), calc(100vw / 1672 * 1.25)));
+/* ---------- Side panel: the same shape as light. A rounded pill with a gold sprig on top; it never grows taller than the window and scrolls inside when the steps do not fit. ---------- */
+@media (min-width: 821px) and (min-height: 521px), (min-width: 821px) and (orientation: portrait) {
+  html:not([data-theme="light"]) .sb-arch {
+    width: calc(var(--u) * 270);
+    max-height: calc(100dvh - var(--header-h) - var(--u) * 83);
+    padding-block: calc(var(--u) * 111) calc(var(--u) * 77);
+    border: 1px solid rgba(220, 160, 97, 0.4);
+    border-radius: calc(var(--u) * 135);
+    background: linear-gradient(180deg, rgba(14, 27, 58, 0.93), rgba(7, 15, 36, 0.95));
+    box-shadow: 0 0.15rem 0.3rem rgba(0, 0, 0, 0.3), 0 1rem 2.4rem -0.4rem rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(220, 170, 110, 0.55) transparent;
+  }
+  html:not([data-theme="light"]) .sb-arch:has(.sb-sub) { padding-bottom: calc(var(--u) * 27); }
+  html:not([data-theme="light"]) .sb-flake,
+  html:not([data-theme="light"]) .sb-lights,
+  html:not([data-theme="light"]) .sb-spark { display: none; }
+  html:not([data-theme="light"]) .sb-sprig[hidden] {
+    position: absolute;
+    top: calc(var(--u) * 10);
+    left: 50%;
+    display: block;
+    width: calc(var(--u) * 148);
+    transform: translateX(-50%);
+    mask-image: radial-gradient(ellipse 68% 70%, #000 48%, transparent 98%);
+  }
+  html:not([data-theme="light"]) .sb .sb-sub { gap: calc(var(--u) * 7); }
+  html:not([data-theme="light"]) .sb .sb-sub button.sb-item.small { height: calc(var(--u) * 40); }
+  html:not([data-theme="light"]) .sb button.sb-item:not(.small) .sb-icon { height: calc(var(--u) * 73); }
 }

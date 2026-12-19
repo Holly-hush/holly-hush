@@ -1383,3 +1383,15 @@ html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img:is([src$="/b
   top: 0;
   transform: none;
 }
+
+/* Start page: soften the boxy patch and hard edge of the village picture beside the buttons (only that band; the water below stays). */
+html:not([data-theme="light"]) .start-scene {
+  -webkit-mask-image:
+    linear-gradient(90deg, #000 0%, #000 34%, transparent 37%, transparent 40.5%, #000 46%),
+    linear-gradient(180deg, #000 0%, #000 50%, transparent 54%, transparent 66%, #000 74%);
+  mask-image:
+    linear-gradient(90deg, #000 0%, #000 34%, transparent 37%, transparent 40.5%, #000 46%),
+    linear-gradient(180deg, #000 0%, #000 50%, transparent 54%, transparent 66%, #000 74%);
+  -webkit-mask-composite: source-over;
+  mask-composite: add;
+}

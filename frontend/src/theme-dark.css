@@ -1231,3 +1231,34 @@ html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img:is([src$="/b
   bottom: 0;
   transform: none;
 }
+
+/* A group that cannot be loaded: a calm crimson notice with a small "!" badge, and a quiet gold-edged retry button instead of the loud red one. */
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--uw) * 14);
+  border: 1px solid rgba(226, 110, 130, 0.35);
+  border-left-width: 1px;
+  border-radius: calc(var(--u) * 18);
+  background: rgba(190, 40, 70, 0.12);
+  color: #ffe3de;
+}
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail .message.error::before {
+  content: '!';
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 34);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #d23a5c, #9c1f3d);
+  color: #fff;
+  font: 700 calc(var(--u) * 22) / 1 'Playfair Display', serif;
+  box-shadow: 0 0 0 1px rgba(255, 220, 200, 0.25), 0 0.2rem 0.5rem rgba(0, 0, 0, 0.4);
+}
+html:not([data-theme="light"]) .scene-shell .page section.mg-fail button {
+  background: linear-gradient(180deg, rgba(20, 34, 68, 0.9), rgba(6, 12, 30, 0.94));
+  border: 1px solid rgba(236, 200, 130, 0.4);
+  color: #fbf0de;
+  box-shadow: none;
+}

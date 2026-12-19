@@ -3513,3 +3513,33 @@
   font-size: calc(var(--u) * 29);
   line-height: 1;
 }
+
+/* A group that cannot be loaded: a calm rose notice with a small "!" badge and a quiet cream retry button. */
+[data-theme="light"] .scene-shell .page section.mg-fail .message.error {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--uw) * 14);
+  border: 1px solid rgba(129, 30, 49, 0.28);
+  border-left-width: 1px;
+  border-radius: calc(var(--u) * 18);
+  background: rgba(190, 50, 80, 0.08);
+  color: #811e31;
+}
+[data-theme="light"] .scene-shell .page section.mg-fail .message.error::before {
+  content: '!';
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 34);
+  border-radius: 50%;
+  background: linear-gradient(180deg, #b3304f, #811e31);
+  color: #fff;
+  font: 700 calc(var(--u) * 22) / 1 'Playfair Display', serif;
+}
+[data-theme="light"] .scene-shell .page section.mg-fail button {
+  background: #fffaf1;
+  border: 1px solid rgba(152, 116, 60, 0.45);
+  color: #172741;
+  box-shadow: 0 0.15rem 0.3rem #60412d14;
+}

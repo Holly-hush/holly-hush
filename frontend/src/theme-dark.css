@@ -765,3 +765,13 @@ html:not([data-theme="light"]) .scene-shell .page :is(.pg-note-panel .pg-actions
   font: 600 clamp(1.05rem, calc(var(--u) * 30), 1.9rem) / 1 'Playfair Display', serif;
   border-radius: 999px;
 }
+
+/* The scene is never zoomed in to fill a tall window: it is shown whole, full width, held to the top, and its lower edge melts into the night background. */
+@media (max-aspect-ratio: 16/10) {
+  html:not([data-theme="light"]) .scene-shell .art.art-full > img {
+    object-fit: contain;
+    object-position: center top;
+    -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
+  }
+}

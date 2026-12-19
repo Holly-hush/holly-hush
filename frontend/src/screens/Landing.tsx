@@ -94,15 +94,18 @@ export function Landing() {
             <span className="start-chevron" aria-hidden="true" hidden />
           </button>
           {theme === 'light' ? (
-            <p className="start-links">
-              <button type="button" className="link" onClick={() => navigate('/signin')}>
-                Sign in
+            <div className="start-links">
+              <p className="start-have">
+                Already have an account?{' '}
+                <button type="button" className="link" onClick={() => navigate('/signin')}>
+                  Sign in
+                </button>
+              </p>
+              <button type="button" className="start-play-btn" onClick={() => navigate('/playground')}>
+                <span className="start-play-star" aria-hidden="true">✦</span>
+                Just looking? Try the playground
               </button>
-              <i aria-hidden="true" />
-              <button type="button" className="link" onClick={() => navigate('/playground')}>
-                Try the playground
-              </button>
-            </p>
+            </div>
           ) : (
             <>
           <p className="start-signin">

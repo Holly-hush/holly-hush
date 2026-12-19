@@ -16,9 +16,13 @@ export const SCENES: Record<string, Scene> = {
   '/art/light/welcome-santa.webp': {
     w: 1672,
     h: 941,
+    snow: 'all',
+    snowCount: 46,
     items: [
       ...bulbs([[1555, 74], [1633, 117], [1662, 150], [1630, 179], [1646, 277], [1620, 315]], 7),
       ...wins([[924, 406], [902, 452]], 7),
+      ...sparks([[150, 120], [330, 210], [560, 90], [90, 420], [420, 380], [250, 330]], 4),
+      ...sparks([[1370, 900], [1255, 800], [1480, 830]], 6),
     ],
   },
   '/art/light/home-village.webp': {

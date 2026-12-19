@@ -3408,3 +3408,52 @@
   text-decoration-thickness: 1px;
   text-decoration-color: #172741aa;
 }
+
+/* Start page links, as in the dark theme: "Already have an account? Sign in", then the playground in a metallic gold-rimmed box */
+[data-theme="light"] .start .start-links {
+  flex-direction: column;
+  gap: calc(var(--u) * 18);
+  margin-top: calc(var(--u) * 18);
+}
+[data-theme="light"] .start .start-have {
+  margin: 0;
+  color: var(--light-navy);
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: clamp(1.1rem, calc(var(--u) * 36), 2.3rem);
+}
+[data-theme="light"] .start .start-have .link {
+  font: inherit;
+  color: var(--light-navy);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+[data-theme="light"] .start .start-links .start-play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: 0.4em 1.5em;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  font-size: clamp(1rem, calc(var(--u) * 32), 2rem);
+  color: var(--light-navy);
+  text-decoration: none;
+  border: 0.12rem solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffaf0, #f4e4c6) padding-box,
+    linear-gradient(135deg, #fff3c4, #c8923a 32%, #f6d98a 58%, #b9812e 82%, #fff0b8) border-box;
+  box-shadow: 0 0.6rem 1.4rem -0.5rem #60412d55, 0 0 1.2rem #e9c46a40, inset 0 0.07em #ffffffd0;
+  backdrop-filter: none;
+}
+[data-theme="light"] .start .start-links .start-play-btn:hover {
+  color: var(--light-navy);
+  background: linear-gradient(180deg, #fffdf6, #f8ebcf) padding-box,
+    linear-gradient(135deg, #fff3c4, #c8923a 32%, #f6d98a 58%, #b9812e 82%, #fff0b8) border-box;
+  box-shadow: 0 0.7rem 1.6rem -0.5rem #60412d66, 0 0 1.8rem #e9c46a80, inset 0 0.07em #fff;
+  text-decoration: none;
+}
+[data-theme="light"] .start .start-links .start-play-star {
+  display: inline;
+  color: #c8923a;
+  font-size: 0.9em;
+}

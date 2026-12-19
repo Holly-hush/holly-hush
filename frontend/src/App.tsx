@@ -132,9 +132,10 @@ function Signed({ api, onSignOut, demo = false, demoEmpty = false }: { api: Api;
   else if ((route.name === 'group' || route.name === 'dashboard') && groupId) screen = <Dashboard api={api} groupId={groupId} onGone={leaveGroup} onState={setGroupState} onHost={setGroupHost} />
   else screen = <Home notice={notice} hasGroup={groupId !== null} />
 
+  const loadRoles = useCallback(() => api.listGroups().then((r) => r.groups), [api])
   const art = artFor(route, groupMade, revealScene, playScene, theme)
   return (
-    <Shell route={route} art={art.src} artPosition={art.position} artRatio={art.ratio} artFx={art.fx} artRock={art.rock} groupState={groupState} isHost={groupHost} onSignOut={onSignOut}>
+    <Shell route={route} art={art.src} artPosition={art.position} artRatio={art.ratio} artFx={art.fx} artRock={art.rock} groupState={groupState} isHost={groupHost} loadRoles={loadRoles} openGroupId={groupId} onSignOut={onSignOut}>
       {screen}
     </Shell>
   )

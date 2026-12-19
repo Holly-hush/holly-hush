@@ -1174,3 +1174,12 @@ html:not([data-theme="light"]) .scene-shell .art.art-full:has(> img[src$="/bg-tr
   14% { opacity: 0.95; }
   100% { opacity: 0; transform: translate(calc(-50% - 70%), calc(-50% - 170%)) scale(2.4); }
 }
+
+/* My groups: the group cards and the buttons under them are as dark as the Playground cards, so the words read clearly over the scene. */
+html:not([data-theme="light"]) .scene-shell .page :is(section.mg-card, .mg-card, section.mg-fail) {
+  background: linear-gradient(180deg, rgba(8, 15, 36, 0.97), rgba(4, 9, 22, 0.98));
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html:not([data-theme="light"]) .scene-shell .page :is(button.mg-start, button.secondary) {
+  background: linear-gradient(180deg, rgba(8, 15, 36, 0.96), rgba(4, 9, 22, 0.97));
+}

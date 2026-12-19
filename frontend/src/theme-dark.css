@@ -985,3 +985,40 @@ html:not([data-theme="light"]) .scene-shell .page .hd p.gp-banner {
   gap: calc(var(--u) * 12);
   font-size: clamp(1rem, calc(var(--u) * 26), 1.7rem);
 }
+
+/* Revealed match: wishlist rows and idea cards are cards like light, with larger readable text. */
+html:not([data-theme="light"]) .scene-shell .page .rv-wishes li {
+  background: linear-gradient(145deg, rgba(24, 40, 78, 0.92), rgba(14, 26, 56, 0.92));
+  border: 1px solid rgba(236, 200, 130, 0.2);
+  border-radius: calc(var(--u) * 26);
+  box-shadow: 0 0.1rem 0.25rem rgba(0, 0, 0, 0.28), 0 0.6rem 1.4rem -0.4rem rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html:not([data-theme="light"]) .scene-shell .page .rv-wishes li + li { margin-top: calc(var(--u) * 6); }
+html:not([data-theme="light"]) .scene-shell .page .rv-wish { color: #fbf0de; font-weight: 600; }
+html:not([data-theme="light"]) .scene-shell .page .rv-idea {
+  background: linear-gradient(145deg, rgba(24, 40, 78, 0.94), rgba(14, 26, 56, 0.94));
+  border: 1px solid rgba(236, 200, 130, 0.22);
+  border-radius: calc(var(--u) * 24);
+  box-shadow: 0 0.1rem 0.25rem rgba(0, 0, 0, 0.28), 0 0.6rem 1.4rem -0.4rem rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  padding: clamp(0.6rem, calc(var(--u) * 14), 1rem) clamp(0.8rem, calc(var(--u) * 18), 1.2rem);
+  opacity: 1;
+}
+html:not([data-theme="light"]) .scene-shell .page .rv-idea-title {
+  font-family: var(--display);
+  font-size: clamp(1.15rem, calc(var(--u) * 26), 1.55rem);
+  font-weight: 600; line-height: 1.2; color: #fbf0de;
+}
+html:not([data-theme="light"]) .scene-shell .page .rv-idea-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.05rem, calc(var(--u) * 22), 1.35rem);
+  font-weight: 700; color: #f0d9a8;
+}
+html:not([data-theme="light"]) .scene-shell .page .rv-idea-icon { font-size: clamp(1.9rem, calc(var(--u) * 42), 2.8rem); }
+html:not([data-theme="light"]) .scene-shell .page .rv-shop-note {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.1rem, calc(var(--u) * 23), 1.4rem);
+  font-weight: 600; opacity: 1; line-height: 1.35; color: #f3e6cc;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+html:not([data-theme="light"]) .scene-shell .page .rv-shop-note a { font-size: inherit; color: #f0d9a8; }
+html:not([data-theme="light"]) .scene-shell .page :is(.rv-ideas, .rv-shop-note) { max-width: calc(var(--uw) * 560); }

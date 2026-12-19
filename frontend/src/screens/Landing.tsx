@@ -19,17 +19,6 @@ function GiftIcon() {
 }
 
 /** Outline envelope, as on the design's button. */
-function MailIcon() {
-  return (
-    <svg className="start-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="7" width="26" height="18" rx="2.5" />
-        <path d="M4 9.5 16 18.5 28 9.5" />
-      </g>
-    </svg>
-  )
-}
-
 /** Two outline figures, as on the design's Join button. */
 function PeopleIcon() {
   return (
@@ -89,36 +78,19 @@ export function Landing() {
             <span className="start-chevron" aria-hidden="true" hidden />
           </button>
           <button type="button" className="start-btn blue" onClick={() => navigate('/signin?next=/join')}>
-            {theme === 'light' ? <PeopleIcon /> : <MailIcon />}
+            <PeopleIcon />
             Join a group
             <span className="start-chevron" aria-hidden="true" hidden />
           </button>
-          {theme === 'light' ? (
-            <p className="start-links">
-              <button type="button" className="link" onClick={() => navigate('/signin')}>
-                Sign in
-              </button>
-              <i aria-hidden="true" />
-              <button type="button" className="link" onClick={() => navigate('/playground')}>
-                Try the playground
-              </button>
-            </p>
-          ) : (
-            <>
-          <p className="start-signin">
-            Already have an account?{' '}
+          <p className="start-links">
             <button type="button" className="link" onClick={() => navigate('/signin')}>
               Sign in
             </button>
-          </p>
-          <p className="start-play">
-            <button type="button" className="start-play-btn" onClick={() => navigate('/playground')}>
-              <span className="start-play-star" aria-hidden="true">✦</span>
-              Just looking? Try the playground
+            <i aria-hidden="true" />
+            <button type="button" className="link" onClick={() => navigate('/playground')}>
+              Try the playground
             </button>
           </p>
-            </>
-          )}
         </main>
       </div>
     </div>

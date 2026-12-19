@@ -10,6 +10,17 @@ import { useTheme } from '../ui/ThemeMenu.tsx'
 
 type Mode = 'signin' | 'signup' | 'confirm' | 'forgot' | 'reset'
 
+/** The eye that shows or hides what is typed in a password field. It is the page's own button, so it looks and works the same in every browser. */
+function EyeIcon({ off }: { off: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {off && <path d="M4 4l16 16" />}
+    </svg>
+  )
+}
+
 function initialMode(): Mode {
   if (import.meta.env.DEV) {
     const step = new URLSearchParams(location.search).get('step')
@@ -79,6 +90,7 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
   const [mode, setMode] = useState<Mode>(initialMode)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [code, setCode] = useState('')
   const [message, setMessage] = useState<{ kind: 'error' | 'info'; text: string } | null>(null)
   const [busy, setBusy] = useState(false)
@@ -151,6 +163,7 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
   function switchTo(next: Mode) {
     setMode(next)
     setPassword('')
+    setShowPassword(false)
     setCode('')
     setMessage(null)
   }
@@ -205,14 +218,25 @@ export function SignIn({ config, invited = false }: { config: AppConfig; invited
             {mode !== 'confirm' && mode !== 'forgot' && (
               <label>
                 {mode === 'reset' ? 'New password' : 'Password'}
-                <input
-                  type="password"
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-                {(mode === 'signup' || mode === 'reset') && <small>10+ characters, a lowercase letter, and a number.</small>}
+                <span className="pw-wrap">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="pw-eye"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
+                    onClick={() => setShowPassword((v) => !v)}
+                  >
+                    <EyeIcon off={showPassword} />
+                  </button>
+                </span>
+                <small>10+ characters, a lowercase letter, and a number.</small>
               </label>
             )}
             {(mode === 'confirm' || mode === 'reset') && (

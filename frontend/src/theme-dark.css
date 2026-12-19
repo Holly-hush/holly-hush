@@ -1193,3 +1193,13 @@ html:not([data-theme="light"]) .scene-shell .page .mg-card .mg-bauble {
   width: calc(var(--uw) * 156);
   filter: saturate(1.3) brightness(1.18) contrast(1.05) drop-shadow(0 0 0.7rem rgba(255, 205, 120, 0.55)) drop-shadow(0 0.35rem 0.6rem rgba(0, 0, 0, 0.55));
 }
+
+/* One shade for every card and panel: the same deep navy, so Home, My groups, the group page and the forms match. */
+html:not([data-theme="light"]) .scene-shell .page :is(.home .hc, .home button.hc, section.gp-card, .gp-card, .ig-card, .ex-panel, .sg-form, .sg-ready, .card.wl-holly, .pairs-daycard, .pg-panel, .pg-state, section.mg-card, .mg-card, section.mg-fail, .hd-side > section.card) {
+  background: linear-gradient(180deg, rgba(8, 15, 36, 0.97), rgba(4, 9, 22, 0.98));
+  border: 1px solid rgba(236, 200, 130, 0.2);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html:not([data-theme="light"]) .scene-shell .page .hd p.gp-banner {
+  background: linear-gradient(180deg, rgba(8, 15, 36, 0.97), rgba(4, 9, 22, 0.98));
+}

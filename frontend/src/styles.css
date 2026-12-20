@@ -8777,3 +8777,23 @@ html .scene-shell .page .pairs-search input:not(:focus) {
 .gp-members ul::-webkit-scrollbar { width: 8px; }
 .gp-members ul::-webkit-scrollbar-track { background: transparent; }
 .gp-members ul::-webkit-scrollbar-thumb { background: #e0a83a; border-radius: 999px; }
+
+/* Try a draw on a phone: one column for the checks and for the people, so no text or button is cut off at the right edge. */
+@media (max-width: 820px) {
+  .td-checks {
+    grid-template-columns: 1fr;
+  }
+  .td-checks li {
+    white-space: normal;
+  }
+  .td-rows {
+    grid-template-columns: 1fr;
+  }
+  .td-rows li span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .td-steps li {
+    white-space: nowrap;
+  }
+}

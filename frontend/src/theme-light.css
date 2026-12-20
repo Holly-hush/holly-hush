@@ -3583,3 +3583,18 @@
 }
 [data-theme="light"] .scene-shell .page .pairs-search svg { color: #8a5a1c; }
 [data-theme="light"] .scene-shell .page .pairs-count { color: #172741; font-weight: 600; }
+
+/* The phone tab bar in the light theme: the desktop sidebar rules above make the icons big enough to cover the labels. Icons keep the tab bar's own
+   size and the labels sit centred under them, as in the dark theme. */
+@media (max-width: 820px) {
+  [data-theme="light"] .sb button.sb-item:not(.small) .sb-icon {
+    width: 34px !important;
+    height: 30px;
+  }
+  [data-theme="light"] .sb button.sb-item:not(.small) .sb-icon img {
+    max-height: 30px;
+  }
+  [data-theme="light"] .sb button.sb-item:not(.small) .sb-label {
+    text-align: center;
+  }
+}

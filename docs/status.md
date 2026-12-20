@@ -61,7 +61,7 @@ Squash-merged into `main`, in this order: #38, #39, #40, #28, #30, #33, #31, #41
 
 ## Blockers
 - No blocker on the deploy: the stack was redeployed on 2026-12-20 and live-checked (see the section "Shared character, deployed and live-checked on 2026-12-20").
-- Unverified: sign-up with the emailed code, forgot password, `GET /groups` and the five-active-groups limit on the deployed stack; the date rules of the final reveal (ticking before the exchange day, the pairs opening three days after it), which the script of 2026-12-20 did not cover; the phone and tablet layout on a real device; the Amazon.in links opening from a real Reveal.
+- Unverified: sign-up with the emailed code, `GET /groups` and the five-active-groups limit on the deployed stack; the date rules of the final reveal (ticking before the exchange day, the pairs opening three days after it), which the script of 2026-12-20 did not cover; the phone and tablet layout on a real device after the layout fixes of #63 are on the hosted site; the Amazon.in links opening from a real Reveal.
 
 ## Next action
 - Both themes are on `main` (light and dark, with moving lights and a clock hand or chimney smoke on some scenes, a theme switch in the header, a profile menu, shared characters and phone layout fixes). Looked at in demo mode and screenshots. The stack was redeployed on 2026-12-20 and checked for the shared character only; the profile menu was seen with a real sign-in on a local copy on 19 Dec. The front end is now built on Amplify from `main` and loads (the page, pictures, character and email images were fetched; the API address is built in); a sign-in on the hosted site is not yet recorded here.
@@ -72,6 +72,12 @@ Squash-merged into `main`, in this order: #38, #39, #40, #28, #30, #33, #31, #41
 | What | Result (real, reported by Srushti-33) |
 |---|---|
 | Invite link | one person created a group and sent the invite link to three other people; all three joined the group through it |
+
+## Checked in person on 2026-12-20
+| What | Result (real, reported by Srushti-33) |
+|---|---|
+| Forgot password | done on a real phone; worked |
+| Layout on a real phone | looked at on a real phone; reported as fine. It was not noted whether the hosted site had the fixes of #63 yet, so it counts only for the build that was on the phone |
 
 Not recorded here: the time taken, and which app or device each person used.
 

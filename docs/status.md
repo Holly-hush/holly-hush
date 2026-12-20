@@ -64,6 +64,19 @@ Squash-merged into `main`, in this order: #38, #39, #40, #28, #30, #33, #31, #41
 - Srushti-33: review the `template.yaml` routes and deploy `main` (announce first), then both run the live checks listed under Blockers and record the real results here.
 - doramanu: after the deploy, fix whatever the live check finds; look at the phone layout; then the demo recording and the final checks (M9).
 
+## Shared character, deployed and live-checked on 2026-12-20
+Merged as #61 (`main` at e9db64e): each member's picked character is stored on the server and shown to the other members on the members list, the pairs board and the reveal screen. Time not logged. This section does not change the rows above.
+
+| What | Result (real) |
+|---|---|
+| `sam deploy` of `main` at e9db64e | change set: one new Lambda permission added, the API and the router function modified, no resource replaced (the user pool and table were not in it). The stack reported UPDATE_COMPLETE afterwards |
+| By hand, two real accounts in one group (the browser, against the deployed stack) | after the sender's window loaded the new front end and opened the group, the other account's Members list showed the sender's character. Before that reload it showed the default ornament: the choice is sent when a group page opens |
+| Script, three temporary users, the deployed API (kept out of the repo) | 25 of 25 checks passed: members list shows the picked characters and only the expected fields; an unknown id gets 422 and a clear works; each reveal shows the recipient's character and only the expected fields; the pairs board is closed before everyone ticks (409) and open after; the board shows the right character for every giver and recipient and holds no ids, subs or emails; a pick after the lock is accepted |
+| Cleanup | the three temporary users were deleted. The test group stays in the table (there is no group delete yet) |
+| Before the merge | typecheck clean; 59 test files and 688 tests passed; the frontend and backend builds succeeded; CI passed on #61 |
+
+NOT checked: the pairs board and the reveal picture in the browser (only the API answers and the demo screens); a character picked on one device and a different default on another, live; sign-up with the emailed code and forgot password.
+
 ## AI tools used (for the writeup)
 - Claude: planning, drafting of plan, contract review, setup files, the workspace skeleton, shared types and the solver with its tests.
 - Codex: not used yet (planned as an independent reviewer later).

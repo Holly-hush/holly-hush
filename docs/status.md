@@ -60,13 +60,20 @@ Squash-merged into `main`, in this order: #38, #39, #40, #28, #30, #33, #31, #41
 | none | | | |
 
 ## Blockers
-- The routes merged on 2026-12-18 are not deployed; the live checks of M8 cannot run until Srushti-33 reviews the `template.yaml` routes and deploys (announced in chat first).
-- Unverified: sign-up with the emailed code, forgot password, the final reveal (ready ticks, pairs open on or after the exchange day or three days after it), `GET /groups` and the five-active-groups limit, all on the deployed stack; the phone and tablet layout; the Amazon.in links opening from a real Reveal.
+- No blocker on the deploy: the stack was redeployed on 2026-12-20 and live-checked (see the section "Shared character, deployed and live-checked on 2026-12-20").
+- Unverified: sign-up with the emailed code, forgot password, `GET /groups` and the five-active-groups limit on the deployed stack; the date rules of the final reveal (ticking before the exchange day, the pairs opening three days after it), which the script of 2026-12-20 did not cover; the phone and tablet layout on a real device; the Amazon.in links opening from a real Reveal.
 
 ## Next action
-- Both themes are on `main` (light and dark, with moving lights and a clock hand or chimney smoke on some scenes, a theme switch in the header, a profile menu, shared characters and phone layout fixes). Looked at in demo mode and screenshots. The stack was redeployed on 2026-12-20 and checked for the shared character only; the profile menu was seen with a real sign-in on a local copy on 19 Dec, not on a hosted site (the front end is not on Amplify yet).
+- Both themes are on `main` (light and dark, with moving lights and a clock hand or chimney smoke on some scenes, a theme switch in the header, a profile menu, shared characters and phone layout fixes). Looked at in demo mode and screenshots. The stack was redeployed on 2026-12-20 and checked for the shared character only; the profile menu was seen with a real sign-in on a local copy on 19 Dec. The front end is now built on Amplify from `main` and loads (the page, pictures, character and email images were fetched; the API address is built in); a sign-in on the hosted site is not yet recorded here.
 - Srushti-33: run and record the live checks not yet done: sign-up with the emailed code, forgot password, the five-group limit and `GET /groups`.
 - doramanu: after the deploy, fix whatever the live check finds; look at the phone layout; then the demo recording and the final checks (M9).
+
+## Checked in person on 2026-12-19
+| What | Result (real, reported by Srushti-33) |
+|---|---|
+| Invite link | one person created a group and sent the invite link to three other people; all three joined the group through it |
+
+Not recorded here: the time taken, and which app or device each person used.
 
 ## Shared character, deployed and live-checked on 2026-12-20
 Merged as #61 (`main` at e9db64e): each member's picked character is stored on the server and shown to the other members on the members list, the pairs board and the reveal screen. Time not logged. This section does not change the rows above.

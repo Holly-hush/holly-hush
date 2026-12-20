@@ -37,6 +37,11 @@ Resources:
         EmailMessage: !Sub |
           <!DOCTYPE html>
           <html lang="en">
+          <head>
+          <meta name="color-scheme" content="only light">
+          <meta name="supported-color-schemes" content="light">
+          <style>:root{color-scheme:only light;supported-color-schemes:light;}</style>
+          </head>
           <body style="margin:0;padding:0;background:#071230;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#071230" style="background:#071230;">
           <tr><td align="center" style="padding:16px 8px;">
@@ -44,7 +49,7 @@ Resources:
               <tr><td valign="top" align="center" bgcolor="#f6e2b6" background="${EmailAssetsUrl}/letter-bg.png" style="background-color:#f6e2b6;background-image:url(${EmailAssetsUrl}/letter-bg.png);background-repeat:no-repeat;background-position:center top;background-size:100% 100%;font-family:Georgia,'Times New Roman',serif;color:#2a190c;">
                 <table role="presentation" width="84%" cellpadding="0" cellspacing="0" align="center" style="width:84%;">
                   <tr><td height="84" style="height:84px;font-size:1px;line-height:1px;">&nbsp;</td></tr>
-                  <tr><td align="center" style="font-size:18px;line-height:26px;font-style:italic;">A little Secret Santa magic.</td></tr>
+                  <tr><td align="center" bgcolor="#fcf0d2" style="background-color:#fcf0d2;font-size:18px;line-height:26px;font-style:italic;color:#2a190c;">A little Secret Santa magic.</td></tr>
                   <tr><td align="center" style="padding:2px 0 0;"><img src="${EmailAssetsUrl}/title.png" width="440" alt="Your secret code" style="display:block;width:100%;max-width:440px;height:auto;border:0;font-family:Georgia,'Times New Roman',serif;font-size:38px;line-height:50px;font-style:italic;color:#7a1022;"></td></tr>
                   <tr><td align="center" style="padding:6px 0 14px;">
                     <table role="presentation" width="90%" cellpadding="0" cellspacing="0" align="center"><tr>
@@ -53,14 +58,14 @@ Resources:
                       <td style="border-top:1px solid #c9a24e;font-size:1px;line-height:1px;">&nbsp;</td>
                     </tr></table>
                   </td></tr>
-                  <tr><td align="center" style="padding:0 0 16px;font-size:18px;line-height:27px;font-style:italic;">Type it into Holly Hush to finish creating your account, or to choose a new password.</td></tr>
-                  <tr><td style="padding:0 0 6px;font-size:20px;line-height:26px;font-weight:bold;">Your code</td></tr>
+                  <tr><td align="center" bgcolor="#f9eac7" style="background-color:#f9eac7;padding:0 0 16px;font-size:18px;line-height:27px;font-style:italic;color:#2a190c;">Type it into Holly Hush to finish creating your account, or to choose a new password.</td></tr>
+                  <tr><td bgcolor="#f7e5be" style="background-color:#f7e5be;padding:0 0 6px;font-size:20px;line-height:26px;font-weight:bold;color:#2a190c;">Your code</td></tr>
                   <tr><td align="center" bgcolor="#fcf3dc" style="background:#fcf3dc;border:2px solid #2f2a1e;border-radius:12px;padding:12px 10px 10px;">
                     <div style="font-size:38px;line-height:48px;font-weight:bold;letter-spacing:8px;color:#7a1022;padding-left:8px;">{####}</div>
                   </td></tr>
                   <tr><td style="padding:12px 0 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td bgcolor="#ecd2a6" style="background:#ecd2a6;border:1px solid #d49a7e;border-radius:8px;padding:10px 14px;font-size:16px;line-height:22px;color:#7a1022;">This code expires, so use it soon. Type it into Holly Hush with your new password.</td></tr></table></td></tr>
-                  <tr><td align="center" style="padding:16px 0 0;font-size:16px;line-height:23px;font-style:italic;">Everyone sees only their own match. No one in the app can see who has whom, not even the host.</td></tr>
-                  <tr><td align="center" style="padding:10px 0 0;font-size:13px;line-height:19px;font-style:italic;color:#6b5a3c;">Didn&rsquo;t ask for this? You can ignore this email. Nothing changes unless someone types this code, so keep it to yourself.</td></tr>
+                  <tr><td align="center" bgcolor="#f3ddb1" style="background-color:#f3ddb1;padding:16px 0 0;font-size:16px;line-height:23px;font-style:italic;color:#2a190c;">Everyone sees only their own match. No one in the app can see who has whom, not even the host.</td></tr>
+                  <tr><td align="center" bgcolor="#f1dbad" style="background-color:#f1dbad;padding:10px 0 0;font-size:13px;line-height:19px;font-style:italic;color:#6b5a3c;">Didn&rsquo;t ask for this? You can ignore this email. Nothing changes unless someone types this code, so keep it to yourself.</td></tr>
                   <tr><td height="120" style="height:120px;font-size:1px;line-height:1px;">&nbsp;</td></tr>
                 </table>
               </td></tr>
